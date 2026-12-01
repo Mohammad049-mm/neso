@@ -1,0 +1,58 @@
+app-id: io.github.neso.Neso
+runtime: org.gnome.Platform
+runtime-version: '47'
+sdk: org.gnome.Sdk
+command: neso
+rename-desktop-file: neso.desktop
+rename-icon: neso
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=all
+  - --filesystem=host
+  - --talk-name=org.freedesktop.UDisks2
+
+modules:
+  - name: libburn
+    sources:
+      - type: archive
+        path: flatpak-sources/libburn-1.5.8.tar.gz
+
+  - name: libisofs
+    sources:
+      - type: archive
+        path: flatpak-sources/libisofs-1.5.8.pl02.tar.gz
+
+  - name: libcanberra
+    config-opts:
+      - --disable-gtk
+      - --disable-gtk3
+      - --disable-alsa
+      - --disable-oss
+      - --disable-pulse
+      - --disable-gstreamer
+      - --disable-tdb
+    sources:
+      - type: archive
+        path: flatpak-sources/libcanberra-0.30.tar.xz
+
+  - name: gsound
+    buildsystem: meson
+    config-opts:
+      - -Denable_vala=false
+      - -Dgtk_doc=false
+    sources:
+      - type: archive
+        path: flatpak-sources/gsound-1.0.3.tar.xz
+
+  - name: neso
+    buildsystem: meson
+    config-opts:
+      - -Dc_args=-Wno-deprecated-declarations
+      - -Dnautilus=disabled
+      - -Dsearch=disabled
+    sources:
+      - type: dir
+        path: .

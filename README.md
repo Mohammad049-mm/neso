@@ -9,26 +9,30 @@ An open-source disc burning software project for Linux (based on Brasero).
 - **Disc Copy:** Make 1:1 copies of existing CDs and DVDs.
 - **Image Burning:** Burn ISO, CUE, and TOC disc images directly to media.
 
-## Building & Installation (Fedora)
+## Installation via Flatpak (Recommended)
 
-### 1. Install Dependencies
+Download `neso.flatpak` from the [Releases](../../releases) page and install it on any Linux PC without needing extra dependencies:
+
+```bash
+flatpak install --user neso.flatpak
+flatpak run io.github.neso.Neso
+```
+
+## Building Flatpak Locally
+
+```bash
+flatpak-builder --force-clean --repo=flatpak-repo flatpak-build io.github.neso.Neso.yml
+flatpak build-bundle flatpak-repo neso.flatpak io.github.neso.Neso
+```
+
+## Building from Source (Fedora)
+
 ```bash
 sudo dnf builddep brasero
 sudo dnf install gsound-devel
-```
-
-### 2. Compile & Install
-```bash
 meson setup build --prefix=/usr
 ninja -C build
 sudo ninja -C build install
-sudo gtk-update-icon-cache -f /usr/share/icons/hicolor/
-sudo update-desktop-database /usr/share/applications/
-```
-
-### 3. Run
-```bash
-neso
 ```
 
 ## License
