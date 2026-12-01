@@ -13,6 +13,10 @@ finish-args:
   - --device=all
   - --filesystem=host
   - --talk-name=org.freedesktop.UDisks2
+  - --own-name=org.gnome.Brasero
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --env=GTK_THEME=Adwaita:dark
+
 
 modules:
   - name: libburn
