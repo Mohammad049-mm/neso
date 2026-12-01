@@ -1,0 +1,37 @@
+<Project xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:foaf="http://xmlns.com/foaf/0.1/"
+         xmlns:gnome="http://api.gnome.org/doap-extensions#"
+         xmlns="http://usefulinc.com/ns/doap#">
+
+
+  <name xml:lang="en">brasero</name>
+  
+  <shortdesc xml:lang="en">
+  CD/DVD mastering tool
+  </shortdesc>
+  <description>Brasero is a CD/DVD mastering tool for the GNOME Desktop. It is
+designed to be simple and easy to use.</description>
+  
+  <homepage rdf:resource="https://gitlab.gnome.org/GNOME/brasero/" />
+  <mailing-list rdf:resource="mailto:incoming+gnome-brasero-1711-issue-@gitlab.gnome.org" />
+  <download-page rdf:resource="http://download.gnome.org/sources/brasero/" />
+  <bug-database rdf:resource="https://gitlab.gnome.org/GNOME/brasero/-/work_items" />
+  <category rdf:resource="http://api.gnome.org/doap-extensions#apps" />
+  <programming-language>C</programming-language>
+
+  <maintainer>
+    <foaf:Person>
+      <foaf:name>John Cardullo</foaf:name>
+      <foaf:mbox rdf:resource="mailto:john@jcarmedia.org" />
+      <gnome:userid>jcardullo</gnome:userid>
+    </foaf:Person>
+  </maintainer>
+  <helper>
+    <foaf:Person>
+      <foaf:name>Bastien Nocera</foaf:name>
+      <foaf:mbox rdf:resource="mailto:hadess@hadess.net" />
+      <gnome:userid>hadess</gnome:userid>
+    </foaf:Person>
+  </helper>
+</Project>
