@@ -684,7 +684,7 @@ brasero_project_manager_switch (BraseroProjectManager *manager,
         if (!has_sr0 && !has_loop0) {
             GtkWidget *warn = gtk_message_dialog_new (GTK_WINDOW (gtk_widget_get_toplevel (GTK_WIDGET (manager))),
                 GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK,
-                _("Keine Audio-CD (/dev/sr0) und kein Test-Laufwerk (/tmp/test_audiocd.iso) gefunden."));
+                _("Keine Audio-CD gefunden."));
             gtk_dialog_run (GTK_DIALOG (warn));
             gtk_widget_destroy (warn);
         } else {
