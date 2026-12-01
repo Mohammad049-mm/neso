@@ -2234,6 +2234,27 @@ static const GActionEntry app_actions[] = {
 };
 
 static void
+neso_apply_modern_css (void)
+{
+	GtkCssProvider *provider = gtk_css_provider_new ();
+	const gchar *css =
+		"window { background-color: #1e1e22; }"
+		"headerbar { background: #18181b; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 4px 8px; }"
+		"button { border-radius: 10px; padding: 8px 14px; transition: all 180ms ease; }"
+		"button:hover { background-color: rgba(255, 95, 45, 0.14); border-color: rgba(255, 95, 45, 0.45); }"
+		"button.suggested-action { background-image: linear-gradient(to bottom, #ff5f2d, #e04318); color: #ffffff; border: none; font-weight: bold; }"
+		"button.suggested-action:hover { background-image: linear-gradient(to bottom, #ff7043, #f4511e); }"
+		"treeview.view { background-color: #242429; border-radius: 10px; }"
+		"treeview.view:selected { background-color: rgba(255, 95, 45, 0.28); color: #ffffff; }"
+		"dialog, messagedialog { background-color: #232328; border-radius: 14px; }";
+	gtk_css_provider_load_from_data (provider, css, -1, NULL);
+	gtk_style_context_add_provider_for_screen (gdk_screen_get_default (),
+	                                           GTK_STYLE_PROVIDER (provider),
+	                                           GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+	g_object_unref (provider);
+}
+
+static void
 brasero_app_init (BraseroApp *object)
 {
   BraseroAppPrivate *priv;

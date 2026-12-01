@@ -1,12 +1,17 @@
-# Neso
+**Neso** is a modern, open-source disc burning and audio CD ripping suite for Linux (based on Brasero), styled with a custom dark interface and flame-orange accents.
 
-Open-source disc burning software for Linux (based on Brasero), featuring audio/data/video burning, **Rip CD**, disc copying, and image burning.
+## Features
+
+- **Data Projects:** Create data CDs, DVDs, and Blu-ray discs with ease.
+- **Audio Projects:** Burn audio CDs from common audio formats using GStreamer.
+- **Rip CD:** Extract tracks directly from audio CDs (`cdparanoia`) into **MP3**, **FLAC**, **OGG Vorbis**, or **WAV**.
+- **Video Projects:** Create video DVDs and SVCDs.
+- **Disc Copy & Image Burning:** Make 1:1 disc copies or burn/create ISO, CUE, and TOC disc images.
 
 ## Installation via Flatpak
+
+Download `neso.flatpak` from the [Releases](https://github.com/Mohammad049-mm/neso/releases) page and install it locally:
 
 ```bash
 flatpak install --user neso.flatpak
 flatpak run io.github.Neso
-```
-
-*(Weitere Build-Anweisungen und Lizenzdetails finden sich in der Projektdokumentation).*
