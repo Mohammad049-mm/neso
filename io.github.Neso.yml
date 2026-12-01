@@ -16,6 +16,7 @@ finish-args:
   - --own-name=org.gnome.Brasero
   - --talk-name=org.freedesktop.portal.Desktop
   - --env=GTK_THEME=Adwaita:dark
+  - --env=GST_PLUGIN_PATH=/app/lib/gstreamer-1.0
 
 modules:
   - name: libburn
@@ -54,6 +55,26 @@ modules:
     sources:
       - type: archive
         path: flatpak-sources/gsound-1.0.3.tar.xz
+
+  - name: cdparanoia
+    buildsystem: simple
+    build-commands:
+      - ./configure --prefix=/app
+      - make
+      - make install
+    sources:
+      - type: archive
+        path: flatpak-sources/cdparanoia-III-10.2.src.tgz
+
+  - name: gst-plugins-base-cdparanoia
+    buildsystem: meson
+    config-opts:
+      - -Dauto_features=disabled
+      - -Dcdparanoia=enabled
+      - -Dtools=disabled
+    sources:
+      - type: archive
+        path: flatpak-sources/gst-plugins-base-1.28.9.tar.xz
 
   - name: neso
     buildsystem: meson
