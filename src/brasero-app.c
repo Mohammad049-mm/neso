@@ -1250,7 +1250,7 @@ on_about_cb (GtkAction  *action,
                          "website-label", _("Homepage"),
                          "license", license,
                          "wrap-license", TRUE,
-                         "logo-icon-name", "neso",
+                         "logo", g_file_test ("/app/share/icons/hicolor/256x256/apps/io.github.Neso.png", G_FILE_TEST_EXISTS) ? gdk_pixbuf_new_from_file_at_scale ("/app/share/icons/hicolor/256x256/apps/io.github.Neso.png", 128, 128, TRUE, NULL) : gdk_pixbuf_new_from_file_at_scale ("data/icons/hicolor_apps_256x256_neso.png", 128, 128, TRUE, NULL),
                          /* Translators: This is a special message that shouldn't be translated
                            * literally. It is used in the about box to give credits to
                            * the translators.

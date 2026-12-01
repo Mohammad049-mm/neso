@@ -5,7 +5,6 @@ public_icons = files(
     'hicolor_apps_256x256_neso.png',
     'hicolor_apps_32x32_neso.png',
     'hicolor_apps_48x48_neso.png',
-    'hicolor_apps_scalable_neso-symbolic.svg',
 )
 
 private_icons = files(
@@ -192,3 +191,6 @@ foreach dest, icons : {
         )
     endforeach
 endforeach
+
+
+

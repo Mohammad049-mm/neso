@@ -1,8 +1,9 @@
-/builddir/
-/.vscode/
-/data/gschemas.compiled
+builddir/
+flatpak-build/
+.flatpak-builder/
+repo/
+flatpak-sources/
+*.flatpak
+data/gschemas.compiled
 *.o
 *.so
-*.so.*
-*.a
-*~

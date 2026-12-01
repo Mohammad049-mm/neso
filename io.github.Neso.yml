@@ -1,6 +1,6 @@
-app-id: io.github.neso.Neso
+app-id: io.github.Neso
 runtime: org.gnome.Platform
-runtime-version: '47'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: neso
 rename-desktop-file: neso.desktop
@@ -17,7 +17,6 @@ finish-args:
   - --talk-name=org.freedesktop.portal.Desktop
   - --env=GTK_THEME=Adwaita:dark
 
-
 modules:
   - name: libburn
     sources:
@@ -28,6 +27,11 @@ modules:
     sources:
       - type: archive
         path: flatpak-sources/libisofs-1.5.8.pl02.tar.gz
+
+  - name: libisoburn
+    sources:
+      - type: archive
+        path: flatpak-sources/libisoburn-1.5.8.pl02.tar.gz
 
   - name: libcanberra
     config-opts:
