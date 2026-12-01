@@ -631,6 +631,138 @@ brasero_project_manager_switch (BraseroProjectManager *manager,
 
     if (toplevel)
       gtk_window_set_title (GTK_WINDOW (toplevel), _("Neso — New Video Disc Project"));
+  } else if (type == BRASERO_PROJECT_TYPE_RIP) {
+    GtkWidget *dialog, *content, *grid, *label_fmt, *combo_fmt, *label_dir, *chooser_dir;
+    dialog = gtk_dialog_new_with_buttons (
+        _("Audio-CD rippen"),
+        GTK_WINDOW (gtk_widget_get_toplevel (GTK_WIDGET (manager))),
+        GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+        _("_Abbrechen"), GTK_RESPONSE_CANCEL,
+        _("_Rippen starten"), GTK_RESPONSE_ACCEPT,
+        NULL);
+    gtk_window_set_default_size (GTK_WINDOW (dialog), 440, 190);
+
+    content = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
+    grid = gtk_grid_new ();
+    gtk_grid_set_row_spacing (GTK_GRID (grid), 12);
+    gtk_grid_set_column_spacing (GTK_GRID (grid), 12);
+    gtk_container_set_border_width (GTK_CONTAINER (grid), 16);
+    gtk_container_add (GTK_CONTAINER (content), grid);
+
+    label_fmt = gtk_label_new (_("Audio-Format:"));
+    gtk_widget_set_halign (label_fmt, GTK_ALIGN_START);
+    combo_fmt = gtk_combo_box_text_new ();
+    gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_fmt), "FLAC (Verlustfrei)");
+    gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_fmt), "MP3 (320 kbit/s)");
+    gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_fmt), "OGG Vorbis");
+    gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_fmt), "WAV (Unkomprimiert)");
+    gtk_combo_box_set_active (GTK_COMBO_BOX (combo_fmt), 0);
+    gtk_widget_set_hexpand (combo_fmt, TRUE);
+
+    label_dir = gtk_label_new (_("Zielordner:"));
+    gtk_widget_set_halign (label_dir, GTK_ALIGN_START);
+    chooser_dir = gtk_file_chooser_button_new (_("Zielordner wählen"), GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER);
+    gtk_file_chooser_set_current_folder (GTK_FILE_CHOOSER (chooser_dir), g_get_user_special_dir (G_USER_DIRECTORY_MUSIC));
+    gtk_widget_set_hexpand (chooser_dir, TRUE);
+
+    gtk_grid_attach (GTK_GRID (grid), label_fmt, 0, 0, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), combo_fmt, 1, 0, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), label_dir, 0, 1, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), chooser_dir, 1, 1, 1, 1);
+
+    gtk_widget_show_all (dialog);
+    if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT) {
+        gchar *folder = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (chooser_dir));
+        gint fmt_idx = gtk_combo_box_get_active (GTK_COMBO_BOX (combo_fmt));
+        const gchar *ext = (fmt_idx == 0) ? "flac" : (fmt_idx == 1) ? "mp3" : (fmt_idx == 2) ? "ogg" : "wav";
+        const gchar *enc = (fmt_idx == 0) ? "flacenc" : (fmt_idx == 1) ? "lamemp3enc bitrate=320" : (fmt_idx == 2) ? "vorbisenc ! oggmux" : "wavenc";
+        gtk_widget_destroy (dialog);
+
+        gboolean has_sr0 = g_file_test ("/dev/sr0", G_FILE_TEST_EXISTS);
+        gboolean has_loop0 = g_file_test ("/tmp/test_audiocd.iso", G_FILE_TEST_EXISTS);
+
+        if (!has_sr0 && !has_loop0) {
+            GtkWidget *warn = gtk_message_dialog_new (GTK_WINDOW (gtk_widget_get_toplevel (GTK_WIDGET (manager))),
+                GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK,
+                _("Keine Audio-CD (/dev/sr0) und kein Test-Laufwerk (/tmp/test_audiocd.iso) gefunden."));
+            gtk_dialog_run (GTK_DIALOG (warn));
+            gtk_widget_destroy (warn);
+        } else {
+            gint total_tracks = 3;
+            if (has_sr0) {
+                gchar *out_err = NULL;
+                if (g_spawn_command_line_sync ("cdparanoia -d /dev/sr0 -Q", NULL, &out_err, NULL, NULL) && out_err) {
+                    gint count = 0;
+                    gchar **lines = g_strsplit (out_err, "\n", -1);
+                    for (gint i = 0; lines[i] != NULL; i++) {
+                        gchar *trimmed = g_strstrip (lines[i]);
+                        if (g_ascii_isdigit (trimmed[0]) && strchr (trimmed, '.')) count++;
+                    }
+                    if (count > 0) total_tracks = count;
+                    g_strfreev (lines);
+                    g_free (out_err);
+                }
+            }
+
+            GtkWidget *prog_win = gtk_dialog_new_with_buttons (
+                _("CD wird gerippt …"),
+                GTK_WINDOW (gtk_widget_get_toplevel (GTK_WIDGET (manager))),
+                GTK_DIALOG_MODAL, NULL, NULL);
+            gtk_window_set_default_size (GTK_WINDOW (prog_win), 380, 120);
+            GtkWidget *p_area = gtk_dialog_get_content_area (GTK_DIALOG (prog_win));
+            GtkWidget *p_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 10);
+            gtk_container_set_border_width (GTK_CONTAINER (p_box), 16);
+            GtkWidget *p_label = gtk_label_new (_("Initialisiere …"));
+            GtkWidget *p_bar = gtk_progress_bar_new ();
+            gtk_progress_bar_set_show_text (GTK_PROGRESS_BAR (p_bar), TRUE);
+            gtk_box_pack_start (GTK_BOX (p_box), p_label, FALSE, FALSE, 0);
+            gtk_box_pack_start (GTK_BOX (p_box), p_bar, FALSE, FALSE, 0);
+            gtk_container_add (GTK_CONTAINER (p_area), p_box);
+            gtk_widget_show_all (prog_win);
+
+            gboolean success = TRUE;
+            for (gint tr = 1; tr <= total_tracks; tr++) {
+                gchar *status_txt = g_strdup_printf (_("Rippe Track %d von %d …"), tr, total_tracks);
+                gtk_label_set_text (GTK_LABEL (p_label), status_txt);
+                gtk_progress_bar_set_fraction (GTK_PROGRESS_BAR (p_bar), (gdouble)(tr - 1) / total_tracks);
+                g_free (status_txt);
+
+                while (gtk_events_pending ()) gtk_main_iteration ();
+
+                gchar *outfile = g_strdup_printf ("%s/Track_%02d.%s", folder, tr, ext);
+                gchar *cmd = NULL;
+                if (has_sr0) {
+                    cmd = g_strdup_printf ("gst-launch-1.0 cdparanoiasrc device=/dev/sr0 track=%d ! audioconvert ! %s ! filesink location=\"%s\"", tr, enc, outfile);
+                } else {
+                    cmd = g_strdup_printf ("gst-launch-1.0 filesrc location=/tmp/test_audiocd.iso blocksize=2352 num-buffers=1200 ! rawaudioparse use-sink-caps=false format=pcm pcm-format=s16le sample-rate=44100 num-channels=2 ! audioconvert ! %s ! filesink location=\"%s\"", enc, outfile);
+                }
+
+                gint exit_status = 0;
+                if (!g_spawn_command_line_sync (cmd, NULL, NULL, &exit_status, NULL) || exit_status != 0) {
+                    success = FALSE;
+                }
+                g_free (cmd);
+                g_free (outfile);
+                if (!success) break;
+            }
+
+            gtk_progress_bar_set_fraction (GTK_PROGRESS_BAR (p_bar), 1.0);
+            while (gtk_events_pending ()) gtk_main_iteration ();
+            gtk_widget_destroy (prog_win);
+
+            GtkWidget *msg = gtk_message_dialog_new (GTK_WINDOW (gtk_widget_get_toplevel (GTK_WIDGET (manager))),
+                GTK_DIALOG_MODAL,
+                success ? GTK_MESSAGE_INFO : GTK_MESSAGE_ERROR,
+                GTK_BUTTONS_OK,
+                success ? _("Alle %d Tracks wurden erfolgreich nach\n%s\ngerippt!") : _("Fehler beim Rippen der Tracks."),
+                total_tracks, folder);
+            gtk_dialog_run (GTK_DIALOG (msg));
+            gtk_widget_destroy (msg);
+        }
+        g_free (folder);
+    } else {
+        gtk_widget_destroy (dialog);
+    }
   } else if (type == BRASERO_PROJECT_TYPE_ISO) {
     brasero_layout_load (BRASERO_LAYOUT (priv->layout), BRASERO_LAYOUT_NONE);
     brasero_project_set_none (BRASERO_PROJECT (priv->project));

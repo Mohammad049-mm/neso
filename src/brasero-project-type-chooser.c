@@ -91,6 +91,13 @@ static ItemDescription items [] = {
     BRASERO_PROJECT_TYPE_VIDEO
   },
   {
+    N_("_Rip CD"),
+    N_("Extract audio tracks from an audio CD"),
+    N_("Extract audio tracks from an audio CD to your hard disk"),
+    "media-optical-audio-new",
+    BRASERO_PROJECT_TYPE_RIP
+  },
+  {
     N_("Disc _copy"),
     N_("Create 1:1 copy of a CD/DVD"),
     N_("Create a 1:1 copy of an audio CD or a data CD/DVD on your hard disk or on another CD/DVD"),
