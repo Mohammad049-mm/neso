@@ -2,6 +2,7 @@ builddir/
 flatpak-build/
 .flatpak-builder/
 repo/
+flatpak-repo/
 flatpak-sources/
 *.flatpak
 data/gschemas.compiled
