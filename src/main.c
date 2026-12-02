@@ -32,7 +32,9 @@ copy_dir_recursive (const gchar *src_dir, const gchar *dst_dir)
     g_autofree gchar *src_path = g_build_filename (src_dir, name, NULL);
     g_autofree gchar *dst_path = g_build_filename (dst_dir, name, NULL);
 
-    if (g_file_test (src_path, G_FILE_TEST_IS_DIR)) {
+    /* Symlinks nicht rekursiv verfolgen, um Endlosschleifen zu verhindern */
+    if (!g_file_test (src_path, G_FILE_TEST_IS_SYMLINK) &&
+        g_file_test (src_path, G_FILE_TEST_IS_DIR)) {
       copy_dir_recursive (src_path, dst_path);
     } else {
       g_autoptr (GFile) s = g_file_new_for_path (src_path);
@@ -43,9 +45,14 @@ copy_dir_recursive (const gchar *src_dir, const gchar *dst_dir)
 }
 
 static void
-setup_desktop_integration (const gchar *exe_path)
+setup_desktop_integration (const gchar *argv0)
 {
-  g_autofree gchar *abs_exe = g_canonicalize_filename (exe_path, NULL);
+  /* Echten Binary-Pfad unter Linux ermitteln (funktioniert auch bei Start über PATH) */
+  g_autofree gchar *abs_exe = g_file_read_link ("/proc/self/exe", NULL);
+  if (!abs_exe) {
+    abs_exe = g_canonicalize_filename (argv0, NULL);
+  }
+
   g_autofree gchar *exe_dir = g_path_get_dirname (abs_exe);
   g_autofree gchar *local_icons = g_build_filename (exe_dir, "..", "share", "icons", NULL);
   g_autofree gchar *icon_src = g_build_filename (local_icons, "hicolor", "256x256", "apps", "neso.png", NULL);
@@ -70,8 +77,12 @@ setup_desktop_integration (const gchar *exe_path)
       }
     }
     if (copied) {
-      g_autofree gchar *cmd = g_strdup_printf ("glib-compile-schemas \"%s\"", user_schema_dir);
-      g_spawn_command_line_sync (cmd, NULL, NULL, NULL, NULL);
+      g_autofree gchar *quoted_dir = g_shell_quote (user_schema_dir);
+      g_autofree gchar *cmd = g_strdup_printf ("glib-compile-schemas %s", quoted_dir);
+      g_autoptr (GError) err = NULL;
+      if (!g_spawn_command_line_sync (cmd, NULL, NULL, NULL, &err)) {
+        g_warning ("Fehler beim Kompilieren der GSettings-Schemas: %s", err->message);
+      }
     }
   }
 
@@ -96,12 +107,12 @@ setup_desktop_integration (const gchar *exe_path)
 
     g_autofree gchar *raw_run = g_build_filename (exe_dir, "..", "..", "run.sh", NULL);
     g_autofree gchar *run_script = g_canonicalize_filename (raw_run, NULL);
-    const gchar *exec_cmd = g_file_test (run_script, G_FILE_TEST_EXISTS) ? run_script : abs_exe;
+    const gchar *exec_cmd = g_file_test (run_script, G_FILE_TEST_IS_EXECUTABLE) ? run_script : abs_exe;
     g_autofree gchar *desktop_content = g_strdup_printf (
       "[Desktop Entry]\n"
       "Name=Neso\n"
       "Comment=Disc Burner and Copier\n"
-      "Exec=%s\n"
+      "Exec=\"%s\"\n"
       "Icon=neso\n"
       "Terminal=false\n"
       "Type=Application\n"
@@ -147,6 +158,7 @@ main (int    argc,
   g_set_application_name ("Neso");
 
   gtk_init (&argc, &argv);
+  gst_init (&argc, &argv);
 
   gtk_window_set_default_icon_name ("neso");
   setup_desktop_integration (argv[0]);

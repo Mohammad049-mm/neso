@@ -8,3 +8,4 @@ flatpak-sources/
 data/gschemas.compiled
 *.o
 *.so
+.vscode/
