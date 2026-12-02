@@ -1275,7 +1275,17 @@ on_help_cb (GtkAction  *action,
 
   priv = brasero_app_get_instance_private (app);
 
-  gtk_show_uri (NULL, "help:brasero", gtk_get_current_event_time (), &error);
+  {
+    g_autofree gchar *exe = g_file_read_link ("/proc/self/exe", NULL);
+    g_autofree gchar *exe_dir = exe ? g_path_get_dirname (exe) : NULL;
+    g_autofree gchar *html_help = exe_dir ? g_build_filename (exe_dir, "..", "share", "neso", "help", "index.html", NULL) : NULL;
+    if (html_help && g_file_test (html_help, G_FILE_TEST_EXISTS)) {
+      g_autofree gchar *uri = g_filename_to_uri (html_help, NULL, NULL);
+      gtk_show_uri_on_window (GTK_WINDOW (priv->mainwin), uri, gtk_get_current_event_time (), &error);
+    } else {
+      gtk_show_uri_on_window (GTK_WINDOW (priv->mainwin), "help:brasero", gtk_get_current_event_time (), &error);
+    }
+  }
   if (error) {
     GtkWidget *d;
 

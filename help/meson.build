@@ -18,3 +18,17 @@ gnome.yelp(
         'tools-check-integrity.page',
     ],
 )
+
+yelp_build = find_program('yelp-build', required: false)
+if yelp_build.found()
+    custom_target('original-html-help',
+        input: files('C/index.page'),
+        output: 'html-help-stamp',
+        build_by_default: true,
+        command: [
+            'sh', '-c',
+            'mkdir -p "' + meson.project_build_root() + '/share/neso/help" && yelp-build html -o "' + meson.project_build_root() + '/share/neso/help" "' + meson.current_source_dir() + '/C" && touch "$0"',
+            '@OUTPUT@'
+        ]
+    )
+endif
