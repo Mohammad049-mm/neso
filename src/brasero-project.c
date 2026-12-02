@@ -586,7 +586,11 @@ brasero_utils_disc_style_changed_cb (GtkWidget *widget,
   /* The widget (a treeview here) needs to be realized to get proper style */
   gtk_widget_realize (widget);
   gdk_rgba_parse (&color, "white");
+<<<<<<< HEAD
 //   gtk_widget_override_background_color (event_box, GTK_STATE_NORMAL, &color);
+=======
+  gtk_widget_override_background_color (event_box, GTK_STATE_NORMAL, &color);
+>>>>>>> upstream/master
 }
 
 static void
@@ -598,7 +602,11 @@ brasero_utils_disc_realized_cb (GtkWidget *event_box,
   /* The widget (a treeview here) needs to be realized to get proper style */
   gtk_widget_realize (textview);
   gdk_rgba_parse (&color, "white");
+<<<<<<< HEAD
 //   gtk_widget_override_background_color (event_box, GTK_STATE_NORMAL, &color);
+=======
+  gtk_widget_override_background_color (event_box, GTK_STATE_NORMAL, &color);
+>>>>>>> upstream/master
 
   g_signal_handlers_disconnect_by_func (textview,
                                         brasero_utils_disc_style_changed_cb,

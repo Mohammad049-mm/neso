@@ -54,9 +54,15 @@ msgstr "檢查光碟的完整性。"
 
 #: C/tools-check-integrity.page:23(p)
 msgid ""
+<<<<<<< HEAD
 "After burning a CD/DVD by using <app>Neso</app>, you can check its "
 "integrity to make sure that the files in the disc are not corrupted."
 msgstr "在使用「<app>Neso</app>」燒錄完成一張CD/DVD光碟之後，你可以檢查光碟的完整性來確保在光碟中的檔案是正常無損壞的。"
+=======
+"After burning a CD/DVD by using <app>Brasero</app>, you can check its "
+"integrity to make sure that the files in the disc are not corrupted."
+msgstr "在使用「<app>Brasero</app>」燒錄完成一張CD/DVD光碟之後，你可以檢查光碟的完整性來確保在光碟中的檔案是正常無損壞的。"
+>>>>>>> upstream/master
 
 #: C/tools-check-integrity.page:27(p)
 msgid "Select <guiseq><gui>Tools</gui><gui>Check Integrity...</gui></guiseq>."
@@ -205,9 +211,15 @@ msgstr "以每個分割點來分割音軌"
 
 #: C/split-track.page:53(p)
 msgid ""
+<<<<<<< HEAD
 "Select this method for <app>Neso</app> to auto-detect silences in the "
 "recording and to split the track at those points."
 msgstr "選擇這項將可以使「<app>Neso</app>」自動偵測音軌中的靜音處並且將音軌以靜音處作分割。"
+=======
+"Select this method for <app>Brasero</app> to auto-detect silences in the "
+"recording and to split the track at those points."
+msgstr "選擇這項將可以使「<app>Brasero</app>」自動偵測音軌中的靜音處並且將音軌以靜音處作分割。"
+>>>>>>> upstream/master
 
 #: C/split-track.page:59(p)
 msgid "Proceed to split the track by clicking <gui>Slice</gui>."
@@ -246,9 +258,15 @@ msgstr "建立一個影片專案"
 
 #: C/project-video.page:22(p)
 msgid ""
+<<<<<<< HEAD
 "<app>Neso</app> can be used to create video discs for playing in a DVD "
 "player or laptop."
 msgstr "「<app>Neso</app>」可以用來製作讓DVD播放機或手提電腦播放的影音光碟。"
+=======
+"<app>Brasero</app> can be used to create video discs for playing in a DVD "
+"player or laptop."
+msgstr "「<app>Brasero</app>」可以用來製作讓DVD播放機或手提電腦播放的影音光碟。"
+>>>>>>> upstream/master
 
 #: C/project-video.page:27(p)
 msgid ""
@@ -306,9 +324,15 @@ msgstr "儲存為一個專案"
 
 #: C/project-save.page:22(p)
 msgid ""
+<<<<<<< HEAD
 "You can save an audio, a data or a video project in <app>Neso</app> for "
 "editing or burning later."
 msgstr "你可以在「<app>Neso</app>」中先將音樂、資料或影片專案先儲存以便於稍後編輯或燒錄。"
+=======
+"You can save an audio, a data or a video project in <app>Brasero</app> for "
+"editing or burning later."
+msgstr "你可以在「<app>Brasero</app>」中先將音樂、資料或影片專案先儲存以便於稍後編輯或燒錄。"
+>>>>>>> upstream/master
 
 #: C/project-save.page:27(p)
 msgid "Create the project and add the files you wish to use to the project."
@@ -328,8 +352,13 @@ msgstr "輸入你想要為這個專案取的名字然後按一下「<gui>儲存<
 #: C/project-save.page:39(p)
 msgid ""
 "There are a number of ways which can be used for opening a saved "
+<<<<<<< HEAD
 "<app>Neso</app> project by:"
 msgstr "有許多方式可以用來開啟已經儲存的「<app>Neso</app>」專案，這些方法為："
+=======
+"<app>Brasero</app> project by:"
+msgstr "有許多方式可以用來開啟已經儲存的「<app>Brasero</app>」專案，這些方法為："
+>>>>>>> upstream/master
 
 #: C/project-save.page:44(p)
 msgid ""
@@ -353,15 +382,24 @@ msgstr "在檔案管理員中直接開啟一個專案檔案。"
 
 #: C/project-save.page:57(p)
 msgid ""
+<<<<<<< HEAD
 "If <app>Neso</app> is already running, opening the project from a file "
 "browser will cause a second instance of <app>Neso</app> to start and will "
+=======
+"If <app>Brasero</app> is already running, opening the project from a file "
+"browser will cause a second instance of <app>Brasero</app> to start and will "
+>>>>>>> upstream/master
 "cause both instances to crash. See <link href=\"https://bugzilla.gnome.org/"
 "show_bug.cgi?id=644011\">GNOME bug 644011</link> for more information."
 msgstr ""
 
 #: C/project-save.page:67(p)
 msgid ""
+<<<<<<< HEAD
 "If you open a saved project, <app>Neso</app> will treat it as a new "
+=======
+"If you open a saved project, <app>Brasero</app> will treat it as a new "
+>>>>>>> upstream/master
 "project: if you want to save an updated version of the project, it will ask "
 "you to enter a name for it, at this point you can overwrite the old version "
 "or save it as a new project by entering a different file name."
@@ -385,7 +423,11 @@ msgstr "燒錄映像檔"
 
 #: C/project-image-burn.page:27(p)
 msgid ""
+<<<<<<< HEAD
 "<app>Neso</app> allows you to burn disc images to a CD or DVD. It "
+=======
+"<app>Brasero</app> allows you to burn disc images to a CD or DVD. It "
+>>>>>>> upstream/master
 "supports the following extensions of optical disc images: <file>.iso</file>, "
 "<file>.toc</file> and <file>.cue</file>."
 msgstr ""
@@ -424,7 +466,11 @@ msgstr ""
 
 #: C/project-image-burn.page:53(p)
 msgid ""
+<<<<<<< HEAD
 "After choosing the disc <app>Neso</app> shows how much free space will "
+=======
+"After choosing the disc <app>Brasero</app> shows how much free space will "
+>>>>>>> upstream/master
 "remain on the disc after burning."
 msgstr ""
 
@@ -554,7 +600,11 @@ msgstr "燒錄一張音樂CD"
 
 #: C/project-audio.page:19(p)
 msgid ""
+<<<<<<< HEAD
 "<app>Neso</app> can write audio files to a CD, which you can then use for "
+=======
+"<app>Brasero</app> can write audio files to a CD, which you can then use for "
+>>>>>>> upstream/master
 "playing in CD players and so on. It is usually best to use a non-rewritable "
 "CD because not all CD players will play rewritable CDs."
 msgstr ""
@@ -673,8 +723,13 @@ msgstr "@@image: 'figures/brasero_main.png'; md5=dfc32ea3caef05364043a4529125d2e
 
 #: C/introduction.page:7(desc)
 #, fuzzy
+<<<<<<< HEAD
 msgid "Introduction to the <app>Neso</app> disc burning application."
 msgstr "介紹「<app>Neso</app>」，一套光碟燒錄軟件。"
+=======
+msgid "Introduction to the <app>Brasero</app> disc burning application."
+msgstr "介紹「<app>Brasero</app>」，一套光碟燒錄軟件。"
+>>>>>>> upstream/master
 
 #: C/introduction.page:17(title)
 msgid "Introduction"
@@ -682,6 +737,7 @@ msgstr "引言"
 
 #: C/introduction.page:19(p)
 msgid ""
+<<<<<<< HEAD
 "<app>Neso</app> is an application for burning CDs and DVDs, designed to "
 "be easy to use, while providing all the tools necessary for burning."
 msgstr "「<application>Neso</application>」是用來燒錄 CD 和 DVD 的應用程式，它被設計成易於使用，並且提供所有燒錄所需的工具。"
@@ -689,6 +745,15 @@ msgstr "「<application>Neso</application>」是用來燒錄 CD 和 DVD 的應�
 #: C/introduction.page:22(p)
 msgid "With <app>Neso</app> you can:"
 msgstr "在「<application>Neso</application>」中你可以："
+=======
+"<app>Brasero</app> is an application for burning CDs and DVDs, designed to "
+"be easy to use, while providing all the tools necessary for burning."
+msgstr "「<application>Brasero</application>」是用來燒錄 CD 和 DVD 的應用程式，它被設計成易於使用，並且提供所有燒錄所需的工具。"
+
+#: C/introduction.page:22(p)
+msgid "With <app>Brasero</app> you can:"
+msgstr "在「<application>Brasero</application>」中你可以："
+>>>>>>> upstream/master
 
 #: C/introduction.page:24(p)
 msgid "Burn data to CDs and DVDs"
@@ -719,12 +784,21 @@ msgid "Check the integrity of discs and disc images"
 msgstr "檢查光碟和光碟映像檔的完整性"
 
 #: C/introduction.page:35(title)
+<<<<<<< HEAD
 msgid "The <gui>Neso</gui> main window"
 msgstr "「<gui>Neso</gui>」主視窗"
 
 #: C/index.page:5(title)
 msgid "Neso Help"
 msgstr "Neso 說明"
+=======
+msgid "The <gui>Brasero</gui> main window"
+msgstr "「<gui>Brasero</gui>」主視窗"
+
+#: C/index.page:5(title)
+msgid "Brasero Help"
+msgstr "Brasero 說明"
+>>>>>>> upstream/master
 
 #: C/index.page:8(title)
 msgid "Create a new project"
@@ -749,7 +823,11 @@ msgstr "建立一個封套"
 
 #: C/create-cover.page:19(p)
 msgid ""
+<<<<<<< HEAD
 "You can use <app>Neso</app> to create inlays for your jewel cases. Access "
+=======
+"You can use <app>Brasero</app> to create inlays for your jewel cases. Access "
+>>>>>>> upstream/master
 "the creator by clicking <guiseq><gui>Tools</gui><gui>Cover Editor</gui></"
 "guiseq>."
 msgstr ""
@@ -793,9 +871,15 @@ msgstr "按一下位於工具列的「<gui>背景屬性</gui>」圖示然後為�
 
 #: C/create-cover.page:53(p)
 msgid ""
+<<<<<<< HEAD
 "If you select a centered background image, <app>Neso</app> sometimes "
 "crashes when you click the <gui>Close</gui> button."
 msgstr "如果你選擇將背景圖片置中，「<app>Neso</app>」有時候會在你按下「<gui>關閉</gui>」按鈕的時候沒有回應。"
+=======
+"If you select a centered background image, <app>Brasero</app> sometimes "
+"crashes when you click the <gui>Close</gui> button."
+msgstr "如果你選擇將背景圖片置中，「<app>Brasero</app>」有時候會在你按下「<gui>關閉</gui>」按鈕的時候沒有回應。"
+>>>>>>> upstream/master
 
 #: C/create-cover.page:56(p)
 msgid ""
@@ -819,11 +903,19 @@ msgstr ""
 "\n"
 "Chao-Hsiung Liao  <j_h_liau@yahoo.com.tw>, 2009.Kevin Wei <kevinwei3@gmail.com>, 2012."
 
+<<<<<<< HEAD
 #~ msgid "<application>Neso</application> Manual V2.2"
 #~ msgstr "<application>Neso</application> 手冊 V2.2"
 
 #~ msgid "Neso is an application for burning CDs and DVDs."
 #~ msgstr "Neso 是用來燒錄 CD 和 DVD 的應用程式。"
+=======
+#~ msgid "<application>Brasero</application> Manual V2.2"
+#~ msgstr "<application>Brasero</application> 手冊 V2.2"
+
+#~ msgid "Brasero is an application for burning CDs and DVDs."
+#~ msgstr "Brasero 是用來燒錄 CD 和 DVD 的應用程式。"
+>>>>>>> upstream/master
 
 #~ msgid "2008"
 #~ msgstr "2008"
@@ -938,8 +1030,13 @@ msgstr ""
 #~ msgid "Bull"
 #~ msgstr "Bull"
 
+<<<<<<< HEAD
 #~ msgid "Neso Manual V2.2"
 #~ msgstr "Neso 手冊 V2.2"
+=======
+#~ msgid "Brasero Manual V2.2"
+#~ msgstr "Brasero 手冊 V2.2"
+>>>>>>> upstream/master
 
 #~ msgid "January 2009"
 #~ msgstr "2009 年一月"
@@ -947,14 +1044,24 @@ msgstr ""
 #~ msgid "Milo Casagrande <email>milo@ubuntu.com</email>"
 #~ msgstr "Milo Casagrande <email>milo@ubuntu.com</email>"
 
+<<<<<<< HEAD
 #~ msgid "Neso Manual V2.1"
 #~ msgstr "Neso 手冊 V2.1"
+=======
+#~ msgid "Brasero Manual V2.1"
+#~ msgstr "Brasero 手冊 V2.1"
+>>>>>>> upstream/master
 
 #~ msgid "August 2008"
 #~ msgstr "2008 年八月"
 
+<<<<<<< HEAD
 #~ msgid "Neso Manual V2.0"
 #~ msgstr "Neso 手冊 V2.0"
+=======
+#~ msgid "Brasero Manual V2.0"
+#~ msgstr "Brasero 手冊 V2.0"
+>>>>>>> upstream/master
 
 #~ msgid "February 2008"
 #~ msgstr "2008 年二月"
@@ -965,19 +1072,32 @@ msgstr ""
 #~ msgid "Phil Bull <email>philbull@gmail.com</email>"
 #~ msgstr "Phil Bull <email>philbull@gmail.com</email>"
 
+<<<<<<< HEAD
 #~ msgid "This manual describes version 2.26 of Neso."
 #~ msgstr "這個手冊描述的是 Neso 2.26 版。"
+=======
+#~ msgid "This manual describes version 2.26 of Brasero."
+#~ msgstr "這個手冊描述的是 Brasero 2.26 版。"
+>>>>>>> upstream/master
 
 #~ msgid "Feedback"
 #~ msgstr "回饋"
 
 #~ msgid ""
+<<<<<<< HEAD
 #~ "To report a bug or make a suggestion regarding the <application>Neso</"
+=======
+#~ "To report a bug or make a suggestion regarding the <application>Brasero</"
+>>>>>>> upstream/master
 #~ "application> application or this manual, follow the directions in the "
 #~ "<ulink url=\"ghelp:gnome-feedback\" type=\"help\">GNOME Feedback Page</"
 #~ "ulink>."
 #~ msgstr ""
+<<<<<<< HEAD
 #~ "要回報 <application>Neso</application> 應用程式或這本手冊的錯誤或給予建"
+=======
+#~ "要回報 <application>Brasero</application> 應用程式或這本手冊的錯誤或給予建"
+>>>>>>> upstream/master
 #~ "議，請依照 <ulink url=\"ghelp:gnome-feedback\" type=\"help\">GNOME 回饋頁"
 #~ "面</ulink> 中的指示。"
 
@@ -993,22 +1113,38 @@ msgstr ""
 #~ msgid "Getting Started"
 #~ msgstr "開始使用"
 
+<<<<<<< HEAD
 #~ msgid "Starting Neso"
 #~ msgstr "啟動 Neso"
 
 #~ msgid ""
 #~ "You can start <application>Neso</application> in the following ways:"
 #~ msgstr "您可以用下列方式啟動 <application>Neso</application>："
+=======
+#~ msgid "Starting Brasero"
+#~ msgstr "啟動 Brasero"
+
+#~ msgid ""
+#~ "You can start <application>Brasero</application> in the following ways:"
+#~ msgstr "您可以用下列方式啟動 <application>Brasero</application>："
+>>>>>>> upstream/master
 
 #~ msgid "<guimenu>Applications</guimenu> menu"
 #~ msgstr "<guimenu>應用程式</guimenu> 選單"
 
 #~ msgid ""
 #~ "Choose <menuchoice><guisubmenu>Sound &amp; Video</"
+<<<<<<< HEAD
 #~ "guisubmenu><guimenuitem>Neso Disc Burning</guimenuitem></menuchoice>."
 #~ msgstr ""
 #~ "選擇 <menuchoice><guisubmenu>聲音 &amp; 影片</"
 #~ "guisubmenu><guimenuitem>Neso 光碟燒錄</guimenuitem></menuchoice>。"
+=======
+#~ "guisubmenu><guimenuitem>Brasero Disc Burning</guimenuitem></menuchoice>."
+#~ msgstr ""
+#~ "選擇 <menuchoice><guisubmenu>聲音 &amp; 影片</"
+#~ "guisubmenu><guimenuitem>Brasero 光碟燒錄</guimenuitem></menuchoice>。"
+>>>>>>> upstream/master
 
 #~ msgid "Command line"
 #~ msgstr "命令列"
@@ -1018,6 +1154,7 @@ msgstr ""
 #~ msgstr "輸入 <command>brasero</command> 然後按 <keycap>Enter</keycap>。"
 
 #~ msgid ""
+<<<<<<< HEAD
 #~ "If <application>Neso</application> is set as your default disc burning "
 #~ "application, it will automatically start when you insert a blank CD-R/W "
 #~ "or DVD-R/W in your drive."
@@ -1037,3 +1174,24 @@ msgstr ""
 #~ "The Neso main window. Shows the menu bar and the five types of project "
 #~ "to choose from."
 #~ msgstr "Neso 主視窗。顯示選單列以及五種可供選擇的專案類型。"
+=======
+#~ "If <application>Brasero</application> is set as your default disc burning "
+#~ "application, it will automatically start when you insert a blank CD-R/W "
+#~ "or DVD-R/W in your drive."
+#~ msgstr ""
+#~ "如果 <application>Brasero</application> 設定為您預設的光碟燒錄程式，它會在"
+#~ "您插入空白 CD-R/W 或 DVD-R/W 到光碟機時自動啟動。"
+
+#~ msgid "When You Start Brasero"
+#~ msgstr "當您啟動 Brasero"
+
+#~ msgid ""
+#~ "When you start <application>Brasero</application> the following window "
+#~ "will be shown."
+#~ msgstr "當您啟動 <application>Brasero</application> 時會出現下列視窗。"
+
+#~ msgid ""
+#~ "The Brasero main window. Shows the menu bar and the five types of project "
+#~ "to choose from."
+#~ msgstr "Brasero 主視窗。顯示選單列以及五種可供選擇的專案類型。"
+>>>>>>> upstream/master

@@ -1,21 +1,36 @@
 /* -*- Mode: C; indent-tabs-mode: t; c-basic-offset: 8; tab-width: 8 -*- */
 /*
+<<<<<<< HEAD
  * Neso (based on Brasero)
  * Copyright (C) Philippe Rouquier 2005-2009 <bonfire-app@wanadoo.fr>
  * Copyright (C) 2026 Neso Project
  *
  *  Neso is free software; you can redistribute it and/or modify
+=======
+ * Brasero
+ * Copyright (C) Philippe Rouquier 2005-2009 <bonfire-app@wanadoo.fr>
+ *
+ *  Brasero is free software; you can redistribute it and/or modify
+>>>>>>> upstream/master
  *  it under the terms of the GNU General Public License as published by
  *  the Free Software Foundation; either version 2 of the License, or
  *  (at your option) any later version.
  *
+<<<<<<< HEAD
  * Neso is distributed in the hope that it will be useful,
+=======
+ * brasero is distributed in the hope that it will be useful,
+>>>>>>> upstream/master
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  * See the GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
+<<<<<<< HEAD
  * along with Neso.  If not, write to:
+=======
+ * along with brasero.  If not, write to:
+>>>>>>> upstream/master
  *  The Free Software Foundation, Inc.,
  *  51 Franklin Street, Fifth Floor
  *  Boston, MA  02110-1301, USA.
@@ -437,7 +452,11 @@ brasero_app_alert (BraseroApp     *app,
 
   if (is_on_top) {
     gtk_application_add_window (GTK_APPLICATION (app), GTK_WINDOW (alert));
+<<<<<<< HEAD
     gtk_window_set_title (GTK_WINDOW (alert), _("Neso"));
+=======
+    gtk_window_set_title (GTK_WINDOW (alert), _("Disc Burner"));
+>>>>>>> upstream/master
     gtk_window_set_skip_pager_hint (GTK_WINDOW (alert), FALSE);
     gtk_window_set_skip_taskbar_hint (GTK_WINDOW (alert), FALSE);
   }
@@ -1230,7 +1249,11 @@ on_about_cb (GtkAction  *action,
 
   priv = brasero_app_get_instance_private (app);
 
+<<<<<<< HEAD
   comments = g_strdup (_(" open-source disc burning software project"));
+=======
+  comments = g_strdup (_("A simple to use CD/DVD burning application for GNOME"));
+>>>>>>> upstream/master
 
   license = g_strjoin ("\n\n",
                        _(license_part[0]),
@@ -1239,6 +1262,7 @@ on_about_cb (GtkAction  *action,
                        NULL);
 
   /* This can only be shown from the main window so no need for toplevel */
+<<<<<<< HEAD
     gtk_show_about_dialog (GTK_WINDOW (GTK_WIDGET (priv->mainwin)),
                          "program-name", "Neso",
                          "comments", comments,
@@ -1251,6 +1275,20 @@ on_about_cb (GtkAction  *action,
                          "license", license,
                          "wrap-license", TRUE,
                          "logo", g_file_test ("/app/share/icons/hicolor/256x256/apps/io.github.Neso.png", G_FILE_TEST_EXISTS) ? gdk_pixbuf_new_from_file_at_scale ("/app/share/icons/hicolor/256x256/apps/io.github.Neso.png", 128, 128, TRUE, NULL) : gdk_pixbuf_new_from_file_at_scale ("data/icons/hicolor_apps_256x256_neso.png", 128, 128, TRUE, NULL),
+=======
+  gtk_show_about_dialog (GTK_WINDOW (GTK_WIDGET (priv->mainwin)),
+                         "program-name", "Brasero",
+                         "comments", comments,
+                         "version", VERSION,
+                         "copyright", "Copyright © 2005-2010 Philippe Rouquier",
+                         "authors", authors,
+                         "documenters", documenters,
+                         "website", "http://www.gnome.org/projects/brasero",
+                         "website-label", _("Brasero Homepage"),
+                         "license", license,
+                         "wrap-license", TRUE,
+                         "logo-icon-name", "brasero",
+>>>>>>> upstream/master
                          /* Translators: This is a special message that shouldn't be translated
                            * literally. It is used in the about box to give credits to
                            * the translators.
@@ -2234,6 +2272,7 @@ static const GActionEntry app_actions[] = {
 };
 
 static void
+<<<<<<< HEAD
 neso_apply_modern_css (void)
 {
 	GtkCssProvider *provider = gtk_css_provider_new ();
@@ -2255,6 +2294,8 @@ neso_apply_modern_css (void)
 }
 
 static void
+=======
+>>>>>>> upstream/master
 brasero_app_init (BraseroApp *object)
 {
   BraseroAppPrivate *priv;
@@ -2267,9 +2308,15 @@ brasero_app_init (BraseroApp *object)
   priv->setting = brasero_setting_get_default ();
   brasero_setting_load (priv->setting);
 
+<<<<<<< HEAD
   g_set_prgname ("neso");
   g_set_application_name (_("Neso"));
   gtk_window_set_default_icon_name ("neso");
+=======
+  g_set_prgname ("org.gnome.Brasero");
+  g_set_application_name (_("Disc Burner"));
+  gtk_window_set_default_icon_name ("brasero");
+>>>>>>> upstream/master
 
   brasero_io_set_parent_window_callback (brasero_app_get_io_parent_window, object);
 

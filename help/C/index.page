@@ -5,7 +5,11 @@
 
   <title>
     <media type="image" src="figures/logo48.png" its:translate="no"/>
+<<<<<<< HEAD
     Neso Help
+=======
+    Brasero Help
+>>>>>>> upstream/master
   </title>
 
   <section id="new-project" style="2column">

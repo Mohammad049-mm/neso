@@ -1,10 +1,20 @@
 public_icons = files(
+<<<<<<< HEAD
     'hicolor_apps_16x16_neso.png',
     'hicolor_apps_22x22_neso.png',
     'hicolor_apps_24x24_neso.png',
     'hicolor_apps_256x256_neso.png',
     'hicolor_apps_32x32_neso.png',
     'hicolor_apps_48x48_neso.png',
+=======
+    'hicolor_apps_16x16_brasero.png',
+    'hicolor_apps_22x22_brasero.png',
+    'hicolor_apps_24x24_brasero.png',
+    'hicolor_apps_256x256_brasero.png',
+    'hicolor_apps_32x32_brasero.png',
+    'hicolor_apps_48x48_brasero.png',
+    'hicolor_apps_scalable_brasero-symbolic.svg',
+>>>>>>> upstream/master
 )
 
 private_icons = files(
@@ -191,6 +201,9 @@ foreach dest, icons : {
         )
     endforeach
 endforeach
+<<<<<<< HEAD
 
 
 
+=======
+>>>>>>> upstream/master

@@ -591,7 +591,11 @@ brasero_project_manager_switch (BraseroProjectManager *manager,
       gtk_widget_hide (gtk_widget_get_parent (status));
 
     if (toplevel)
+<<<<<<< HEAD
       gtk_window_set_title (GTK_WINDOW (toplevel), "Neso");
+=======
+      gtk_window_set_title (GTK_WINDOW (toplevel), "Brasero");
+>>>>>>> upstream/master
   } else if (type == BRASERO_PROJECT_TYPE_AUDIO) {
     brasero_layout_load (BRASERO_LAYOUT (priv->layout), BRASERO_LAYOUT_AUDIO);
 
@@ -604,7 +608,11 @@ brasero_project_manager_switch (BraseroProjectManager *manager,
     }
 
     if (toplevel)
+<<<<<<< HEAD
       gtk_window_set_title (GTK_WINDOW (toplevel), _("Neso — New Audio Disc Project"));
+=======
+      gtk_window_set_title (GTK_WINDOW (toplevel), _("Brasero — New Audio Disc Project"));
+>>>>>>> upstream/master
   } else if (type == BRASERO_PROJECT_TYPE_DATA) {
     brasero_layout_load (BRASERO_LAYOUT (priv->layout), BRASERO_LAYOUT_DATA);
 
@@ -617,7 +625,11 @@ brasero_project_manager_switch (BraseroProjectManager *manager,
     }
 
     if (toplevel)
+<<<<<<< HEAD
       gtk_window_set_title (GTK_WINDOW (toplevel), _("Neso — New Data Disc Project"));
+=======
+      gtk_window_set_title (GTK_WINDOW (toplevel), _("Brasero — New Data Disc Project"));
+>>>>>>> upstream/master
   } else if (type == BRASERO_PROJECT_TYPE_VIDEO) {
     brasero_layout_load (BRASERO_LAYOUT (priv->layout), BRASERO_LAYOUT_VIDEO);
 
@@ -630,6 +642,7 @@ brasero_project_manager_switch (BraseroProjectManager *manager,
     }
 
     if (toplevel)
+<<<<<<< HEAD
       gtk_window_set_title (GTK_WINDOW (toplevel), _("Neso — New Video Disc Project"));
   } else if (type == BRASERO_PROJECT_TYPE_RIP) {
     GtkWidget *dialog, *content, *grid, *label_fmt, *combo_fmt, *label_dir, *chooser_dir;
@@ -763,6 +776,9 @@ brasero_project_manager_switch (BraseroProjectManager *manager,
     } else {
         gtk_widget_destroy (dialog);
     }
+=======
+      gtk_window_set_title (GTK_WINDOW (toplevel), _("Brasero — New Video Disc Project"));
+>>>>>>> upstream/master
   } else if (type == BRASERO_PROJECT_TYPE_ISO) {
     brasero_layout_load (BRASERO_LAYOUT (priv->layout), BRASERO_LAYOUT_NONE);
     brasero_project_set_none (BRASERO_PROJECT (priv->project));
@@ -771,7 +787,11 @@ brasero_project_manager_switch (BraseroProjectManager *manager,
     gtk_action_set_sensitive (action, FALSE);
 
     if (toplevel)
+<<<<<<< HEAD
       gtk_window_set_title (GTK_WINDOW (toplevel), _("Neso — New Image File"));
+=======
+      gtk_window_set_title (GTK_WINDOW (toplevel), _("Brasero — New Image File"));
+>>>>>>> upstream/master
 
     brasero_project_manager_switch (manager,
                                     BRASERO_PROJECT_TYPE_INVALID,
@@ -785,7 +805,11 @@ brasero_project_manager_switch (BraseroProjectManager *manager,
     gtk_action_set_sensitive (action, FALSE);
 
     if (toplevel)
+<<<<<<< HEAD
       gtk_window_set_title (GTK_WINDOW (toplevel), _("Neso — Disc Copy"));
+=======
+      gtk_window_set_title (GTK_WINDOW (toplevel), _("Brasero — Disc Copy"));
+>>>>>>> upstream/master
 
     brasero_project_manager_switch (manager,
                                     BRASERO_PROJECT_TYPE_INVALID,

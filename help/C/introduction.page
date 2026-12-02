@@ -4,7 +4,11 @@
 
   <info>
     <link type="guide" xref="index"/>
+<<<<<<< HEAD
     <desc>Introduction to the <app>Neso</app> disc burning application.</desc>
+=======
+    <desc>Introduction to the <app>Brasero</app> disc burning application.</desc>
+>>>>>>> upstream/master
     <credit type="author">
       <name>Ekaterina Gerasimova</name>
       <email>kittykat3756@googlemail.com</email>
@@ -16,10 +20,17 @@
 
   <title>Introduction</title>
 
+<<<<<<< HEAD
   <p><app>Neso</app> is an application for burning CDs and DVDs, designed to
   be easy to use, while providing all the tools necessary for burning.</p>
 
   <p>With <app>Neso</app> you can:</p>
+=======
+  <p><app>Brasero</app> is an application for burning CDs and DVDs, designed to
+  be easy to use, while providing all the tools necessary for burning.</p>
+
+  <p>With <app>Brasero</app> you can:</p>
+>>>>>>> upstream/master
   <list>
     <item><p>Burn data to CDs and DVDs</p></item>
     <item><p>Burn audio CDs from digital audio files (such as OGG, FLAC and
@@ -32,7 +43,11 @@
   </list>
 
   <figure>
+<<<<<<< HEAD
     <title>The <gui>Neso</gui> main window</title>
+=======
+    <title>The <gui>Brasero</gui> main window</title>
+>>>>>>> upstream/master
     <media type="image" mime="image/png" src="figures/brasero-main-window.png"/>
   </figure>
 

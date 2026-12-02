@@ -48,7 +48,11 @@ brasero_pref_init (BraseroPref *object)
   gtk_dialog_add_button (GTK_DIALOG (object), GTK_STOCK_CLOSE, GTK_RESPONSE_CLOSE);
 
   gtk_window_set_default_size (GTK_WINDOW (object), 600, 400);
+<<<<<<< HEAD
   gtk_window_set_title (GTK_WINDOW (object), _("Neso Plugins"));
+=======
+  gtk_window_set_title (GTK_WINDOW (object), _("Brasero Plugins"));
+>>>>>>> upstream/master
 
   notebook = gtk_notebook_new ();
 

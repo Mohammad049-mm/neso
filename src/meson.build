@@ -9,7 +9,11 @@ preview_sources = files(
 search_sources = files('brasero-search-tracker.c')
 
 executable(
+<<<<<<< HEAD
     'neso',
+=======
+    'brasero',
+>>>>>>> upstream/master
     files(
         'brasero-app.c',
         'brasero-audio-disc.c',

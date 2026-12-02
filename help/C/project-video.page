@@ -19,7 +19,11 @@
 
   <title>Create a video project</title>
 
+<<<<<<< HEAD
   <p><app>Neso</app> can be used to create video discs for playing in a DVD
+=======
+  <p><app>Brasero</app> can be used to create video discs for playing in a DVD
+>>>>>>> upstream/master
   player or laptop.</p>
 
   <steps>

@@ -73,8 +73,13 @@ msgid "Check disc integrity"
 msgstr "Preverjanje celovitosti podatkov na disku"
 
 #: C/tools-check-integrity.page:23(p)
+<<<<<<< HEAD
 msgid "After burning a CD/DVD by using <app>Neso</app>, you can check its integrity to make sure that the files in the disc are not corrupted."
 msgstr "Po zapisu CD-ja/DVD-ja z <app>Nesom</app> lahko preverite njegovo celovitost, da se prepričate, da datoteke na disku niso pokvarjene."
+=======
+msgid "After burning a CD/DVD by using <app>Brasero</app>, you can check its integrity to make sure that the files in the disc are not corrupted."
+msgstr "Po zapisu CD-ja/DVD-ja z <app>Braserom</app> lahko preverite njegovo celovitost, da se prepričate, da datoteke na disku niso pokvarjene."
+>>>>>>> upstream/master
 
 #: C/tools-check-integrity.page:27(p)
 msgid "Select <guiseq><gui>Tools</gui><gui>Check Integrity...</gui></guiseq>."
@@ -203,8 +208,13 @@ msgid "Split track for each silence"
 msgstr "Razdeli skladbo za vsako tišino"
 
 #: C/split-track.page:53(p)
+<<<<<<< HEAD
 msgid "Select this method for <app>Neso</app> to auto-detect silences in the recording and to split the track at those points."
 msgstr "Izberite ta način, da bo <app>Neso</app> samodejno zaznal tišino pri snemanju in razdelil skladbe na teh točkah."
+=======
+msgid "Select this method for <app>Brasero</app> to auto-detect silences in the recording and to split the track at those points."
+msgstr "Izberite ta način, da bo <app>Brasero</app> samodejno zaznal tišino pri snemanju in razdelil skladbe na teh točkah."
+>>>>>>> upstream/master
 
 #: C/split-track.page:59(p)
 msgid "Proceed to split the track by clicking <gui>Slice</gui>."
@@ -235,8 +245,13 @@ msgid "Create a video project"
 msgstr "Ustvarjanje video projekta"
 
 #: C/project-video.page:22(p)
+<<<<<<< HEAD
 msgid "<app>Neso</app> can be used to create video discs for playing in a DVD player or laptop."
 msgstr "<app>Neso</app> lahko uporabite za ustvarjanje video diskov za predvajanje v predvajalniku DVD ali prenosniku."
+=======
+msgid "<app>Brasero</app> can be used to create video discs for playing in a DVD player or laptop."
+msgstr "<app>Brasero</app> lahko uporabite za ustvarjanje video diskov za predvajanje v predvajalniku DVD ali prenosniku."
+>>>>>>> upstream/master
 
 #: C/project-video.page:27(p)
 msgid "Click <gui>Video project</gui> on the start page, or select <guiseq><gui>Project</gui><gui>New Project</gui><gui>New Video Project</gui></guiseq>."
@@ -282,8 +297,13 @@ msgid "Save a project"
 msgstr "Shrani projekt"
 
 #: C/project-save.page:22(p)
+<<<<<<< HEAD
 msgid "You can save an audio, a data or a video project in <app>Neso</app> for editing or burning later."
 msgstr "V programu <app>Neso</app>"
+=======
+msgid "You can save an audio, a data or a video project in <app>Brasero</app> for editing or burning later."
+msgstr "V programu <app>Brasero</app>"
+>>>>>>> upstream/master
 
 #: C/project-save.page:27(p)
 msgid "Create the project and add the files you wish to use to the project."
@@ -298,8 +318,13 @@ msgid "Enter the name you wish to save the project under, then click <gui>Save</
 msgstr "Vnesite ime pod katerim želite projekt shraniti in nato kliknite <gui>Shrani</gui> za shranjevanje projekta."
 
 #: C/project-save.page:39(p)
+<<<<<<< HEAD
 msgid "There are a number of ways which can be used for opening a saved <app>Neso</app> project by:"
 msgstr "Obstaja več načinov s katerimi lahko odprete shranjen projekt <app>Neso</app>:"
+=======
+msgid "There are a number of ways which can be used for opening a saved <app>Brasero</app> project by:"
+msgstr "Obstaja več načinov s katerimi lahko odprete shranjen projekt <app>Brasero</app>:"
+>>>>>>> upstream/master
 
 #: C/project-save.page:44(p)
 msgid "selecting it from the list on the start page, under <gui>Recent projects</gui>"
@@ -318,12 +343,21 @@ msgid "opening the project from a file browser"
 msgstr "Odpiranje projekta iz brskalnika datotek"
 
 #: C/project-save.page:57(p)
+<<<<<<< HEAD
 msgid "If <app>Neso</app> is already running, opening the project from a file browser will cause a second instance of <app>Neso</app> to start and will cause both instances to crash. See <link href=\"https://bugzilla.gnome.org/show_bug.cgi?id=644011\">GNOME bug 644011</link> for more information."
 msgstr "Če se <app>Neso</app> že izvaja, bo odpiranje projekta iz brskalnika datotek povzročilo zagon druge različice programa <app>Neso</app> in bo povzročilo, da se bosta oba primerka sesula. Za več podrobnosti si oglejte <link href=\"https://bugzilla.gnome.org/show_bug.cgi?id=644011\">GNOME hrošč 644011</link>."
 
 #: C/project-save.page:67(p)
 msgid "If you open a saved project, <app>Neso</app> will treat it as a new project: if you want to save an updated version of the project, it will ask you to enter a name for it, at this point you can overwrite the old version or save it as a new project by entering a different file name."
 msgstr "Ko odprete shranjen projekt, ga bo <app>Neso</app> obravnaval kot nov projekt. Če želite shraniti posodobljeno različico vas bo vprašal za njegovo ime. Izberete lahko isto ime in staro različico prepišete ali pa izberete drugo ime in staro različico obdržite."
+=======
+msgid "If <app>Brasero</app> is already running, opening the project from a file browser will cause a second instance of <app>Brasero</app> to start and will cause both instances to crash. See <link href=\"https://bugzilla.gnome.org/show_bug.cgi?id=644011\">GNOME bug 644011</link> for more information."
+msgstr "Če se <app>Brasero</app> že izvaja, bo odpiranje projekta iz brskalnika datotek povzročilo zagon druge različice programa <app>Brasero</app> in bo povzročilo, da se bosta oba primerka sesula. Za več podrobnosti si oglejte <link href=\"https://bugzilla.gnome.org/show_bug.cgi?id=644011\">GNOME hrošč 644011</link>."
+
+#: C/project-save.page:67(p)
+msgid "If you open a saved project, <app>Brasero</app> will treat it as a new project: if you want to save an updated version of the project, it will ask you to enter a name for it, at this point you can overwrite the old version or save it as a new project by entering a different file name."
+msgstr "Ko odprete shranjen projekt, ga bo <app>Brasero</app> obravnaval kot nov projekt. Če želite shraniti posodobljeno različico vas bo vprašal za njegovo ime. Izberete lahko isto ime in staro različico prepišete ali pa izberete drugo ime in staro različico obdržite."
+>>>>>>> upstream/master
 
 #: C/project-image-burn.page:11(desc)
 msgid "Burn an existing disc image to a CD or DVD."
@@ -342,8 +376,13 @@ msgid "Burn image"
 msgstr "Zapis odtisa"
 
 #: C/project-image-burn.page:27(p)
+<<<<<<< HEAD
 msgid "<app>Neso</app> allows you to burn disc images to a CD or DVD. It supports the following extensions of optical disc images: <file>.iso</file>, <file>.toc</file> and <file>.cue</file>."
 msgstr "<app>Neso</app> vam omogoča zapis odtisov na CD ali DVD. Podpira naslednje pripone za odtise optičnih diskov: <file>.iso</file>, <file>.toc</file> and <file>.cue</file>."
+=======
+msgid "<app>Brasero</app> allows you to burn disc images to a CD or DVD. It supports the following extensions of optical disc images: <file>.iso</file>, <file>.toc</file> and <file>.cue</file>."
+msgstr "<app>Brasero</app> vam omogoča zapis odtisov na CD ali DVD. Podpira naslednje pripone za odtise optičnih diskov: <file>.iso</file>, <file>.toc</file> and <file>.cue</file>."
+>>>>>>> upstream/master
 
 #: C/project-image-burn.page:32(p)
 msgid "Disc images are archive files which contain all the data that is on a CD or DVD. Only one disc image can be on a CD at a time, but each archive can contain as little or as much data as you want, as long as it fits on the disc."
@@ -366,8 +405,13 @@ msgid "Select the disc that you want to use from drop down list below <gui>Selec
 msgstr "Izberite disk, na katerega bi radi zapisovali v spustnem meniju <gui>Izbor diska za pisanje</gui>. Če imate več kot en diskovni pogon, bodo izpisani vsi pogoni v katerih je disk."
 
 #: C/project-image-burn.page:53(p)
+<<<<<<< HEAD
 msgid "After choosing the disc <app>Neso</app> shows how much free space will remain on the disc after burning."
 msgstr "Po izbiri diska <app>Neso</app> pokaže koliko praznega prostora bo ostalo na disku po zapisovanju."
+=======
+msgid "After choosing the disc <app>Brasero</app> shows how much free space will remain on the disc after burning."
+msgstr "Po izbiri diska <app>Brasero</app> pokaže koliko praznega prostora bo ostalo na disku po zapisovanju."
+>>>>>>> upstream/master
 
 #: C/project-image-burn.page:57(p)
 #: C/project-disc-copy.page:35(p)
@@ -455,8 +499,13 @@ msgid "Write a music CD"
 msgstr "Zapis glasbenega DCja"
 
 #: C/project-audio.page:19(p)
+<<<<<<< HEAD
 msgid "<app>Neso</app> can write audio files to a CD, which you can then use for playing in CD players and so on. It is usually best to use a non-rewritable CD because not all CD players will play rewritable CDs."
 msgstr "<app>Neso</app> lahko zvočne datoteke zapiše na CD, ki lahko nato uporabite za predvajanje v predvajalnikih CD in tako naprej. Najboljše je, da uporabite neprepisljiv CD, saj nekateri predvajalniki CD-jev ne predvajajo prepisljivih CD-jev."
+=======
+msgid "<app>Brasero</app> can write audio files to a CD, which you can then use for playing in CD players and so on. It is usually best to use a non-rewritable CD because not all CD players will play rewritable CDs."
+msgstr "<app>Brasero</app> lahko zvočne datoteke zapiše na CD, ki lahko nato uporabite za predvajanje v predvajalnikih CD in tako naprej. Najboljše je, da uporabite neprepisljiv CD, saj nekateri predvajalniki CD-jev ne predvajajo prepisljivih CD-jev."
+>>>>>>> upstream/master
 
 #: C/project-audio.page:26(p)
 msgid "Click <gui>Audio project</gui> on the start page, or select <guiseq><gui>Project</gui><gui>New Project</gui><gui>New Audio Project</gui></guiseq>."
@@ -537,20 +586,34 @@ msgid "@@image: 'figures/brasero-main-window.png'; md5=11e5cc148d7c8c8dc0c63e68b
 msgstr "@@image: 'figures/brasero-main-window.png'; md5=11e5cc148d7c8c8dc0c63e68b2f611f3"
 
 #: C/introduction.page:7(desc)
+<<<<<<< HEAD
 msgid "Introduction to the <app>Neso</app> disc burning application."
 msgstr "Uvod v <app>Neso</app>, program za zapisovanje diskov."
+=======
+msgid "Introduction to the <app>Brasero</app> disc burning application."
+msgstr "Uvod v <app>Brasero</app>, program za zapisovanje diskov."
+>>>>>>> upstream/master
 
 #: C/introduction.page:17(title)
 msgid "Introduction"
 msgstr "Uvod"
 
 #: C/introduction.page:19(p)
+<<<<<<< HEAD
 msgid "<app>Neso</app> is an application for burning CDs and DVDs, designed to be easy to use, while providing all the tools necessary for burning."
 msgstr "<app>Neso</app> je program za zapisovanje CD-R/W-jev in DVD-R/W-jev, zasnovan za enostavno uporabo in zagotavljanje vseh orodij potrebnih za zapisovanje."
 
 #: C/introduction.page:22(p)
 msgid "With <app>Neso</app> you can:"
 msgstr "Z <app>Neso</app> lahko:"
+=======
+msgid "<app>Brasero</app> is an application for burning CDs and DVDs, designed to be easy to use, while providing all the tools necessary for burning."
+msgstr "<app>Brasero</app> je program za zapisovanje CD-R/W-jev in DVD-R/W-jev, zasnovan za enostavno uporabo in zagotavljanje vseh orodij potrebnih za zapisovanje."
+
+#: C/introduction.page:22(p)
+msgid "With <app>Brasero</app> you can:"
+msgstr "Z <app>Brasero</app> lahko:"
+>>>>>>> upstream/master
 
 #: C/introduction.page:24(p)
 msgid "Burn data to CDs and DVDs"
@@ -581,12 +644,21 @@ msgid "Check the integrity of discs and disc images"
 msgstr "Preverite celovitost diskov in diskovnih odtisov"
 
 #: C/introduction.page:35(title)
+<<<<<<< HEAD
 msgid "The <gui>Neso</gui> main window"
 msgstr "Glavno okno <gui>Neso</gui>"
 
 #: C/index.page:5(title)
 msgid "Neso Help"
 msgstr "Pomoč Neso"
+=======
+msgid "The <gui>Brasero</gui> main window"
+msgstr "Glavno okno <gui>Brasero</gui>"
+
+#: C/index.page:5(title)
+msgid "Brasero Help"
+msgstr "Pomoč Brasero"
+>>>>>>> upstream/master
 
 #: C/index.page:8(title)
 msgid "Create a new project"
@@ -609,8 +681,13 @@ msgid "Create a cover"
 msgstr "Ustvari ovitek"
 
 #: C/create-cover.page:19(p)
+<<<<<<< HEAD
 msgid "You can use <app>Neso</app> to create inlays for your jewel cases. Access the creator by clicking <guiseq><gui>Tools</gui><gui>Cover Editor</gui></guiseq>."
 msgstr "<app>Neso</app> lahko uporabite za ustvarjanje ovitkov za škatle CD-jev. Do ustvarjalnika lahko dostopate s klikom na <guiseq><gui>Orodja</gui><gui>Urejevalnik ovitkov</gui></guiseq>."
+=======
+msgid "You can use <app>Brasero</app> to create inlays for your jewel cases. Access the creator by clicking <guiseq><gui>Tools</gui><gui>Cover Editor</gui></guiseq>."
+msgstr "<app>Brasero</app> lahko uporabite za ustvarjanje ovitkov za škatle CD-jev. Do ustvarjalnika lahko dostopate s klikom na <guiseq><gui>Orodja</gui><gui>Urejevalnik ovitkov</gui></guiseq>."
+>>>>>>> upstream/master
 
 #: C/create-cover.page:24(p)
 msgid "If you are creating an audio project and finish putting together the project before creating an inlay, then when you access the <gui>Cover Editor</gui> interface from the audio project window, the tracks will automatically be listed on the back cover."
@@ -637,8 +714,13 @@ msgid "Click the <gui>Background properties</gui> toolbar icon to add a backgrou
 msgstr "Za dodajanje ozadja trenutnemu ovitku kliknite na ikono orodne vrstice <gui>Lastnosti ozadja</gui>  ali desno kliknite na ovite, ki ga želite urejati in izberite <gui>Nastavi lastnosti ozadja</gui>. Izberete lahko obarvano ozadje ali sliko ozadja."
 
 #: C/create-cover.page:53(p)
+<<<<<<< HEAD
 msgid "If you select a centered background image, <app>Neso</app> sometimes crashes when you click the <gui>Close</gui> button."
 msgstr "Če izberete sredinjeno sliko ozadja, se <app>Neso</app> včasih sesuje, ko kliknite na gumb <gui>Zapri</gui>."
+=======
+msgid "If you select a centered background image, <app>Brasero</app> sometimes crashes when you click the <gui>Close</gui> button."
+msgstr "Če izberete sredinjeno sliko ozadja, se <app>Brasero</app> včasih sesuje, ko kliknite na gumb <gui>Zapri</gui>."
+>>>>>>> upstream/master
 
 #: C/create-cover.page:56(p)
 msgid "Click the <gui>Close</gui> button to apply the changes and close the <gui>Background Properties</gui> dialog."
@@ -661,11 +743,19 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 #~ "ena skladba konča in druga začne."
 
 #~ msgid ""
+<<<<<<< HEAD
 #~ "If <app>Neso</app> is already running, opening the project from a file "
 #~ "browser will make <app>Neso</app> vanish in a puff of logic."
 #~ msgstr ""
 #~ "Če se <app>Neso</app> že izvaja, bo odpiranje projekta iz brskalnika "
 #~ "datotek povzročilo, da <app>Neso</app> izgine."
+=======
+#~ "If <app>Brasero</app> is already running, opening the project from a file "
+#~ "browser will make <app>Brasero</app> vanish in a puff of logic."
+#~ msgstr ""
+#~ "Če se <app>Brasero</app> že izvaja, bo odpiranje projekta iz brskalnika "
+#~ "datotek povzročilo, da <app>Brasero</app> izgine."
+>>>>>>> upstream/master
 
 #~ msgid ""
 #~ "It is not possible to save your progress once you start working with the "
@@ -676,11 +766,19 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 #~ "morete več shraniti. Če pogovorno okno zaprete, bodo vaše spremembe "
 #~ "izgubljene ali pa lahko ovitek natisnete, ko končate."
 
+<<<<<<< HEAD
 #~ msgid "<application>Neso</application> Manual V2.2"
 #~ msgstr "<application>Neso</application> priročnik različica 2.2"
 
 #~ msgid "Neso is an application for burning CDs and DVDs."
 #~ msgstr "Neso je program za zapisovanje CD-jev in DVD-jev."
+=======
+#~ msgid "<application>Brasero</application> Manual V2.2"
+#~ msgstr "<application>Brasero</application> priročnik različica 2.2"
+
+#~ msgid "Brasero is an application for burning CDs and DVDs."
+#~ msgstr "Brasero je program za zapisovanje CD-jev in DVD-jev."
+>>>>>>> upstream/master
 
 #~ msgid "2008"
 #~ msgstr "2008"
@@ -760,8 +858,13 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 #~ msgid "Bull"
 #~ msgstr "Bull"
 
+<<<<<<< HEAD
 #~ msgid "Neso Manual V2.2"
 #~ msgstr "Neso priročnik različica 2.2"
+=======
+#~ msgid "Brasero Manual V2.2"
+#~ msgstr "Brasero priročnik različica 2.2"
+>>>>>>> upstream/master
 
 #~ msgid "January 2009"
 #~ msgstr "Januar 2009"
@@ -769,14 +872,24 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 #~ msgid "Milo Casagrande <email>milo@ubuntu.com</email>"
 #~ msgstr "Milo Casagrande <email>milo@ubuntu.com</email>"
 
+<<<<<<< HEAD
 #~ msgid "Neso Manual V2.1"
 #~ msgstr "Neso priročnik različica 2.1"
+=======
+#~ msgid "Brasero Manual V2.1"
+#~ msgstr "Brasero priročnik različica 2.1"
+>>>>>>> upstream/master
 
 #~ msgid "August 2008"
 #~ msgstr "Avgust 2008"
 
+<<<<<<< HEAD
 #~ msgid "Neso Manual V2.0"
 #~ msgstr "Neso priročnik različica 2.0"
+=======
+#~ msgid "Brasero Manual V2.0"
+#~ msgstr "Brasero priročnik različica 2.0"
+>>>>>>> upstream/master
 
 #~ msgid "February 2008"
 #~ msgstr "Februar 2008"
@@ -787,19 +900,32 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 #~ msgid "Phil Bull <email>philbull@gmail.com</email>"
 #~ msgstr "Phil Bull <email>philbull@gmail.com</email>"
 
+<<<<<<< HEAD
 #~ msgid "This manual describes version 2.26 of Neso."
 #~ msgstr "Ta priročnik opisuje Neso različico 2.26"
+=======
+#~ msgid "This manual describes version 2.26 of Brasero."
+#~ msgstr "Ta priročnik opisuje Brasero različico 2.26"
+>>>>>>> upstream/master
 
 #~ msgid "Feedback"
 #~ msgstr "Odziv"
 
 #~ msgid ""
+<<<<<<< HEAD
 #~ "To report a bug or make a suggestion regarding the <application>Neso</"
+=======
+#~ "To report a bug or make a suggestion regarding the <application>Brasero</"
+>>>>>>> upstream/master
 #~ "application> application or this manual, follow the directions in the "
 #~ "<ulink url=\"ghelp:gnome-feedback\" type=\"help\">GNOME Feedback Page</"
 #~ "ulink>."
 #~ msgstr ""
+<<<<<<< HEAD
 #~ "Za poročilo hrošča ali predloga glede programa <application>Neso</"
+=======
+#~ "Za poročilo hrošča ali predloga glede programa <application>Brasero</"
+>>>>>>> upstream/master
 #~ "application> ali tega priročnika, sledite smerem na <ulink url=\"ghelp:"
 #~ "gnome-feedback\" type=\"help\">Strani odziva GNOME</ulink>."
 
@@ -815,6 +941,7 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 #~ msgid "Getting Started"
 #~ msgstr "Kako začeti"
 
+<<<<<<< HEAD
 #~ msgid "Starting Neso"
 #~ msgstr "Zaganjanje Neso"
 
@@ -822,16 +949,32 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 #~ "You can start <application>Neso</application> in the following ways:"
 #~ msgstr ""
 #~ "<application>Neso</application> lahko zaženete na naslednje načine:"
+=======
+#~ msgid "Starting Brasero"
+#~ msgstr "Zaganjanje Brasero"
+
+#~ msgid ""
+#~ "You can start <application>Brasero</application> in the following ways:"
+#~ msgstr ""
+#~ "<application>Brasero</application> lahko zaženete na naslednje načine:"
+>>>>>>> upstream/master
 
 #~ msgid "<guimenu>Applications</guimenu> menu"
 #~ msgstr "Meni <guimenu>Programi</guimenu>"
 
 #~ msgid ""
 #~ "Choose <menuchoice><guisubmenu>Sound &amp; Video</"
+<<<<<<< HEAD
 #~ "guisubmenu><guimenuitem>Neso Disc Burning</guimenuitem></menuchoice>."
 #~ msgstr ""
 #~ "Izberite <menuchoice><guisubmenu>Zvok in video</"
 #~ "guisubmenu><guimenuitem>Neso zapisovalnik diskov</guimenuitem></"
+=======
+#~ "guisubmenu><guimenuitem>Brasero Disc Burning</guimenuitem></menuchoice>."
+#~ msgstr ""
+#~ "Izberite <menuchoice><guisubmenu>Zvok in video</"
+#~ "guisubmenu><guimenuitem>Brasero zapisovalnik diskov</guimenuitem></"
+>>>>>>> upstream/master
 #~ "menuchoice>."
 
 #~ msgid "Command line"
@@ -844,6 +987,7 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 #~ "tipko</keycap>."
 
 #~ msgid ""
+<<<<<<< HEAD
 #~ "If <application>Neso</application> is set as your default disc burning "
 #~ "application, it will automatically start when you insert a blank CD-R/W "
 #~ "or DVD-R/W in your drive."
@@ -867,27 +1011,67 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 #~ "to choose from."
 #~ msgstr ""
 #~ "Glavno okno Neso. Prikazuje menijsko vrstico in pet vrst projektov za "
+=======
+#~ "If <application>Brasero</application> is set as your default disc burning "
+#~ "application, it will automatically start when you insert a blank CD-R/W "
+#~ "or DVD-R/W in your drive."
+#~ msgstr ""
+#~ "V primeru da je <application>Brasero</application> nastavljen kot vaš "
+#~ "privzet program za zapisovanje diskov, se bo samodejno zagnal ob "
+#~ "vstavitvi praznega CD-R/W-ja ali DVD-R/W-ja v vaš pogon."
+
+#~ msgid "When You Start Brasero"
+#~ msgstr "Ko zaženete Brasero"
+
+#~ msgid ""
+#~ "When you start <application>Brasero</application> the following window "
+#~ "will be shown."
+#~ msgstr ""
+#~ "Ko zaženete <application>Brasero</application> bo prikazano naslednje "
+#~ "okno."
+
+#~ msgid ""
+#~ "The Brasero main window. Shows the menu bar and the five types of project "
+#~ "to choose from."
+#~ msgstr ""
+#~ "Glavno okno Brasero. Prikazuje menijsko vrstico in pet vrst projektov za "
+>>>>>>> upstream/master
 #~ "izbiro."
 
 #~ msgid ""
 #~ "This window is the starting point for all of your projects. You can click "
 #~ "on the project type you wish to start from here. If you have created "
+<<<<<<< HEAD
 #~ "other projects with <application>Neso</application>, you will be able "
+=======
+#~ "other projects with <application>Brasero</application>, you will be able "
+>>>>>>> upstream/master
 #~ "to select them from the <guilabel>Recent projects</guilabel> (see <xref "
 #~ "linkend=\"brasero-open-recent-project\"/> for more information)."
 #~ msgstr ""
 #~ "To okno je začetna točka za vse vaše projekte. Tukaj lahko kliknete na "
 #~ "vrsto projekta, ki jo želite zagnati. V primeru da ste z "
+<<<<<<< HEAD
 #~ "<application>Neso</application> ustvarili druge projekte, jih boste "
+=======
+#~ "<application>Brasero</application> ustvarili druge projekte, jih boste "
+>>>>>>> upstream/master
 #~ "lahko izbrali iz <guilabel>Nedavnih projektov</guilabel> (za več "
 #~ "podrobnosti si oglejte <xref linkend=\"brasero-open-recent-project\"/>)."
 
 #~ msgid ""
 #~ "The following section explains the five types of project that you can "
+<<<<<<< HEAD
 #~ "create with <application>Neso</application>."
 #~ msgstr ""
 #~ "Naslednji odsek razloži pet vrst projektov, ki jih lahko ustvarite z "
 #~ "<application>Nesom</application>."
+=======
+#~ "create with <application>Brasero</application>."
+#~ msgstr ""
+#~ "Naslednji odsek razloži pet vrst projektov, ki jih lahko ustvarite z "
+#~ "<application>Braserom</application>."
+>>>>>>> upstream/master
 
 #~ msgid "Audio Project"
 #~ msgstr "Zvočni projekt"
@@ -1393,11 +1577,19 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 
 #~ msgid ""
 #~ "This project takes an existing file image and burns it to a CD-R/W or DVD-"
+<<<<<<< HEAD
 #~ "R/W. <application>Neso</application> supports the following types of "
 #~ "image file: <placeholder-1/>"
 #~ msgstr ""
 #~ "Ta projekt zapiše obstoječo datoteko odtisa na CD-R/W ali DVD-R/W. "
 #~ "<application>Neso</application> podpira naslednje vrste datotek "
+=======
+#~ "R/W. <application>Brasero</application> supports the following types of "
+#~ "image file: <placeholder-1/>"
+#~ msgstr ""
+#~ "Ta projekt zapiše obstoječo datoteko odtisa na CD-R/W ali DVD-R/W. "
+#~ "<application>Brasero</application> podpira naslednje vrste datotek "
+>>>>>>> upstream/master
 #~ "odtisa: <placeholder-1/>"
 
 #~ msgid ""
@@ -1554,11 +1746,19 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 
 #~ msgid ""
 #~ "If you start the burning process without a CD or DVD in the burning "
+<<<<<<< HEAD
 #~ "device, <application>Neso</application> will create a image file on "
 #~ "the hard disk that you can lately burn."
 #~ msgstr ""
 #~ "V primeru da začnete opravilo zapisovanja brez CD-ja ali DVD-ja v "
 #~ "zapisovalni napravi, bo <application>Neso</application> ustvaril "
+=======
+#~ "device, <application>Brasero</application> will create a image file on "
+#~ "the hard disk that you can lately burn."
+#~ msgstr ""
+#~ "V primeru da začnete opravilo zapisovanja brez CD-ja ali DVD-ja v "
+#~ "zapisovalni napravi, bo <application>Brasero</application> ustvaril "
+>>>>>>> upstream/master
 #~ "datoteko odtisa, ki jo lahko zapišete kasneje."
 
 #~ msgid ""
@@ -1635,6 +1835,7 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 
 #~ msgid ""
 #~ "Erasing or blanking a CD or DVD means to delete all the data that the CD "
+<<<<<<< HEAD
 #~ "or the DVD contains. <application>Neso</application> is able to erase "
 #~ "the following CD and DVD formats: <placeholder-1/>"
 #~ msgstr ""
@@ -1647,6 +1848,20 @@ msgstr "Andrej Žnidaršič <andrej.znidarsic@gmail.com>, 2010"
 #~ "media formats supported by your own CD/DVD recorder."
 #~ msgstr ""
 #~ "V splošnem lahko <application>Neso</application> podpira vse vrste "
+=======
+#~ "or the DVD contains. <application>Brasero</application> is able to erase "
+#~ "the following CD and DVD formats: <placeholder-1/>"
+#~ msgstr ""
+#~ "Brisanje ali praznjenje CD-ja ali DVD-ja pomeni izbris vseh podatkov, ki "
+#~ "jih CD ali DVD vsebuje. <application>Brasero</application> lahko izbriše "
+#~ "naslednje vrste CD-jev in DVD-jev: <placeholder-1/> "
+
+#~ msgid ""
+#~ "In general, <application>Brasero</application> can support all of the "
+#~ "media formats supported by your own CD/DVD recorder."
+#~ msgstr ""
+#~ "V splošnem lahko <application>Brasero</application> podpira vse vrste "
+>>>>>>> upstream/master
 #~ "medijev, ki jih podpira vaš CD/DVD zapisovalnik."
 
 #~ msgid ""
