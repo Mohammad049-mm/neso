@@ -1,30 +1,5 @@
 /* -*- Mode: C; indent-tabs-mode: t; c-basic-offset: 8; tab-width: 8 -*- */
 
-/*
- * Neso (based on Brasero) is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- *
- * Neso is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Library General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to:
- *  The Free Software Foundation, Inc.,
- *  51 Franklin Street, Fifth Floor
- *  Boston, MA  02110-1301, USA.
- */
-/***************************************************************************
- *            main.c
- *
- *  Copyright (C) 2005  Philippe Rouquier <brasero-app@wanadoo.fr>
- *  Copyright (C) 2026   (Neso Project)
- ****************************************************************************/
-
-
 #ifdef HAVE_CONFIG_H
 #  include <config.h>
 #endif
@@ -34,17 +9,99 @@
 
 #include <glib.h>
 #include <glib/gi18n-lib.h>
+#include <glib/gstdio.h>
 
 #include <gtk/gtk.h>
-
 #include <gst/gst.h>
-
 
 #include "brasero-burn-lib.h"
 #include "brasero-misc.h"
-
 #include "brasero-multi-dnd.h"
 #include "brasero-app.h"
+
+static void
+copy_dir_recursive (const gchar *src_dir, const gchar *dst_dir)
+{
+  g_autoptr (GDir) dir = g_dir_open (src_dir, 0, NULL);
+  const gchar *name;
+  if (!dir)
+    return;
+
+  g_mkdir_with_parents (dst_dir, 0755);
+  while ((name = g_dir_read_name (dir)) != NULL) {
+    g_autofree gchar *src_path = g_build_filename (src_dir, name, NULL);
+    g_autofree gchar *dst_path = g_build_filename (dst_dir, name, NULL);
+
+    if (g_file_test (src_path, G_FILE_TEST_IS_DIR)) {
+      copy_dir_recursive (src_path, dst_path);
+    } else {
+      g_autoptr (GFile) s = g_file_new_for_path (src_path);
+      g_autoptr (GFile) d = g_file_new_for_path (dst_path);
+      g_file_copy (s, d, G_FILE_COPY_OVERWRITE, NULL, NULL, NULL, NULL);
+    }
+  }
+}
+
+static void
+setup_desktop_integration (const gchar *exe_path)
+{
+  g_autofree gchar *abs_exe = g_canonicalize_filename (exe_path, NULL);
+  g_autofree gchar *exe_dir = g_path_get_dirname (abs_exe);
+  g_autofree gchar *local_icons = g_build_filename (exe_dir, "..", "share", "icons", NULL);
+  g_autofree gchar *icon_src = g_build_filename (local_icons, "hicolor", "256x256", "apps", "neso.png", NULL);
+  const gchar *user_data = g_get_user_data_dir ();
+
+  /* 1. Lokalen Icon-Suchpfad registrieren */
+  gtk_icon_theme_append_search_path (gtk_icon_theme_get_default (), local_icons);
+
+  /* 2. Fenster-Icon & .desktop-Datei ins Benutzerverzeichnis legen */
+  if (g_file_test (icon_src, G_FILE_TEST_EXISTS)) {
+    gtk_window_set_default_icon_from_file (icon_src, NULL);
+
+    g_autofree gchar *user_icon_dir = g_build_filename (user_data, "icons", "hicolor", "256x256", "apps", NULL);
+    g_autofree gchar *user_icon_dst = g_build_filename (user_icon_dir, "neso.png", NULL);
+    g_autofree gchar *user_app_dir = g_build_filename (user_data, "applications", NULL);
+    g_autofree gchar *user_desktop_dst = g_build_filename (user_app_dir, "neso.desktop", NULL);
+
+    g_mkdir_with_parents (user_icon_dir, 0755);
+    g_mkdir_with_parents (user_app_dir, 0755);
+
+    g_autoptr (GFile) src_f = g_file_new_for_path (icon_src);
+    g_autoptr (GFile) dst_f = g_file_new_for_path (user_icon_dst);
+    g_file_copy (src_f, dst_f, G_FILE_COPY_OVERWRITE, NULL, NULL, NULL, NULL);
+
+    g_autofree gchar *desktop_content = g_strdup_printf (
+      "[Desktop Entry]\n"
+      "Name=Neso\n"
+      "Comment=Disc Burner and Copier\n"
+      "Exec=%s\n"
+      "Icon=neso\n"
+      "Terminal=false\n"
+      "Type=Application\n"
+      "Categories=AudioVideo;DiscBurning;GTK;\n"
+      "StartupWMClass=neso\n",
+      abs_exe);
+    g_file_set_contents (user_desktop_dst, desktop_content, -1, NULL);
+  }
+
+  /* 3. Hilfe-Seiten als echte Dateien kopieren */
+  g_autofree gchar *src_help_dir = g_build_filename (exe_dir, "..", "..", "help", NULL);
+  if (g_file_test (src_help_dir, G_FILE_TEST_IS_DIR)) {
+    g_autoptr (GDir) dir = g_dir_open (src_help_dir, 0, NULL);
+    const gchar *lang;
+    while (dir && (lang = g_dir_read_name (dir)) != NULL) {
+      g_autofree gchar *lang_src = g_build_filename (src_help_dir, lang, NULL);
+      g_autofree gchar *index_check = g_build_filename (lang_src, "index.page", NULL);
+      if (g_file_test (index_check, G_FILE_TEST_EXISTS)) {
+        g_autofree gchar *user_help_dst = g_build_filename (user_data, "help", lang, "brasero", NULL);
+        if (g_file_test (user_help_dst, G_FILE_TEST_IS_SYMLINK)) {
+          g_unlink (user_help_dst);
+        }
+        copy_dir_recursive (lang_src, user_help_dst);
+      }
+    }
+  }
+}
 
 int
 main (int    argc,
@@ -52,8 +109,6 @@ main (int    argc,
 {
   int result;
   g_autoptr (GApplication) app = NULL;
-  gchar *exe_dir;
-  gchar *local_icons;
 
 #ifdef ENABLE_NLS
   bindtextdomain (GETTEXT_PACKAGE, PACKAGE_LOCALE_DIR);
@@ -61,24 +116,13 @@ main (int    argc,
   textdomain (GETTEXT_PACKAGE);
 #endif
 
-  /* Programm-ID und Namen vor dem Start setzen (wichtig für Wayland/GNOME) */
   g_set_prgname ("neso");
   g_set_application_name ("Neso");
 
-  /* Though we use gtk_get_option_group we nevertheless want gtk+ to be
-   * in a usable state to display our error messages while brasero
-   * specific options are parsed. Otherwise on error that crashes. */
   gtk_init (&argc, &argv);
 
-  /* Standard-Icon für alle Fenster setzen */
   gtk_window_set_default_icon_name ("neso");
-
-  /* Dynamischen lokalen Icon-Pfad relativ zur Programmdatei ergänzen (funktioniert auf jedem PC) */
-  exe_dir = g_path_get_dirname (argv[0]);
-  local_icons = g_build_filename (exe_dir, "..", "share", "icons", NULL);
-  gtk_icon_theme_append_search_path (gtk_icon_theme_get_default (), local_icons);
-  g_free (local_icons);
-  g_free (exe_dir);
+  setup_desktop_integration (argv[0]);
 
   brasero_burn_library_start (&argc, &argv);
   brasero_enable_multi_DND ();
@@ -87,7 +131,6 @@ main (int    argc,
   result = brasero_app_run (BRASERO_APP (app), argc, argv);
 
   brasero_burn_library_stop ();
-
   gst_deinit ();
 
   return result;
