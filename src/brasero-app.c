@@ -2891,7 +2891,7 @@ GApplication *
 brasero_app_new ()
 {
   return G_APPLICATION (g_object_new (BRASERO_TYPE_APP,
-                                      "application-id", "neso",
+                                      "application-id", "org.neso.Neso",
                                       "flags", G_APPLICATION_HANDLES_OPEN,
                                       NULL));
 }

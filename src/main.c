@@ -61,7 +61,7 @@ setup_desktop_integration (const gchar *exe_path)
     g_autofree gchar *user_icon_dir = g_build_filename (user_data, "icons", "hicolor", "256x256", "apps", NULL);
     g_autofree gchar *user_icon_dst = g_build_filename (user_icon_dir, "neso.png", NULL);
     g_autofree gchar *user_app_dir = g_build_filename (user_data, "applications", NULL);
-    g_autofree gchar *user_desktop_dst = g_build_filename (user_app_dir, "neso.desktop", NULL);
+    g_autofree gchar *user_desktop_dst = g_build_filename (user_app_dir, "org.neso.Neso.desktop", NULL);
 
     g_mkdir_with_parents (user_icon_dir, 0755);
     g_mkdir_with_parents (user_app_dir, 0755);
