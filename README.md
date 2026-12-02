@@ -27,7 +27,7 @@ flatpak run org.neso.Neso
 Clone the repository and use the included launcher script `./run.sh`, which automatically builds the project, compiles GSettings schemas, sets up desktop/icon integration, and launches Neso:
 
 ```bash
-git clone https://github.com
+git clone https://github.com/Mohammad049-mm/neso.git
 cd neso
 ./run.sh
 ```
