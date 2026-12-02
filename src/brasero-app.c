@@ -1239,7 +1239,10 @@ on_about_cb (GtkAction  *action,
                        NULL);
 
   /* This can only be shown from the main window so no need for toplevel */
+    g_autofree gchar *icon_file = g_build_filename (g_get_user_data_dir (), "icons", "hicolor", "256x256", "apps", "neso.png", NULL);
+    g_autoptr (GdkPixbuf) logo_pixbuf = gdk_pixbuf_new_from_file_at_scale (icon_file, 96, 96, TRUE, NULL);
     gtk_show_about_dialog (GTK_WINDOW (GTK_WIDGET (priv->mainwin)),
+                         "logo", logo_pixbuf,
                          "program-name", "Neso",
                          "comments", comments,
                          "version", "1.0 (2026)",
