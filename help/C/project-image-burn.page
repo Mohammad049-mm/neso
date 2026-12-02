@@ -24,11 +24,7 @@
 
   <title>Burn image</title>
 
-<<<<<<< HEAD
   <p><app>Neso</app> allows you to burn disc images to a CD or DVD. It
-=======
-  <p><app>Brasero</app> allows you to burn disc images to a CD or DVD. It
->>>>>>> upstream/master
   supports the following extensions of optical disc images: <file>.iso</file>,
   <file>.toc</file> and <file>.cue</file>.</p>
 
@@ -54,11 +50,7 @@
       <p>Select the disc that you want to use from drop down list below
       <gui>Select a disc to write to</gui>. If you have more than one disc
       drive, all discs which are currently in them should be listed.</p>
-<<<<<<< HEAD
         <note><p>After choosing the disc <app>Neso</app> shows how much free
-=======
-        <note><p>After choosing the disc <app>Brasero</app> shows how much free
->>>>>>> upstream/master
         space will remain on the disc after burning.</p></note>
     </item>
     <item>
@@ -75,13 +67,8 @@
         </note>
     </item>
     <!-- There are some problems with multiple burn. After burning one copy,
-<<<<<<< HEAD
     Neso asks for manual ejecting and then often doesn't detect it. The same
     problem appears by putting inside new CD or DVD - Neso doesn't always
-=======
-    Brasero asks for manual ejecting and then often doesn't detect it. The same
-    problem appears by putting inside new CD or DVD - Brasero doesn't always
->>>>>>> upstream/master
     detect it. Besides the multiple burn option has the same functionality as
     Burn - they both allow to burn one or several copies, so one option would be
     enough.-->

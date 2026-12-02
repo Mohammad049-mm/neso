@@ -35,22 +35,14 @@
 
 #include <glib.h>
 #include <glib/gi18n-lib.h>
-<<<<<<< HEAD
-=======
-
->>>>>>> upstream/master
 #include <gtk/gtk.h>
 
 #include "brasero-utils.h"
 #include "brasero-app.h"
 
-<<<<<<< HEAD
 #ifndef BRASERO_ERROR
 #define BRASERO_ERROR brasero_error_quark ()
 #endif
-=======
-#define BRASERO_ERROR brasero_error_quark ()
->>>>>>> upstream/master
 
 GQuark
 brasero_error_quark (void)
@@ -58,19 +50,12 @@ brasero_error_quark (void)
   static GQuark quark = 0;
 
   if (!quark)
-<<<<<<< HEAD
     quark = g_quark_from_static_string ("Neso_error");
-=======
-    quark = g_quark_from_static_string ("BraSero_error");
->>>>>>> upstream/master
 
   return quark;
 }
 
-<<<<<<< HEAD
 
-=======
->>>>>>> upstream/master
 void
 brasero_utils_launch_app (GtkWidget *widget,
                           GSList    *list)

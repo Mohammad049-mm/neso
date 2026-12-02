@@ -1,11 +1,6 @@
 desktop_file = i18n.merge_file(
-<<<<<<< HEAD
     input: 'neso.desktop.in',
     output: 'neso.desktop',
-=======
-    input: 'org.gnome.Brasero.desktop.in',
-    output: 'org.gnome.Brasero.desktop',
->>>>>>> upstream/master
     type: 'desktop',
     po_dir: po_dir,
     install: true,

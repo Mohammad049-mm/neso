@@ -23,21 +23,12 @@ msgstr ""
 "@@image: 'figures/brasero_main.png'; md5=dfc32ea3caef05364043a4529125d2e2"
 
 #: C/brasero.xml:26(title)
-<<<<<<< HEAD
 msgid "<application>Neso</application> Manual V2.2"
 msgstr "<application>Neso</application> Manual V2.2"
 
 #: C/brasero.xml:28(para)
 msgid "Neso is an application for burning CDs and DVDs."
 msgstr "Neso is an application for burning CDs and DVDs."
-=======
-msgid "<application>Brasero</application> Manual V2.2"
-msgstr "<application>Brasero</application> Manual V2.2"
-
-#: C/brasero.xml:28(para)
-msgid "Brasero is an application for burning CDs and DVDs."
-msgstr "Brasero is an application for burning CDs and DVDs."
->>>>>>> upstream/master
 
 #: C/brasero.xml:32(year)
 msgid "2008"
@@ -193,13 +184,8 @@ msgid "philbull@gmail.com"
 msgstr "philbull@gmail.com"
 
 #: C/brasero.xml:99(revnumber)
-<<<<<<< HEAD
 msgid "Neso Manual V2.2"
 msgstr "Neso Manual V2.2"
-=======
-msgid "Brasero Manual V2.2"
-msgstr "Brasero Manual V2.2"
->>>>>>> upstream/master
 
 #: C/brasero.xml:100(date)
 msgid "January 2009"
@@ -210,26 +196,16 @@ msgid "Milo Casagrande <email>milo@ubuntu.com</email>"
 msgstr "Milo Casagrande <email>milo@ubuntu.com</email>"
 
 #: C/brasero.xml:109(revnumber)
-<<<<<<< HEAD
 msgid "Neso Manual V2.1"
 msgstr "Neso Manual V2.1"
-=======
-msgid "Brasero Manual V2.1"
-msgstr "Brasero Manual V2.1"
->>>>>>> upstream/master
 
 #: C/brasero.xml:110(date)
 msgid "August 2008"
 msgstr "August 2008"
 
 #: C/brasero.xml:119(revnumber)
-<<<<<<< HEAD
 msgid "Neso Manual V2.0"
 msgstr "Neso Manual V2.0"
-=======
-msgid "Brasero Manual V2.0"
-msgstr "Brasero Manual V2.0"
->>>>>>> upstream/master
 
 #: C/brasero.xml:120(date)
 msgid "February 2008"
@@ -244,13 +220,8 @@ msgid "Phil Bull <email>philbull@gmail.com</email>"
 msgstr "Phil Bull <email>philbull@gmail.com</email>"
 
 #: C/brasero.xml:136(releaseinfo)
-<<<<<<< HEAD
 msgid "This manual describes version 2.26 of Neso."
 msgstr "This manual describes version 2.26 of Neso."
-=======
-msgid "This manual describes version 2.26 of Brasero."
-msgstr "This manual describes version 2.26 of Brasero."
->>>>>>> upstream/master
 
 #: C/brasero.xml:140(title)
 msgid "Feedback"
@@ -258,30 +229,17 @@ msgstr "Feedback"
 
 #: C/brasero.xml:141(para)
 msgid ""
-<<<<<<< HEAD
 "To report a bug or make a suggestion regarding the <application>Neso</"
 "application> application or this manual, follow the directions in the <ulink "
 "url=\"ghelp:gnome-feedback\" type=\"help\">GNOME Feedback Page</ulink>."
 msgstr ""
 "To report a bug or make a suggestion regarding the <application>Neso</"
-=======
-"To report a bug or make a suggestion regarding the <application>Brasero</"
-"application> application or this manual, follow the directions in the <ulink "
-"url=\"ghelp:gnome-feedback\" type=\"help\">GNOME Feedback Page</ulink>."
-msgstr ""
-"To report a bug or make a suggestion regarding the <application>Brasero</"
->>>>>>> upstream/master
 "application> application or this manual, follow the directions in the <ulink "
 "url=\"ghelp:gnome-feedback\" type=\"help\">GNOME Feedback Page</ulink>."
 
 #: C/brasero.xml:150(primary) C/brasero.xml:0(application)
-<<<<<<< HEAD
 msgid "Neso"
 msgstr "Neso"
-=======
-msgid "Brasero"
-msgstr "Brasero"
->>>>>>> upstream/master
 
 #: C/brasero.xml:153(primary)
 msgid "brasero"
@@ -301,30 +259,17 @@ msgstr "Introduction"
 
 #: C/brasero.xml:163(para)
 msgid ""
-<<<<<<< HEAD
 "<application>Neso</application> is an application for burning CD-R/Ws and "
 "DVD-R/Ws, designed to be easy to use, while providing all the tools "
 "necessary for burning."
 msgstr ""
 "<application>Neso</application> is an application for burning CD-R/Ws and "
-=======
-"<application>Brasero</application> is an application for burning CD-R/Ws and "
-"DVD-R/Ws, designed to be easy to use, while providing all the tools "
-"necessary for burning."
-msgstr ""
-"<application>Brasero</application> is an application for burning CD-R/Ws and "
->>>>>>> upstream/master
 "DVD-R/Ws, designed to be easy-to-use, while providing all the tools "
 "necessary for burning."
 
 #: C/brasero.xml:168(para)
-<<<<<<< HEAD
 msgid "With <application>Neso</application> you can:"
 msgstr "With <application>Neso</application> you can:"
-=======
-msgid "With <application>Brasero</application> you can:"
-msgstr "With <application>Brasero</application> you can:"
->>>>>>> upstream/master
 
 #: C/brasero.xml:171(para)
 msgid "Burn data to CD-R/Ws and DVD-R/Ws"
@@ -359,7 +304,6 @@ msgid "Getting Started"
 msgstr "Getting Started"
 
 #: C/brasero.xml:213(title)
-<<<<<<< HEAD
 msgid "Starting Neso"
 msgstr "Starting Neso"
 
@@ -367,15 +311,6 @@ msgstr "Starting Neso"
 msgid "You can start <application>Neso</application> in the following ways:"
 msgstr ""
 "You can start <application>Neso</application> in the following ways:"
-=======
-msgid "Starting Brasero"
-msgstr "Starting Brasero"
-
-#: C/brasero.xml:214(para)
-msgid "You can start <application>Brasero</application> in the following ways:"
-msgstr ""
-"You can start <application>Brasero</application> in the following ways:"
->>>>>>> upstream/master
 
 #: C/brasero.xml:218(term)
 msgid "<guimenu>Applications</guimenu> menu"
@@ -384,17 +319,10 @@ msgstr "<guimenu>Applications</guimenu> menu"
 #: C/brasero.xml:220(para)
 msgid ""
 "Choose <menuchoice><guisubmenu>Sound &amp; Video</"
-<<<<<<< HEAD
 "guisubmenu><guimenuitem>Neso Disc Burning</guimenuitem></menuchoice>."
 msgstr ""
 "Choose <menuchoice><guisubmenu>Sound &amp; Video</"
 "guisubmenu><guimenuitem>Neso Disc Burning</guimenuitem></menuchoice>."
-=======
-"guisubmenu><guimenuitem>Brasero Disc Burning</guimenuitem></menuchoice>."
-msgstr ""
-"Choose <menuchoice><guisubmenu>Sound &amp; Video</"
-"guisubmenu><guimenuitem>Brasero Disc Burning</guimenuitem></menuchoice>."
->>>>>>> upstream/master
 
 #: C/brasero.xml:227(term)
 msgid "Command line"
@@ -407,24 +335,15 @@ msgstr ""
 
 #: C/brasero.xml:238(para)
 msgid ""
-<<<<<<< HEAD
 "If <application>Neso</application> is set as your default disc burning "
 "application, it will automatically start when you insert a blank CD-R/W or "
 "DVD-R/W in your drive."
 msgstr ""
 "If <application>Neso</application> is set as your default disc burning "
-=======
-"If <application>Brasero</application> is set as your default disc burning "
-"application, it will automatically start when you insert a blank CD-R/W or "
-"DVD-R/W in your drive."
-msgstr ""
-"If <application>Brasero</application> is set as your default disc burning "
->>>>>>> upstream/master
 "application, it will automatically start when you insert a blank CD-R/W or "
 "DVD-R/W in your drive."
 
 #: C/brasero.xml:248(title)
-<<<<<<< HEAD
 msgid "When You Start Neso"
 msgstr "When You Start Neso"
 
@@ -446,29 +365,6 @@ msgid ""
 "choose from."
 msgstr ""
 "The Neso main window. Shows the menu bar and the five types of project to "
-=======
-msgid "When You Start Brasero"
-msgstr "When You Start Brasero"
-
-#: C/brasero.xml:249(para)
-msgid ""
-"When you start <application>Brasero</application> the following window will "
-"be shown."
-msgstr ""
-"When you start <application>Brasero</application> the following window will "
-"be shown."
-
-#: C/brasero.xml:253(title)
-msgid "Brasero Main Window"
-msgstr "Brasero Main Window"
-
-#: C/brasero.xml:260(phrase)
-msgid ""
-"The Brasero main window. Shows the menu bar and the five types of project to "
-"choose from."
-msgstr ""
-"The Brasero main window. Shows the menu bar and the five types of project to "
->>>>>>> upstream/master
 "choose from."
 
 #. ==== End of Figure ====
@@ -476,21 +372,13 @@ msgstr ""
 msgid ""
 "This window is the starting point for all of your projects. You can click on "
 "the project type you wish to start from here. If you have created other "
-<<<<<<< HEAD
 "projects with <application>Neso</application>, you will be able to select "
-=======
-"projects with <application>Brasero</application>, you will be able to select "
->>>>>>> upstream/master
 "them from the <guilabel>Choose a recently opened project</guilabel> (see "
 "<xref linkend=\"brasero-open-recent-project\"/> for more information)."
 msgstr ""
 "This window is the starting point for all of your projects. You can click on "
 "the project type you wish to start from here. If you have created other "
-<<<<<<< HEAD
 "projects with <application>Neso</application>, you will be able to select "
-=======
-"projects with <application>Brasero</application>, you will be able to select "
->>>>>>> upstream/master
 "them from the <guilabel>Choose a recently opened project</guilabel> (see "
 "<xref linkend=\"brasero-open-recent-project\"/> for more information)."
 
@@ -501,17 +389,10 @@ msgstr "Creating a New Project"
 #: C/brasero.xml:285(para)
 msgid ""
 "The following section explains the five types of project that you can create "
-<<<<<<< HEAD
 "with <application>Neso</application>."
 msgstr ""
 "The following section explains the five types of project that you can create "
 "with <application>Neso</application>."
-=======
-"with <application>Brasero</application>."
-msgstr ""
-"The following section explains the five types of project that you can create "
-"with <application>Brasero</application>."
->>>>>>> upstream/master
 
 #: C/brasero.xml:292(title)
 msgid "Audio Project"
@@ -1161,19 +1042,11 @@ msgstr ".toc"
 #: C/brasero.xml:1091(para)
 msgid ""
 "This project takes an existing file image and burns it to a CD-R/W or DVD-R/"
-<<<<<<< HEAD
 "W. <application>Neso</application> supports the following types of image "
 "file: <placeholder-1/>"
 msgstr ""
 "This project takes an existing file image and burns it to a CD-R/W or DVD-R/"
 "W. <application>Neso</application> supports the following types of image "
-=======
-"W. <application>Brasero</application> supports the following types of image "
-"file: <placeholder-1/>"
-msgstr ""
-"This project takes an existing file image and burns it to a CD-R/W or DVD-R/"
-"W. <application>Brasero</application> supports the following types of image "
->>>>>>> upstream/master
 "file: <placeholder-1/>"
 
 #: C/brasero.xml:1128(para)
@@ -1225,11 +1098,7 @@ msgstr ""
 "Click on the button to open the <guilabel>Select Image File</guilabel> "
 "dialogue and select the image file to burn. From the drop-down list at the "
 "bottom, you can select the type of the image to burn. If unsure, select "
-<<<<<<< HEAD
 "<guilabel>Let Neso choose (safest)</guilabel>."
-=======
-"<guilabel>Let Brasero choose (safest)</guilabel>."
->>>>>>> upstream/master
 
 #: C/brasero.xml:1204(title)
 msgid "Burning Device Properties"
@@ -1316,11 +1185,7 @@ msgid ""
 "you are having problems burning discs."
 msgstr ""
 "Select this option to simulate the burning process; no real burn is "
-<<<<<<< HEAD
 "performed. If this operation is successful, <application>Neso</"
-=======
-"performed. If this operation is successful, <application>Brasero</"
->>>>>>> upstream/master
 "application> will actually burn the disc after pausing for 10 seconds. "
 "During this pause it will show a dialogue in which you can cancel the actual "
 "burning. This is useful for testing, if you are having problems burning "
@@ -1362,19 +1227,11 @@ msgstr "Burning Properties with No Disc"
 #: C/brasero.xml:1327(para)
 msgid ""
 "If you start the burning process without a CD or DVD in the burning device, "
-<<<<<<< HEAD
 "<application>Neso</application> will create a image file on the hard disk "
 "that you can lately burn."
 msgstr ""
 "If you start the burning process without a CD or DVD in the burning device, "
 "<application>Neso</application> will create a image file on the hard disk "
-=======
-"<application>Brasero</application> will create a image file on the hard disk "
-"that you can lately burn."
-msgstr ""
-"If you start the burning process without a CD or DVD in the burning device, "
-"<application>Brasero</application> will create a image file on the hard disk "
->>>>>>> upstream/master
 "that you can later burn."
 
 #: C/brasero.xml:1339(para)
@@ -1472,34 +1329,19 @@ msgstr "DVD+RW (single or dual layer)"
 #: C/brasero.xml:1438(para)
 msgid ""
 "Erasing or blanking a CD or DVD means to delete all the data that the CD or "
-<<<<<<< HEAD
 "the DVD contains. <application>Neso</application> is able to erase the "
 "following CD and DVD formats: <placeholder-1/>"
 msgstr ""
 "Erasing or blanking a CD or DVD mean deleting all the data that the CD or "
 "the DVD contains. <application>Neso</application> is able to erase the "
-=======
-"the DVD contains. <application>Brasero</application> is able to erase the "
-"following CD and DVD formats: <placeholder-1/>"
-msgstr ""
-"Erasing or blanking a CD or DVD mean deleting all the data that the CD or "
-"the DVD contains. <application>Brasero</application> is able to erase the "
->>>>>>> upstream/master
 "following CD and DVD formats: <placeholder-1/>"
 
 #: C/brasero.xml:1460(para)
 msgid ""
-<<<<<<< HEAD
 "In general, <application>Neso</application> can support all of the media "
 "formats supported by your own CD/DVD recorder."
 msgstr ""
 "In general, <application>Neso</application> can support all of the media "
-=======
-"In general, <application>Brasero</application> can support all of the media "
-"formats supported by your own CD/DVD recorder."
-msgstr ""
-"In general, <application>Brasero</application> can support all of the media "
->>>>>>> upstream/master
 "formats supported by your CD/DVD recorder."
 
 #: C/brasero.xml:1465(para)
@@ -1598,39 +1440,23 @@ msgid ""
 "which creates a <quote>fingerprint</quote> of the data on the media. Each "
 "time you burn a CD or DVD, and the <emphasis role=\"strong\">Image checksum</"
 "emphasis> plugin is enabled (see <xref linkend=\"brasero-plugins\"/> for "
-<<<<<<< HEAD
 "more information), <application>Neso</application> adds a MD5 file to the "
-=======
-"more information), <application>Brasero</application> adds a MD5 file to the "
->>>>>>> upstream/master
 "disc in order to perform integrity checks at a later date."
 msgstr ""
 "The integrity check is done using the <quote>MD5 digest</quote> algorithm, "
 "which creates a <quote>fingerprint</quote> of the data on the media. Each "
 "time you burn a CD or DVD, and the <emphasis role=\"strong\">Image checksum</"
 "emphasis> plugin is enabled (see <xref linkend=\"brasero-plugins\"/> for "
-<<<<<<< HEAD
 "more information), <application>Neso</application> adds a MD5 file to the "
-=======
-"more information), <application>Brasero</application> adds a MD5 file to the "
->>>>>>> upstream/master
 "disc in order to perform integrity checks at a later date."
 
 #: C/brasero.xml:1545(para)
 msgid ""
-<<<<<<< HEAD
 "<application>Neso</application> performs an integrity check after each "
 "burning session, checking the automatically generated file. Usually this "
 "process is longer than using an external MD5 file."
 msgstr ""
 "<application>Neso</application> performs an integrity check after each "
-=======
-"<application>Brasero</application> performs an integrity check after each "
-"burning session, checking the automatically generated file. Usually this "
-"process is longer than using an external MD5 file."
-msgstr ""
-"<application>Brasero</application> performs an integrity check after each "
->>>>>>> upstream/master
 "burning session, checking the automatically generated file. Usually this "
 "process is longer than using an external MD5 file."
 
@@ -1669,19 +1495,11 @@ msgstr ""
 #: C/brasero.xml:1570(para)
 msgid ""
 "You can check the integrity by using a MD5 file or by letting "
-<<<<<<< HEAD
 "<application>Neso</application> automatically perform a check on the "
 "media. <placeholder-1/>"
 msgstr ""
 "You can check the integrity by using a MD5 file or by letting "
 "<application>Neso</application> automatically perform a check on the "
-=======
-"<application>Brasero</application> automatically perform a check on the "
-"media. <placeholder-1/>"
-msgstr ""
-"You can check the integrity by using a MD5 file or by letting "
-"<application>Brasero</application> automatically perform a check on the "
->>>>>>> upstream/master
 "media. <placeholder-1/>"
 
 #: C/brasero.xml:1592(para)
@@ -1698,20 +1516,12 @@ msgstr "To check the integrity of a disc: <placeholder-1/>"
 
 #: C/brasero.xml:1599(para)
 msgid ""
-<<<<<<< HEAD
 "If the integrity check is successful, <application>Neso</application> "
-=======
-"If the integrity check is successful, <application>Brasero</application> "
->>>>>>> upstream/master
 "will notify you with a <guilabel>File integrity check success</guilabel> "
 "dialog; otherwise, the <guilabel>File integrity check error</guilabel> "
 "dialog will be displayed."
 msgstr ""
-<<<<<<< HEAD
 "If the integrity check is successful, <application>Neso</application> "
-=======
-"If the integrity check is successful, <application>Brasero</application> "
->>>>>>> upstream/master
 "will notify you with a <guilabel>File integrity check success</guilabel> "
 "dialogue; otherwise, the <guilabel>File integrity check error</guilabel> "
 "dialogue will be displayed."
@@ -1722,20 +1532,12 @@ msgstr "Cover Editor"
 
 #: C/brasero.xml:1609(para)
 msgid ""
-<<<<<<< HEAD
 "<application>Neso</application> has a cover editor for creating covers "
-=======
-"<application>Brasero</application> has a cover editor for creating covers "
->>>>>>> upstream/master
 "for your CDs or DVDs. To open the cover editor, choose "
 "<menuchoice><guimenu>Tools</guimenu><guimenuitem>Cover Editor</guimenuitem></"
 "menuchoice>."
 msgstr ""
-<<<<<<< HEAD
 "<application>Neso</application> has a cover editor for creating covers "
-=======
-"<application>Brasero</application> has a cover editor for creating covers "
->>>>>>> upstream/master
 "for your CDs or DVDs. To open the cover editor, choose "
 "<menuchoice><guimenu>Tools</guimenu><guimenuitem>Cover Editor</guimenuitem></"
 "menuchoice>."
@@ -1824,17 +1626,10 @@ msgstr "Plugins"
 
 #: C/brasero.xml:1676(para)
 msgid ""
-<<<<<<< HEAD
 "<application>Neso</application> can use different plugins to perform "
 "different tasks. There are several plugins you can choose from."
 msgstr ""
 "<application>Neso</application> can use different plugins to perform "
-=======
-"<application>Brasero</application> can use different plugins to perform "
-"different tasks. There are several plugins you can choose from."
-msgstr ""
-"<application>Brasero</application> can use different plugins to perform "
->>>>>>> upstream/master
 "different tasks. There are several plugins you can choose from."
 
 #: C/brasero.xml:1680(para)

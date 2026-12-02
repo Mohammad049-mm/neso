@@ -129,21 +129,12 @@ msgstr ""
 "@@image: 'figures/brasero_main.png'; md5=dfc32ea3caef05364043a4529125d2e2"
 
 #: ../C/brasero.xml:26(title)
-<<<<<<< HEAD
 msgid "<application>Neso</application> Manual V2.2"
 msgstr "Ръководство за <application>Neso</application> V2.2"
 
 #: ../C/brasero.xml:28(para)
 msgid "Neso is an application for burning CDs and DVDs."
 msgstr "Neso е програма за запис на CD и DVD дискове."
-=======
-msgid "<application>Brasero</application> Manual V2.2"
-msgstr "Ръководство за <application>Brasero</application> V2.2"
-
-#: ../C/brasero.xml:28(para)
-msgid "Brasero is an application for burning CDs and DVDs."
-msgstr "Brasero е програма за запис на CD и DVD дискове."
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:32(year)
 msgid "2008"
@@ -197,13 +188,8 @@ msgid "philbull@gmail.com"
 msgstr "philbull@gmail.com"
 
 #: ../C/brasero.xml:99(revnumber)
-<<<<<<< HEAD
 msgid "Neso Manual V2.2"
 msgstr "Ръководство за Neso V2.2"
-=======
-msgid "Brasero Manual V2.2"
-msgstr "Ръководство за Brasero V2.2"
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:102(para) ../C/brasero.xml:112(para)
 #: ../C/brasero.xml:122(para)
@@ -211,26 +197,16 @@ msgid "Milo Casagrande <email>milo@ubuntu.com</email>"
 msgstr "Milo Casagrande <email>milo@ubuntu.com</email>"
 
 #: ../C/brasero.xml:109(revnumber)
-<<<<<<< HEAD
 msgid "Neso Manual V2.1"
 msgstr "Ръководство за Neso V2.1"
-=======
-msgid "Brasero Manual V2.1"
-msgstr "Ръководство за Brasero V2.1"
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:110(date)
 msgid "August 2008"
 msgstr "Август 2008"
 
 #: ../C/brasero.xml:119(revnumber)
-<<<<<<< HEAD
 msgid "Neso Manual V2.0"
 msgstr "Ръководство за Neso V2.0"
-=======
-msgid "Brasero Manual V2.0"
-msgstr "Ръководство за Brasero V2.0"
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:120(date)
 msgid "February 2008"
@@ -245,13 +221,8 @@ msgid "Phil Bull <email>philbull@gmail.com</email>"
 msgstr "Phil Bull <email>philbull@gmail.com</email>"
 
 #: ../C/brasero.xml:136(releaseinfo)
-<<<<<<< HEAD
 msgid "This manual describes version 2.26 of Neso."
 msgstr "Това ръководство описва Neso версия 2.26. "
-=======
-msgid "This manual describes version 2.26 of Brasero."
-msgstr "Това ръководство описва Brasero версия 2.26. "
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:140(title)
 msgid "Feedback"
@@ -259,31 +230,18 @@ msgstr "Обратна връзка"
 
 #: ../C/brasero.xml:141(para)
 msgid ""
-<<<<<<< HEAD
 "To report a bug or make a suggestion regarding the <application>Neso</"
-=======
-"To report a bug or make a suggestion regarding the <application>Brasero</"
->>>>>>> upstream/master
 "application> application or this manual, follow the directions in the <ulink "
 "url=\"ghelp:gnome-feedback\" type=\"help\">GNOME Feedback Page</ulink>."
 msgstr ""
 "За да докладвате грешка или да направите предложение относно програмата "
-<<<<<<< HEAD
 "<application>Neso</application> или това ръководство, следвайте "
-=======
-"<application>Brasero</application> или това ръководство, следвайте "
->>>>>>> upstream/master
 "инструкциите на <ulink url=\"ghelp:gnome-feedback\" type=\"help\">страницата "
 "за обратна връзка на проекта GNOME</ulink>."
 
 #: ../C/brasero.xml:150(primary)
-<<<<<<< HEAD
 msgid "Neso"
 msgstr "Neso"
-=======
-msgid "Brasero"
-msgstr "Brasero"
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:153(primary)
 msgid "brasero"
@@ -303,30 +261,17 @@ msgstr "Въведение"
 
 #: ../C/brasero.xml:163(para)
 msgid ""
-<<<<<<< HEAD
 "<application>Neso</application> is an application for burning CD-R/Ws and "
 "DVD-R/Ws, designed to be easy to use, while providing all the tools "
 "necessary for burning."
 msgstr ""
 "<application>Neso</application> е програма за запис на CD-R/W и DVD-R/W "
-=======
-"<application>Brasero</application> is an application for burning CD-R/Ws and "
-"DVD-R/Ws, designed to be easy to use, while providing all the tools "
-"necessary for burning."
-msgstr ""
-"<application>Brasero</application> е програма за запис на CD-R/W и DVD-R/W "
->>>>>>> upstream/master
 "дискове, проектирана за лесна работа, като в същото време предлага всички "
 "необходими инструменти за запис на дискове."
 
 #: ../C/brasero.xml:168(para)
-<<<<<<< HEAD
 msgid "With <application>Neso</application> you can:"
 msgstr "С <application>Neso</application> можете да:"
-=======
-msgid "With <application>Brasero</application> you can:"
-msgstr "С <application>Brasero</application> можете да:"
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:171(para)
 msgid "Burn data to CD-R/Ws and DVD-R/Ws"
@@ -362,7 +307,6 @@ msgid "Getting Started"
 msgstr "Първи стъпки"
 
 #: ../C/brasero.xml:213(title)
-<<<<<<< HEAD
 msgid "Starting Neso"
 msgstr "Стартиране на Neso"
 
@@ -370,15 +314,6 @@ msgstr "Стартиране на Neso"
 msgid "You can start <application>Neso</application> in the following ways:"
 msgstr ""
 "Можете да стартирате <application>Neso</application> по следните начини:"
-=======
-msgid "Starting Brasero"
-msgstr "Стартиране на Brasero"
-
-#: ../C/brasero.xml:214(para)
-msgid "You can start <application>Brasero</application> in the following ways:"
-msgstr ""
-"Можете да стартирате <application>Brasero</application> по следните начини:"
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:218(term)
 msgid "<guimenu>Applications</guimenu> menu"
@@ -387,17 +322,10 @@ msgstr "Меню <guimenu>Програми</guimenu>"
 #: ../C/brasero.xml:220(para)
 msgid ""
 "Choose <menuchoice><guisubmenu>Sound &amp; Video</"
-<<<<<<< HEAD
 "guisubmenu><guimenuitem>Neso Disc Burning</guimenuitem></menuchoice>."
 msgstr ""
 "Изберете <menuchoice><guisubmenu>Звук и видео</guisubmenu><guimenuitem>Запис "
 "на диск (Neso)</guimenuitem></menuchoice>."
-=======
-"guisubmenu><guimenuitem>Brasero Disc Burning</guimenuitem></menuchoice>."
-msgstr ""
-"Изберете <menuchoice><guisubmenu>Звук и видео</guisubmenu><guimenuitem>Запис "
-"на диск (Brasero)</guimenuitem></menuchoice>."
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:227(term)
 msgid "Command line"
@@ -411,24 +339,15 @@ msgstr ""
 
 #: ../C/brasero.xml:238(para)
 msgid ""
-<<<<<<< HEAD
 "If <application>Neso</application> is set as your default disc burning "
 "application, it will automatically start when you insert a blank CD-R/W or "
 "DVD-R/W in your drive."
 msgstr ""
 "Ако <application>Neso</application> е подразбиращата се програма за запис "
-=======
-"If <application>Brasero</application> is set as your default disc burning "
-"application, it will automatically start when you insert a blank CD-R/W or "
-"DVD-R/W in your drive."
-msgstr ""
-"Ако <application>Brasero</application> е подразбиращата се програма за запис "
->>>>>>> upstream/master
 "на дискове, тя ще се стартира автоматично, когато поставите празен CD-R/W "
 "или DVD-R/W диск във вашето записващо устройство."
 
 #: ../C/brasero.xml:248(title)
-<<<<<<< HEAD
 msgid "When You Start Neso"
 msgstr "След като Neso е стартирана"
 
@@ -450,29 +369,6 @@ msgid ""
 "choose from."
 msgstr ""
 "Главният прозорец на Neso. Показва се лентата с менюта и петте вида "
-=======
-msgid "When You Start Brasero"
-msgstr "След като Brasero е стартирана"
-
-#: ../C/brasero.xml:249(para)
-msgid ""
-"When you start <application>Brasero</application> the following window will "
-"be shown."
-msgstr ""
-"След като <application>Brasero</application> е стартирана, ще се отвори "
-"следния прозорец."
-
-#: ../C/brasero.xml:253(title)
-msgid "Brasero Main Window"
-msgstr "Главен прозорец на Brasero"
-
-#: ../C/brasero.xml:260(phrase)
-msgid ""
-"The Brasero main window. Shows the menu bar and the five types of project to "
-"choose from."
-msgstr ""
-"Главният прозорец на Brasero. Показва се лентата с менюта и петте вида "
->>>>>>> upstream/master
 "проекти, които можете да започнете."
 
 #. ==== End of Figure ====
@@ -480,21 +376,13 @@ msgstr ""
 msgid ""
 "This window is the starting point for all of your projects. You can click on "
 "the project type you wish to start from here. If you have created other "
-<<<<<<< HEAD
 "projects with <application>Neso</application>, you will be able to select "
-=======
-"projects with <application>Brasero</application>, you will be able to select "
->>>>>>> upstream/master
 "them from the <guilabel>Choose a recently opened project</guilabel> (see "
 "<xref linkend=\"brasero-open-recent-project\"/> for more information)."
 msgstr ""
 "Този прозорец е началната точка за всички проекти. В него можете да щракнете "
 "върху вида проект, който искате да започнете. Ако сте създавали други "
-<<<<<<< HEAD
 "проекти с <application>Neso</application>, ще можете да изберете някой от "
-=======
-"проекти с <application>Brasero</application>, ще можете да изберете някой от "
->>>>>>> upstream/master
 "тях от <guilabel>Скоро отваряни проекти</guilabel> (за повече информация "
 "вижте <xref linkend=\"brasero-open-recent-project\"/>)."
 
@@ -505,17 +393,10 @@ msgstr "Създаване на нов проект"
 #: ../C/brasero.xml:285(para)
 msgid ""
 "The following section explains the five types of project that you can create "
-<<<<<<< HEAD
 "with <application>Neso</application>."
 msgstr ""
 "Този раздел описва петте вида проекти, които можете да създадете с "
 "<application>Neso</application>."
-=======
-"with <application>Brasero</application>."
-msgstr ""
-"Този раздел описва петте вида проекти, които можете да създадете с "
-"<application>Brasero</application>."
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:292(title)
 msgid "Audio Project"
@@ -1188,19 +1069,11 @@ msgstr ".toc"
 #: ../C/brasero.xml:1091(para)
 msgid ""
 "This project takes an existing file image and burns it to a CD-R/W or DVD-R/"
-<<<<<<< HEAD
 "W. <application>Neso</application> supports the following types of image "
 "file: <placeholder-1/>"
 msgstr ""
 "Този проект използва съществуващ файл с образ и го записва върху CD-R/W или "
 "DVD-R/W диск. <application>Neso</application> поддържа следните видове "
-=======
-"W. <application>Brasero</application> supports the following types of image "
-"file: <placeholder-1/>"
-msgstr ""
-"Този проект използва съществуващ файл с образ и го записва върху CD-R/W или "
-"DVD-R/W диск. <application>Brasero</application> поддържа следните видове "
->>>>>>> upstream/master
 "файлове с образ: <placeholder-1/>"
 
 #: ../C/brasero.xml:1128(para)
@@ -1252,11 +1125,7 @@ msgstr ""
 "Натиснете бутона, за да се отвори прозореца <guilabel>Избор на файл с образ</"
 "guilabel> и изберете файла с образ, който искате да запишете. От падащия "
 "списък отдолу, можете да изберете вида на образа. Ако не сте сигурни, "
-<<<<<<< HEAD
 "изберете <guilabel>Нека Neso избере (най-сигурно)</guilabel>."
-=======
-"изберете <guilabel>Нека Brasero избере (най-сигурно)</guilabel>."
->>>>>>> upstream/master
 
 #: ../C/brasero.xml:1204(title)
 msgid "Burning Device Properties"
@@ -1345,11 +1214,7 @@ msgid ""
 msgstr ""
 "Изберете тази опция, за да се симулира записа преди реалното записване. "
 "Реално не се записват никакви данни върху носителя. Ако симулацията завърши "
-<<<<<<< HEAD
 "успешно, Neso ще започне записа на диска след 10 секунди. Това е полезно "
-=======
-"успешно, Brasero ще започне записа на диска след 10 секунди. Това е полезно "
->>>>>>> upstream/master
 "за тестване, ако имате проблеми със записването на дискове."
 
 #: ../C/brasero.xml:1294(guilabel)
@@ -1387,19 +1252,11 @@ msgstr "Настройки за запис при липса на диск"
 #: ../C/brasero.xml:1327(para)
 msgid ""
 "If you start the burning process without a CD or DVD in the burning device, "
-<<<<<<< HEAD
 "<application>Neso</application> will create a image file on the hard disk "
 "that you can lately burn."
 msgstr ""
 "Ако записът започне без CD или DVD диск в записващото устройство, "
 "<application>Neso</application> ще създаде файл с образ, който можете да "
-=======
-"<application>Brasero</application> will create a image file on the hard disk "
-"that you can lately burn."
-msgstr ""
-"Ако записът започне без CD или DVD диск в записващото устройство, "
-"<application>Brasero</application> ще създаде файл с образ, който можете да "
->>>>>>> upstream/master
 "запишете по-късно."
 
 #: ../C/brasero.xml:1339(para)
@@ -1499,34 +1356,19 @@ msgstr "DVD+RW (един или два слоя)"
 #: ../C/brasero.xml:1438(para)
 msgid ""
 "Erasing or blanking a CD or DVD means to delete all the data that the CD or "
-<<<<<<< HEAD
 "the DVD contains. <application>Neso</application> is able to erase the "
 "following CD and DVD formats: <placeholder-1/>"
 msgstr ""
 "Изтриването на CD или DVD диск представлява изтриване на всички данни, които "
 "CD или DVD диска съдържа. <application>Neso</application> може да изтрива "
-=======
-"the DVD contains. <application>Brasero</application> is able to erase the "
-"following CD and DVD formats: <placeholder-1/>"
-msgstr ""
-"Изтриването на CD или DVD диск представлява изтриване на всички данни, които "
-"CD или DVD диска съдържа. <application>Brasero</application> може да изтрива "
->>>>>>> upstream/master
 "следните формати CD и DVD дискове: <placeholder-1/>"
 
 #: ../C/brasero.xml:1460(para)
 msgid ""
-<<<<<<< HEAD
 "In general, <application>Neso</application> can support all of the media "
 "formats supported by your own CD/DVD recorder."
 msgstr ""
 "<application>Neso</application> може да поддържа всички формати носители, "
-=======
-"In general, <application>Brasero</application> can support all of the media "
-"formats supported by your own CD/DVD recorder."
-msgstr ""
-"<application>Brasero</application> може да поддържа всички формати носители, "
->>>>>>> upstream/master
 "които се поддържат от вашето записващо устройство."
 
 #: ../C/brasero.xml:1465(para)
@@ -1625,39 +1467,23 @@ msgid ""
 "which creates a <quote>fingerprint</quote> of the data on the media. Each "
 "time you burn a CD or DVD, and the <emphasis role=\"strong\">Image checksum</"
 "emphasis> plugin is enabled (see <xref linkend=\"brasero-plugins\"/> for "
-<<<<<<< HEAD
 "more information), <application>Neso</application> adds a MD5 file to the "
-=======
-"more information), <application>Brasero</application> adds a MD5 file to the "
->>>>>>> upstream/master
 "disc in order to perform integrity checks at a later date."
 msgstr ""
 "Проверката за цялост се прави с алгоритъма <quote>MD5</quote>, който създава "
 "<quote>отпечатък</quote> на данните върху носителя. Всеки път, когато се "
 "записва диск и приставката <emphasis role=\"strong\">Контролна сума за "
 "файлове</emphasis> е включена (за повече информация вижте <xref linkend="
-<<<<<<< HEAD
 "\"brasero-plugins\"/>), <application>Neso</application> добавя файл със "
-=======
-"\"brasero-plugins\"/>), <application>Brasero</application> добавя файл със "
->>>>>>> upstream/master
 "сума по MD5 в диска, за да могат да се извършват проверки за цялост."
 
 #: ../C/brasero.xml:1545(para)
 msgid ""
-<<<<<<< HEAD
 "<application>Neso</application> performs an integrity check after each "
 "burning session, checking the automatically generated file. Usually this "
 "process is longer than using an external MD5 file."
 msgstr ""
 "<application>Neso</application> прави проверка на цялостта на всеки "
-=======
-"<application>Brasero</application> performs an integrity check after each "
-"burning session, checking the automatically generated file. Usually this "
-"process is longer than using an external MD5 file."
-msgstr ""
-"<application>Brasero</application> прави проверка на цялостта на всеки "
->>>>>>> upstream/master
 "записан диск, като проверява автоматично създадения файл. Обикновено този "
 "процес отнема повече време отколкото използването на външен файл за MD5."
 
@@ -1696,19 +1522,11 @@ msgstr ""
 #: ../C/brasero.xml:1570(para)
 msgid ""
 "You can check the integrity by using a MD5 file or by letting "
-<<<<<<< HEAD
 "<application>Neso</application> automatically perform a check on the "
 "media. <placeholder-1/>"
 msgstr ""
 "Дискът може да бъде проверен за грешки като се използва файл по MD5 или като "
 "позволите на <application>Neso</application> автоматично да провери "
-=======
-"<application>Brasero</application> automatically perform a check on the "
-"media. <placeholder-1/>"
-msgstr ""
-"Дискът може да бъде проверен за грешки като се използва файл по MD5 или като "
-"позволите на <application>Brasero</application> автоматично да провери "
->>>>>>> upstream/master
 "диска. <placeholder-1/>"
 
 #: ../C/brasero.xml:1592(para)
@@ -1725,20 +1543,12 @@ msgstr "За проверка на диск за грешки: <placeholder-1/>"
 
 #: ../C/brasero.xml:1599(para)
 msgid ""
-<<<<<<< HEAD
 "If the integrity check is successful, <application>Neso</application> "
-=======
-"If the integrity check is successful, <application>Brasero</application> "
->>>>>>> upstream/master
 "will notify you with a <guilabel>File integrity check success</guilabel> "
 "dialog; otherwise, the <guilabel>File integrity check error</guilabel> "
 "dialog will be displayed."
 msgstr ""
-<<<<<<< HEAD
 "Ако проверката на диска е минала без грешки, <application>Neso</"
-=======
-"Ако проверката на диска е минала без грешки, <application>Brasero</"
->>>>>>> upstream/master
 "application> ще изведе прозорец с текст <guilabel>Проверката за цялостта на "
 "диска беше извършена успешно</guilabel>, в противен случай, ще бъде изведен "
 "прозореца <guilabel>Грешка при проверката на цялостта на диска</guilabel>."
@@ -1749,20 +1559,12 @@ msgstr "Редактор на обложки"
 
 #: ../C/brasero.xml:1609(para)
 msgid ""
-<<<<<<< HEAD
 "<application>Neso</application> has a cover editor for creating covers "
-=======
-"<application>Brasero</application> has a cover editor for creating covers "
->>>>>>> upstream/master
 "for your CDs or DVDs. To open the cover editor, choose "
 "<menuchoice><guimenu>Tools</guimenu><guimenuitem>Cover Editor</guimenuitem></"
 "menuchoice>."
 msgstr ""
-<<<<<<< HEAD
 "<application>Neso</application> съдържа редактор на обложки, с който "
-=======
-"<application>Brasero</application> съдържа редактор на обложки, с който "
->>>>>>> upstream/master
 "можете да създадете обложки за вашите дискове. За да го стартирате, изберете "
 "<menuchoice><guimenu>Инструменти</guimenu><guimenuitem>Редактор на обложки</"
 "guimenuitem></menuchoice>."
@@ -1850,17 +1652,10 @@ msgstr "Приставки"
 
 #: ../C/brasero.xml:1676(para)
 msgid ""
-<<<<<<< HEAD
 "<application>Neso</application> can use different plugins to perform "
 "different tasks. There are several plugins you can choose from."
 msgstr ""
 "<application>Neso</application> може да използва различни приставки за "
-=======
-"<application>Brasero</application> can use different plugins to perform "
-"different tasks. There are several plugins you can choose from."
-msgstr ""
-"<application>Brasero</application> може да използва различни приставки за "
->>>>>>> upstream/master
 "изпълняването на различни задачи. Налични са няколко приставки."
 
 #: ../C/brasero.xml:1680(para)
@@ -1895,17 +1690,10 @@ msgstr "Nautilus"
 
 #: ../C/brasero.xml:1701(entry)
 msgid ""
-<<<<<<< HEAD
 "Enalbes <application>Neso</application> to burn files stored in the "
 "<placeholder-1/> folder of <placeholder-2/>."
 msgstr ""
 "Позволява на <application>Neso</application> да записва файлове, които се "
-=======
-"Enalbes <application>Brasero</application> to burn files stored in the "
-"<placeholder-1/> folder of <placeholder-2/>."
-msgstr ""
-"Позволява на <application>Brasero</application> да записва файлове, които се "
->>>>>>> upstream/master
 "намират в папката на <placeholder-2/> в <placeholder-3/>."
 
 #: ../C/brasero.xml:1707(guilabel)
@@ -1914,15 +1702,9 @@ msgstr "Контролна сума за файлове"
 
 #: ../C/brasero.xml:1708(entry)
 msgid ""
-<<<<<<< HEAD
 "Enables <application>Neso</application> to check the integrity of files."
 msgstr ""
 "Позволява на <application>Neso</application> да провери цялостта на "
-=======
-"Enables <application>Brasero</application> to check the integrity of files."
-msgstr ""
-"Позволява на <application>Brasero</application> да провери цялостта на "
->>>>>>> upstream/master
 "файловете."
 
 #: ../C/brasero.xml:1713(guilabel)
@@ -1931,17 +1713,10 @@ msgstr "Изтегляне на файлове"
 
 #: ../C/brasero.xml:1714(entry)
 msgid ""
-<<<<<<< HEAD
 "Enables <application>Neso</application> to burn files which are not "
 "stored locally."
 msgstr ""
 "Позволява на <application>Neso</application> да записва файлове, които се "
-=======
-"Enables <application>Brasero</application> to burn files which are not "
-"stored locally."
-msgstr ""
-"Позволява на <application>Brasero</application> да записва файлове, които се "
->>>>>>> upstream/master
 "намират на отдалечено място."
 
 #: ../C/brasero.xml:1719(guilabel)
@@ -1950,19 +1725,11 @@ msgstr "Контролна сума за изображения"
 
 #: ../C/brasero.xml:1720(entry)
 msgid ""
-<<<<<<< HEAD
 "Enables <application>Neso</application> to perform integrity checks on "
 "discs after they have been burnt. Also enables the writing of a small file "
 "which holds the MD5 sum of all the files on the disc."
 msgstr ""
 "Позволява на <application>Neso</application> да проверява дисковете след "
-=======
-"Enables <application>Brasero</application> to perform integrity checks on "
-"discs after they have been burnt. Also enables the writing of a small file "
-"which holds the MD5 sum of all the files on the disc."
-msgstr ""
-"Позволява на <application>Brasero</application> да проверява дисковете след "
->>>>>>> upstream/master
 "като са били записани. Също позволява записването и на малък файл, който "
 "съдържа сумата по MD5 на всички файлове на диска."
 
@@ -1972,17 +1739,10 @@ msgstr "Нормализиране"
 
 #: ../C/brasero.xml:1729(entry)
 msgid ""
-<<<<<<< HEAD
 "Enables <application>Neso</application> to set consistent sound levels "
 "between tracks."
 msgstr ""
 "Позволява на <application>Neso</application> да зададе постоянни нива на "
-=======
-"Enables <application>Brasero</application> to set consistent sound levels "
-"between tracks."
-msgstr ""
-"Позволява на <application>Brasero</application> да зададе постоянни нива на "
->>>>>>> upstream/master
 "звука между песните."
 
 #: ../C/brasero.xml:1737(para)
