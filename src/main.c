@@ -70,6 +70,9 @@ setup_desktop_integration (const gchar *exe_path)
     g_autoptr (GFile) dst_f = g_file_new_for_path (user_icon_dst);
     g_file_copy (src_f, dst_f, G_FILE_COPY_OVERWRITE, NULL, NULL, NULL, NULL);
 
+    g_autofree gchar *raw_run = g_build_filename (exe_dir, "..", "..", "run.sh", NULL);
+    g_autofree gchar *run_script = g_canonicalize_filename (raw_run, NULL);
+    const gchar *exec_cmd = g_file_test (run_script, G_FILE_TEST_EXISTS) ? run_script : abs_exe;
     g_autofree gchar *desktop_content = g_strdup_printf (
       "[Desktop Entry]\n"
       "Name=Neso\n"
@@ -80,7 +83,7 @@ setup_desktop_integration (const gchar *exe_path)
       "Type=Application\n"
       "Categories=AudioVideo;DiscBurning;GTK;\n"
       "StartupWMClass=neso\n",
-      abs_exe);
+      exec_cmd);
     g_file_set_contents (user_desktop_dst, desktop_content, -1, NULL);
   }
 
