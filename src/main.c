@@ -51,6 +51,30 @@ setup_desktop_integration (const gchar *exe_path)
   g_autofree gchar *icon_src = g_build_filename (local_icons, "hicolor", "256x256", "apps", "neso.png", NULL);
   const gchar *user_data = g_get_user_data_dir ();
 
+  /* 0. GSettings-Schemas ins Benutzerverzeichnis kopieren, damit Start aus App-Menü immer klappt */
+  g_autofree gchar *src_schema_dir = g_build_filename (exe_dir, "..", "..", "data", NULL);
+  if (g_file_test (src_schema_dir, G_FILE_TEST_IS_DIR)) {
+    g_autofree gchar *user_schema_dir = g_build_filename (user_data, "glib-2.0", "schemas", NULL);
+    g_mkdir_with_parents (user_schema_dir, 0755);
+    g_autoptr (GDir) sdir = g_dir_open (src_schema_dir, 0, NULL);
+    const gchar *fname;
+    gboolean copied = FALSE;
+    while (sdir && (fname = g_dir_read_name (sdir)) != NULL) {
+      if (g_str_has_suffix (fname, ".gschema.xml")) {
+        g_autofree gchar *sf = g_build_filename (src_schema_dir, fname, NULL);
+        g_autofree gchar *df = g_build_filename (user_schema_dir, fname, NULL);
+        g_autoptr (GFile) f1 = g_file_new_for_path (sf);
+        g_autoptr (GFile) f2 = g_file_new_for_path (df);
+        g_file_copy (f1, f2, G_FILE_COPY_OVERWRITE, NULL, NULL, NULL, NULL);
+        copied = TRUE;
+      }
+    }
+    if (copied) {
+      g_autofree gchar *cmd = g_strdup_printf ("glib-compile-schemas \"%s\"", user_schema_dir);
+      g_spawn_command_line_sync (cmd, NULL, NULL, NULL, NULL);
+    }
+  }
+
   /* 1. Lokalen Icon-Suchpfad registrieren */
   gtk_icon_theme_append_search_path (gtk_icon_theme_get_default (), local_icons);
 
