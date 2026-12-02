@@ -9,7 +9,7 @@
 - **Rip CD:** Extract tracks directly from audio CDs (`cdparanoia`) into **MP3**, **FLAC**, **AAC/M4A**, **OGG Vorbis**, or **WAV**.
 - **Video Projects:** Create video DVDs and SVCDs.
 - **Disc Copy & Image Burning:** Make 1:1 disc copies or burn/create ISO, CUE, and TOC disc images.
-- **Built-in User Manual:** Full user documentation available directly via **Help → Contents (`F1`)** (German & English).
+
 
 ## Installation via Flatpak
 
