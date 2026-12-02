@@ -52,6 +52,8 @@ main (int    argc,
 {
   int result;
   g_autoptr (GApplication) app = NULL;
+  gchar *exe_dir;
+  gchar *local_icons;
 
 #ifdef ENABLE_NLS
   bindtextdomain (GETTEXT_PACKAGE, PACKAGE_LOCALE_DIR);
@@ -71,9 +73,12 @@ main (int    argc,
   /* Standard-Icon für alle Fenster setzen */
   gtk_window_set_default_icon_name ("neso");
 
-  /* Eigenen Icon-Pfad ergänzen, falls Icons lokal unter /home/amer/... liegen */
-  gtk_icon_theme_append_search_path (gtk_icon_theme_get_default (),
-                                     "/home/amer/Dokumente/github/neso/data/icons/hicolor");
+  /* Dynamischen lokalen Icon-Pfad relativ zur Programmdatei ergänzen (funktioniert auf jedem PC) */
+  exe_dir = g_path_get_dirname (argv[0]);
+  local_icons = g_build_filename (exe_dir, "..", "share", "icons", NULL);
+  gtk_icon_theme_append_search_path (gtk_icon_theme_get_default (), local_icons);
+  g_free (local_icons);
+  g_free (exe_dir);
 
   brasero_burn_library_start (&argc, &argv);
   brasero_enable_multi_DND ();

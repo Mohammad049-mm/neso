@@ -194,3 +194,14 @@ endforeach
 
 
 
+
+custom_target('local-icons',
+    input: public_icons + private_icons,
+    output: 'icons-stamp',
+    build_by_default: true,
+    command: [
+        'sh', '-c',
+        'for f in "$@"; do b=$(basename "$f"); t=${b%%_*}; r=${b#*_}; c=${r%%_*}; r=${r#*_}; s=${r%%_*}; n=${r#*_}; mkdir -p "' + meson.project_build_root() + '/share/icons/$t/$s/$c"; cp "$f" "' + meson.project_build_root() + '/share/icons/$t/$s/$c/$n"; done && touch "$0"',
+        '@OUTPUT@', '@INPUT@'
+    ]
+)
