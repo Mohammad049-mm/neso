@@ -9,3 +9,9 @@ data/gschemas.compiled
 *.o
 *.so
 .vscode/
+
+# Flatpak build
+build-dir/
+.flatpak-builder/
+repo/
+*.flatpak
