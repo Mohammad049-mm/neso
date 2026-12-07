@@ -123,11 +123,6 @@ brasero_plugin_manager_plugin_state_changed (BraseroPlugin        *plugin,
     if (!brasero_plugin_get_active (plugin, 0))
       continue;
 
-    if (brasero_plugin_can_burn (plugin) == BRASERO_BURN_OK
-        || brasero_plugin_can_convert (plugin) == BRASERO_BURN_OK
-        || brasero_plugin_can_image (plugin) == BRASERO_BURN_OK)
-      continue;
-
     name = brasero_plugin_get_name (plugin);
     if (name)
       g_ptr_array_add (array, (gchar *)name);
