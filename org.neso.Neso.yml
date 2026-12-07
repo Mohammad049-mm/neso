@@ -6,6 +6,7 @@ command: neso
 rename-desktop-file: neso.desktop
 rename-icon: neso
 copy-icon: true
+separate-locales: false
 
 finish-args:
   - --share=ipc
