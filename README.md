@@ -17,7 +17,6 @@
 2. Make sure Flathub is configured (for the required GNOME runtime) and install the bundle locally:
 
 ```bash
-flatpak remote-add --user --if-not-exists flathub https://flathub.org
 flatpak install --user ./Neso-x86_64.flatpak
 flatpak run org.neso.Neso
 ```
