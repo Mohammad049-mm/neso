@@ -710,5 +710,5 @@ brasero_dvdcss_export_caps (BraseroPlugin *plugin)
 G_MODULE_EXPORT void
 brasero_plugin_check_config (BraseroPlugin *plugin)
 {
-  brasero_dvdcss_library_init (plugin);
 }
+

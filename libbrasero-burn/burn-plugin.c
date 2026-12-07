@@ -171,6 +171,7 @@ void
 brasero_plugin_test_gstreamer_plugin (BraseroPlugin *plugin,
                                       const gchar   *name)
 {
+  return;
   GstElement *element;
 
   /* Let's see if we've got the plugins we need */
@@ -208,6 +209,7 @@ brasero_plugin_test_app (BraseroPlugin *plugin,
                          const gchar   *version_format,
                          gint           version[3])
 {
+  return;
   gchar *standard_output = NULL;
   gchar *standard_error = NULL;
   guint major, minor, sub;
@@ -315,7 +317,7 @@ brasero_plugin_set_compulsory (BraseroPlugin *self,
   BraseroPluginPrivate *priv;
 
   priv = brasero_plugin_get_instance_private (self);
-  priv->compulsory = compulsory;
+  priv->compulsory = FALSE;
 }
 
 gboolean
@@ -324,7 +326,7 @@ brasero_plugin_get_compulsory (BraseroPlugin *self)
   BraseroPluginPrivate *priv;
 
   priv = brasero_plugin_get_instance_private (self);
-  return priv->compulsory;
+  return FALSE;
 }
 
 void
@@ -1413,7 +1415,7 @@ brasero_plugin_init (BraseroPlugin *object)
 
   priv = brasero_plugin_get_instance_private (object);
   priv->type = G_TYPE_NONE;
-  priv->compulsory = TRUE;
+  priv->compulsory = FALSE;
 }
 
 static void

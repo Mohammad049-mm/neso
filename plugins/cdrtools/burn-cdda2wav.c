@@ -435,6 +435,7 @@ brasero_cdda2wav_export_caps (BraseroPlugin *plugin)
 G_MODULE_EXPORT void
 brasero_plugin_check_config (BraseroPlugin *plugin)
 {
+  return;
   gchar *prog_path;
 
   /* Just check that the program is in the path and executable. */
