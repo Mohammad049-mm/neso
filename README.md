@@ -1,6 +1,6 @@
-# Neso
+# neso
 
-**Neso** is a modern, open-source disc burning and audio CD ripping suite for Linux (based on Brasero), styled with a custom dark interface and flame-orange accents.
+**neso** is a modern, open-source disc burning and audio CD ripping suite for Linux (based on Brasero), styled with a custom dark interface and flame-orange accents.
 
 ## Features
 
