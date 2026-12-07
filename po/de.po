@@ -5044,3 +5044,12 @@ msgstr "[ADRESSE] [ADRESSE] …"
 msgid "Please type \"%s --help\" to see all available options\n"
 msgstr ""
 "Bitte geben Sie »%s --help« ein, um alle verfügbaren Optionen anzusehen\n"
+
+msgid "Rip CD"
+msgstr "CD auslesen"
+
+msgid "Extract audio tracks from an audio CD"
+msgstr "Audiotitel von einer Audio-CD auslesen"
+
+msgid "Extract audio tracks from an audio CD to your hard disk"
+msgstr "Audiotitel von einer Audio-CD auf die Festplatte auslesen"
