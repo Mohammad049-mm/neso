@@ -148,19 +148,21 @@ main (int    argc,
   int result;
   g_autoptr (GApplication) app = NULL;
 
+  setlocale (LC_ALL, "");
+
 #ifdef ENABLE_NLS
   bindtextdomain (GETTEXT_PACKAGE, PACKAGE_LOCALE_DIR);
   bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
   textdomain (GETTEXT_PACKAGE);
 #endif
 
-  g_set_prgname ("neso");
+  g_set_prgname ("org.neso.Neso");
   g_set_application_name ("Neso");
 
   gtk_init (&argc, &argv);
   gst_init (&argc, &argv);
 
-  gtk_window_set_default_icon_name ("neso");
+  gtk_window_set_default_icon_name ("org.neso.Neso");
   setup_desktop_integration (argv[0]);
 
   brasero_burn_library_start (&argc, &argv);

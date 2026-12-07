@@ -2280,9 +2280,9 @@ brasero_app_init (BraseroApp *object)
   priv->setting = brasero_setting_get_default ();
   brasero_setting_load (priv->setting);
 
-  g_set_prgname ("neso");
+  g_set_prgname ("org.neso.Neso");
   g_set_application_name (_("Neso"));
-  gtk_window_set_default_icon_name ("neso");
+  gtk_window_set_default_icon_name ("org.neso.Neso");
 
   brasero_io_set_parent_window_callback (brasero_app_get_io_parent_window, object);
 
