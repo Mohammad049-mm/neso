@@ -19,6 +19,8 @@ finish-args:
   - --talk-name=org.freedesktop.portal.Desktop
   - --talk-name=org.gtk.vfs.*
   - --filesystem=xdg-run/gvfsd
+  - --talk-name=ca.desrt.dconf
+  - --env=DCONF_USER_CONFIG_DIR=.config/dconf
   - --env=GTK_THEME=Adwaita:dark
   - --env=GST_PLUGIN_PATH=/app/lib/gstreamer-1.0
 

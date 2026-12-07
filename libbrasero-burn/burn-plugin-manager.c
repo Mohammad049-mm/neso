@@ -247,6 +247,7 @@ brasero_plugin_manager_plugin_list_changed_cb (GSettings   *settings,
                                                const gchar *key,
                                                gpointer     user_data)
 {
+  return;
   brasero_plugin_manager_set_plugins_state (BRASERO_PLUGIN_MANAGER (user_data));
 }
 
