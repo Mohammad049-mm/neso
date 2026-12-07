@@ -4928,3 +4928,12 @@ msgstr "الرجاء كتابة \"‪%s --help‬\" لرؤية كل الخيار
 
 #~ msgid "Copying `%s` locally"
 #~ msgstr "جارٍ نسخ `%s` محليًا"
+
+msgid "Rip CD"
+msgstr "استخراج القرص الصوتي"
+
+msgid "Extract audio tracks from an audio CD"
+msgstr "استخراج المقاطع الصوتية من قرص صوتي"
+
+msgid "Extract audio tracks from an audio CD to your hard disk"
+msgstr "استخراج المقاطع الصوتية من قرص صوتي إلى القرص الصلب"
