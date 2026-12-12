@@ -15,3 +15,7 @@ build-dir/
 .flatpak-builder/
 repo/
 *.flatpak
+_build/
+flatpak-build/
+*.flatpak
+.flatpak-builder/

@@ -79,6 +79,9 @@ static void
 brasero_project_manager_new_audio_prj_cb (GtkAction             *action,
                                           BraseroProjectManager *manager);
 static void
+brasero_project_manager_new_rip_prj_cb (GtkAction *action, BraseroProjectManager *manager);
+
+static void
 brasero_project_manager_new_data_prj_cb (GtkAction             *action,
                                          BraseroProjectManager *manager);
 static void
@@ -125,6 +128,10 @@ static GtkActionEntry entries [] = {
     N_("Create a video DVD or an SVCD that is readable on TV readers"), G_CALLBACK (brasero_project_manager_new_video_prj_cb)
   },
   {
+    "NewRip", "media-optical-audio-new", N_("_Rip CD"), NULL,
+    N_("Extract audio tracks from an audio CD"), G_CALLBACK (brasero_project_manager_new_rip_prj_cb)
+  },
+  {
     "NewCopy", "media-optical-copy", N_("Copy _Disc…"), NULL,
     N_("Create a 1:1 copy of an audio CD or a data CD/DVD on your hard disk or on another CD/DVD"), G_CALLBACK (brasero_project_manager_new_copy_prj_cb)
   },
@@ -148,6 +155,7 @@ static const char *description = {
   "<menuitem action='NewAudio'/>"
   "<menuitem action='NewData'/>"
   "<menuitem action='NewVideo'/>"
+  "<menuitem action='NewRip'/>"
   "<menuitem action='NewCopy'/>"
   "<menuitem action='NewIso'/>"
   "</menu>"
@@ -814,6 +822,12 @@ brasero_project_manager_new_audio_prj_cb (GtkAction             *action,
                                           BraseroProjectManager *manager)
 {
   brasero_project_manager_switch (manager, BRASERO_PROJECT_TYPE_AUDIO, TRUE);
+}
+static void
+brasero_project_manager_new_rip_prj_cb (GtkAction *action,
+                                        BraseroProjectManager *manager)
+{
+  brasero_project_manager_switch (manager, BRASERO_PROJECT_TYPE_RIP, TRUE);
 }
 
 static void
