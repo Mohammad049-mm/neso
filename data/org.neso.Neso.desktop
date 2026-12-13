@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Neso
+Comment=Disc burning and audio CD ripping suite
+Exec=neso
+Icon=org.neso.Neso
+Terminal=false
+Type=Application
+Categories=AudioVideo;DiscBurning;GTK;
+Keywords=CD;DVD;Blu-ray;Burn;ISO;Rip;FLAC;
+StartupNotify=true

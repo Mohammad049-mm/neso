@@ -1,0 +1,43 @@
+app-id: org.neso.Neso
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: neso
+
+finish-args:
+  - --share=ipc
+  - --share=network # Für MusicBrainz-Cover & Track-Metadaten
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=all # Zugriff auf CD/DVD/Blu-ray-Laufwerke (/dev/sr*)
+  - --filesystem=xdg-music # Speicherort für gerippte FLAC/MP3-Dateien
+  - --filesystem=xdg-download
+  - --talk-name=org.freedesktop.UDisks2
+  - --talk-name=org.freedesktop.portal.Desktop
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/neso/cargo
+
+modules:
+  - name: xorriso
+    sources:
+      - type: archive
+        url: https://gnu.org
+        sha256: 786f9f5df9865cc5b0c1fecee3d2c0f5e04cab8c9a859bd1c9c7ccd4964fdae1
+
+  - name: neso
+    buildsystem: simple
+    build-commands:
+      - cargo build --release
+      - install -Dm755 target/release/neso /app/bin/neso
+      - install -Dm644 data/org.neso.Neso.desktop /app/share/applications/org.neso.Neso.desktop
+      - install -Dm644 data/org.neso.Neso.metainfo.xml /app/share/metainfo/org.neso.Neso.metainfo.xml
+      - install -Dm644 data/icons/org.neso.Neso.svg /app/share/icons/hicolor/scalable/apps/org.neso.Neso.svg
+    sources:
+      - type: dir
+        path: .

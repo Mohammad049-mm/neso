@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.neso.Neso</id>
+  <name>Neso</name>
+  <summary>Modern disc burning and audio CD ripping suite</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-only</project_license>
+  <description>
+    <p>Neso is a modern disc burning and audio CD ripping suite for Linux built with Rust, GTK 4, and Libadwaita.</p>
+  </description>
+  <launchable type="desktop-id">org.neso.Neso.desktop</launchable>
+</component>
