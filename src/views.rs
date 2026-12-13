@@ -35,13 +35,12 @@ pub fn simple_page(
         .css_classes(["suggested-action", "pill"])
         .build();
 
-    let box_wrap = Box::new(Orientation::Vertical, 10);
-    box_wrap.set_halign(gtk::Align::Center);
-    box_wrap.append(&add_btn);
-    box_wrap.append(&progress);
-
     // Bei "Abbild brennen" bleibt es bei der direkten ISO/CUE/TOC-Auswahl
     if with_file_dialog {
+        let box_wrap = Box::new(Orientation::Vertical, 10);
+        box_wrap.set_halign(gtk::Align::Center);
+        box_wrap.append(&add_btn);
+        box_wrap.append(&progress);
         let (t, d, p_clone) = (toasts.clone(), drive.clone(), progress.clone());
         add_btn.connect_clicked(move |button| {
             if !check_drive_or_warn(button, &d) {
@@ -75,6 +74,17 @@ pub fn simple_page(
 
     // Für Daten-, Audio- und Video-Projekte: Sichtbare Dateiliste + Speicherplatz-Balken + Brenn-Button
     let page = PreferencesPage::new();
+    let icon_group = PreferencesGroup::new();
+    let img = gtk::Image::builder()
+        .icon_name(icon)
+        .pixel_size(64)
+        .margin_bottom(12)
+        .halign(gtk::Align::Center)
+        .build();
+    icon_group.add(&img);
+    page.add(&icon_group);
+
+    add_btn.set_margin_top(12);
     let header_group = PreferencesGroup::builder().title(title).description(desc).build();
     header_group.add(&add_btn);
 

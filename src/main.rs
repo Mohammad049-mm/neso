@@ -45,7 +45,7 @@ fn build_ui(app: &Application) {
     stack.add_named(&device_page(&toasts, &drive, "Audio-CD rippen", "Extrahiere Tracks mit Fehlerkorrektur.", Some("Ziel-Codec"), &["FLAC (Verlustfrei)", "MP3 (320 kbit/s)", "AAC / M4A", "OGG Vorbis", "WAV"], "CD-Ripping starten", false, "Starte CD-Ripping..."), Some("rip"));
     stack.add_named(&simple_page(&toasts, &drive, "video-x-generic-symbolic", "Video-Projekt", "Erstelle Video-DVDs oder SVCDs.", "Videodateien wählen", "Video-Projekt vorbereitet", false), Some("video"));
     stack.add_named(&device_page(&toasts, &drive, "Disc kopieren (1:1)", "Kopiere CD, DVD oder Blu-ray 1:1.", None, &[], "1:1 Kopie starten", false, "Starte 1:1 Kopie..."), Some("copy"));
-    stack.add_named(&simple_page(&toasts, &drive, "media-optical-data-symbolic", "Abbild brennen", "Brenne ISO-, CUE- oder TOC-Images.", "Abbild-Datei wählen", "", true), Some("image"));
+    stack.add_named(&simple_page(&toasts, &drive, "media-optical-symbolic", "Abbild brennen", "Brenne ISO-, CUE- oder TOC-Images.", "Abbild-Datei wählen", "", true), Some("image"));
     stack.add_named(&device_page(&toasts, &drive, "Disc löschen (RW)", "Lösche wiederbeschreibbare Medien.", Some("Löschmodus"), &["Schnell löschen", "Vollständig löschen"], "Disc jetzt löschen", true, "Lösche Disc..."), Some("erase"));
 
     let sidebar_list = ListBox::builder().selection_mode(SelectionMode::Single).css_classes(["navigation-sidebar"]).build();
@@ -55,7 +55,7 @@ fn build_ui(app: &Application) {
         ("rip", "Audio-CD rippen", "media-optical-cd-audio-symbolic"),
         ("video", "Video-DVD / SVCD", "video-x-generic-symbolic"),
         ("copy", "Disc kopieren (1:1)", "media-optical-symbolic"),
-        ("image", "ISO / CUE / TOC brennen", "media-optical-data-symbolic"),
+        ("image", "ISO / CUE / TOC brennen", "media-optical-symbolic"),
         ("erase", "Disc löschen (RW)", "edit-clear-all-symbolic"),
     ];
 
