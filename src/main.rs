@@ -1,6 +1,7 @@
 mod burner;
 mod drive;
 mod ripper;
+mod state; // <-- NEU
 mod views;
 
 use adw::prelude::*;

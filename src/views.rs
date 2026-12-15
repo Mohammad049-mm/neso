@@ -1,8 +1,13 @@
 use crate::burner::{copy_disc_1to1, run_xorriso};
 use crate::drive::{detect_optical_drive, drive_subtitle, DriveState};
+use crate::state::{FileItem, ProjectState, SortCriteria};
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use adw::prelude::*;
 use adw::{ActionRow, AlertDialog, PreferencesGroup, PreferencesPage, StatusPage, Toast, ToastOverlay};
 use gtk::{Box, Button, DropDown, FileDialog, Orientation, ProgressBar, StringList};
+
 
 pub fn check_drive_or_warn(btn: &Button, drive: &DriveState) -> bool {
     *drive.borrow_mut() = detect_optical_drive();
@@ -94,11 +99,15 @@ pub fn simple_page(
         .build();
 
     let size_label = gtk::Label::builder()
-        .label("Belegt: 0 MB / 700 MB (CD)")
+        .label("Belegt: 0.0 MB / 700 MB (CD)")
         .halign(gtk::Align::Start)
         .margin_top(12)
         .build();
-    let level_bar = gtk::LevelBar::builder().min_value(0.0).max_value(700.0).value(0.0).build();
+    let level_bar = gtk::LevelBar::builder()
+        .min_value(0.0)
+        .max_value(700.0)
+        .value(0.0)
+        .build();
 
     let burn_btn = Button::builder()
         .label("Projekt jetzt brennen")
@@ -107,64 +116,306 @@ pub fn simple_page(
         .css_classes(["suggested-action", "pill"])
         .build();
 
+    let sort_bar = Box::new(Orientation::Horizontal, 6);
+    let sort_options = StringList::new(&[
+        "Manuell",
+        "Name (A–Z)",
+        "Name (Z–A)",
+        "Größe (klein → groß)",
+        "Größe (groß → klein)",
+    ]);
+    let sort_dropdown = DropDown::builder()
+        .model(&sort_options)
+        .selected(0)
+        .tooltip_text("Sortierung wählen")
+        .build();
+
+    let btn_clear_all = Button::builder()
+        .icon_name("edit-clear-all-symbolic")
+        .tooltip_text("Alle Dateien entfernen")
+        .css_classes(["flat"])
+        .build();
+    let btn_save_pl = Button::builder()
+        .icon_name("document-save-symbolic")
+        .tooltip_text("Playlist speichern (.m3u)")
+        .css_classes(["flat"])
+        .build();
+    let btn_load_pl = Button::builder()
+        .icon_name("document-open-symbolic")
+        .tooltip_text("Playlist laden (.m3u)")
+        .css_classes(["flat"])
+        .build();
+
+    let btn_export_m3u = Button::builder()
+        .label("M3U exportieren")
+        .icon_name("document-send-symbolic")
+        .tooltip_text("Als M3U-Playlist für CD / Autoradio exportieren")
+        .css_classes(["flat"])
+        .build();
+
+    sort_bar.append(&sort_dropdown);
+    sort_bar.append(&btn_load_pl);
+    sort_bar.append(&btn_save_pl);
+    sort_bar.append(&btn_export_m3u);
+    sort_bar.append(&btn_clear_all);
+    list_group.set_header_suffix(Some(&sort_bar));
+
     list_group.add(&size_label);
     list_group.add(&level_bar);
     list_group.add(&burn_btn);
     list_group.add(&progress);
 
-    let files_state = std::rc::Rc::new(std::cell::RefCell::new(Vec::<std::path::PathBuf>::new()));
+    let files_state = Rc::new(RefCell::new(ProjectState {
+        files: Vec::new(),
+        playing_process: None,
+        playing_path: None,
+        sort_by: SortCriteria::Manual,
+        ascending: true,
+        disc_capacity_bytes: 700 * 1024 * 1024,
+    }));
 
-    let (t, toast_msg, lg_c, fs_c, sl_c, lb_c) = (
-        toasts.clone(),
-        msg.to_string(),
-        list_group.clone(),
-        files_state.clone(),
-        size_label.clone(),
-        level_bar.clone(),
-    );
+    let rendered_rows: Rc<RefCell<Vec<ActionRow>>> = Rc::new(RefCell::new(Vec::new()));
+    let refresh_holder: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::new(RefCell::new(None));
 
-    add_btn.connect_clicked(move |button| {
-        let dialog = FileDialog::builder().title(&toast_msg).modal(true).build();
-        let root = button.root().and_downcast::<gtk::Window>();
-        let (t_in, lg_in, fs_in, sl_in, lb_in) =
-            (t.clone(), lg_c.clone(), fs_c.clone(), sl_c.clone(), lb_c.clone());
+    let refresh_ui: Rc<dyn Fn()> = {
+        let fs = files_state.clone();
+        let rows_ref = rendered_rows.clone();
+        let lg = list_group.clone();
+        let sl = size_label.clone();
+        let lb = level_bar.clone();
+        let rh = refresh_holder.clone();
 
-        dialog.open_multiple(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
-            if let Ok(files) = res {
-                let mut added = 0;
-                for i in 0..files.n_items() {
-                    if let Some(file) = files.item(i).and_downcast::<gtk::gio::File>() {
-                        if let Some(path) = file.path() {
-                            let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
-                            let bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
-                            let mb = bytes as f64 / (1024.0 * 1024.0);
+        Rc::new(move || {
+            for old_row in rows_ref.borrow_mut().drain(..) {
+                lg.remove(&old_row);
+            }
 
-                            let row = ActionRow::builder()
-                                .title(&name)
-                                .subtitle(&format!("{:.1} MB", mb))
-                                .build();
-                            lg_in.add(&row);
-                            fs_in.borrow_mut().push(path);
-                            added += 1;
+            let (files_snapshot, playing_path_snap, total_bytes_snap) = {
+                let state = fs.borrow();
+                (state.files.clone(), state.playing_path.clone(), state.total_size_bytes())
+            };
+
+            for (idx, item) in files_snapshot.iter().enumerate() {
+                let row = ActionRow::builder()
+                    .title(&format!("{}. {}", idx + 1, item.name))
+                    .subtitle(&format!("{:.1} MB", item.size_bytes as f64 / 1_048_576.0))
+                    .build();
+
+                // Griff-Symbol links als visueller Hinweis zum Ziehen
+                let drag_icon = gtk::Image::builder()
+                    .icon_name("list-drag-handle-symbolic")
+                    .opacity(0.6)
+                    .build();
+                row.add_prefix(&drag_icon);
+
+                // DragSource: Zeile packen
+                let drag_source = gtk::DragSource::builder()
+                    .actions(gtk::gdk::DragAction::MOVE)
+                    .build();
+                let from_idx = idx as u32;
+                drag_source.connect_prepare(move |_, _, _| {
+                    Some(gtk::gdk::ContentProvider::for_value(&from_idx.to_value()))
+                });
+                row.add_controller(drag_source);
+
+                // DropTarget: Zeile an dieser Position ablegen
+                let drop_target = gtk::DropTarget::new(u32::static_type(), gtk::gdk::DragAction::MOVE);
+                let (fs_drop, rh_drop) = (fs.clone(), rh.clone());
+                let to_idx = idx;
+                drop_target.connect_drop(move |_, value, _, _| {
+                    if let Ok(from) = value.get::<u32>() {
+                        { fs_drop.borrow_mut().move_item(from as usize, to_idx); }
+                        if let Some(ref f) = *rh_drop.borrow() {
+                            f();
                         }
+                        return true;
                     }
+                    false
+                });
+                row.add_controller(drop_target);
+
+                // Lösch-Button rechts
+                let del_btn = Button::builder()
+                    .icon_name("user-trash-symbolic")
+                    .valign(gtk::Align::Center)
+                    .tooltip_text("Entfernen")
+                    .css_classes(["flat"])
+                    .build();
+                let (fs_del, rh_del) = (fs.clone(), rh.clone());
+                let path_to_remove = item.path.clone();
+                del_btn.connect_clicked(move |_| {
+                    if let Ok(mut st) = fs_del.try_borrow_mut() { st.files.retain(|f| f.path != path_to_remove); }
+                    if let Some(ref f) = *rh_del.borrow() { f(); }
+                });
+
+                // Play / Stop Button für Audio-Dateien
+                let ext = item.path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+                if ["mp3", "flac", "ogg", "wav", "m4a", "aac"].contains(&ext.as_str()) {
+                    let is_playing = playing_path_snap.as_ref() == Some(&item.path);
+                    let play_btn = Button::builder()
+                        .icon_name(if is_playing { "media-playback-stop-symbolic" } else { "media-playback-start-symbolic" })
+                        .valign(gtk::Align::Center)
+                        .tooltip_text(if is_playing { "Wiedergabe stoppen" } else { "Titel anhören" })
+                        .css_classes(["flat"])
+                        .build();
+                    let (fs_play, rh_play) = (fs.clone(), rh.clone());
+                    let path_to_play = item.path.clone();
+                    play_btn.connect_clicked(move |_| {
+                        if let Ok(mut st) = fs_play.try_borrow_mut() { st.toggle_play(&path_to_play); }
+                        if let Some(ref f) = *rh_play.borrow() { f(); }
+                    });
+                    row.add_suffix(&play_btn);
                 }
-                if added > 0 {
-                    let total_mb: f64 = fs_in
-                        .borrow()
-                        .iter()
-                        .map(|p| std::fs::metadata(p).map(|m| m.len()).unwrap_or(0) as f64 / (1024.0 * 1024.0))
-                        .sum();
-                    lg_in.set_visible(true);
-                    sl_in.set_text(&format!("Belegt: {:.1} MB / 700 MB (CD) bzw. 4.7 GB (DVD)", total_mb));
-                    lb_in.set_value(total_mb.min(700.0));
-                    t_in.add_toast(Toast::new(&format!("{} Datei(en) hinzugefügt", added)));
+
+                row.add_suffix(&del_btn);
+                lg.add(&row);
+                rows_ref.borrow_mut().push(row);
+            }
+
+            let total_mb = total_bytes_snap as f64 / 1_048_576.0;
+            sl.set_text(&format!(
+                "Belegt: {:.1} MB / 700 MB (CD) bzw. 4.7 GB (DVD)",
+                total_mb
+            ));
+            lb.set_value(total_mb.min(700.0));
+            lg.set_visible(!files_snapshot.is_empty());
+        })
+    };
+
+    *refresh_holder.borrow_mut() = Some(refresh_ui.clone());
+
+    let (fs_dd, ref_dd) = (files_state.clone(), refresh_ui.clone());
+    sort_dropdown.connect_selected_notify(move |dd| {
+        let sel = dd.selected();
+        if let Ok(mut st) = fs_dd.try_borrow_mut() {
+            match sel {
+            0 => st.set_sort(SortCriteria::Manual, true),
+            1 => st.set_sort(SortCriteria::Name, true),
+            2 => st.set_sort(SortCriteria::Name, false),
+            3 => st.set_sort(SortCriteria::Size, true),
+            4 => st.set_sort(SortCriteria::Size, false),
+            _ => {}
+        }
+        }
+        ref_dd();
+    });
+
+    let (fs_clr, ref_clr) = (files_state.clone(), refresh_ui.clone());
+    btn_clear_all.connect_clicked(move |_| {
+        if let Ok(mut st) = fs_clr.try_borrow_mut() { st.stop_audio(); st.files.clear(); }
+        ref_clr();
+    });
+
+
+    // M3U exportieren (für CD / Autoradio mit relativen Dateinamen)
+    let (fs_exp, t_exp) = (files_state.clone(), toasts.clone());
+    btn_export_m3u.connect_clicked(move |button| {
+        let filter = gtk::FileFilter::new();
+        filter.set_name(Some("M3U Playlist (*.m3u)"));
+        filter.add_pattern("*.m3u");
+        filter.add_pattern("*.m3u8");
+        let filters = gtk::gio::ListStore::new::<gtk::FileFilter>();
+        filters.append(&filter);
+
+        let dialog = FileDialog::builder()
+            .title("M3U-Playlist exportieren")
+            .initial_name("playlist.m3u")
+            .filters(&filters)
+            .modal(true)
+            .build();
+        let root = button.root().and_downcast::<gtk::Window>();
+        let (fs_in, t_in) = (fs_exp.clone(), t_exp.clone());
+        dialog.save(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
+            if let Ok(file) = res {
+                if let Some(mut path) = file.path() {
+                    if path.extension().is_none() {
+                        path.set_extension("m3u");
+                    }
+                    if fs_in.borrow().export_m3u(&path).is_ok() {
+                        t_in.add_toast(Toast::new("M3U-Playlist erfolgreich exportiert"));
+                    }
                 }
             }
         });
     });
 
-    // Erst beim Klick auf "Projekt jetzt brennen" prüfen, ob ein Laufwerk angeschlossen ist!
+    // Playlist speichern (.m3u)
+    let (fs_save, t_save) = (files_state.clone(), toasts.clone());
+    btn_save_pl.connect_clicked(move |button| {
+        let dialog = FileDialog::builder()
+            .title("Playlist speichern")
+            .initial_name("neso_playlist.m3u")
+            .modal(true)
+            .build();
+        let root = button.root().and_downcast::<gtk::Window>();
+        let (fs_in, t_in) = (fs_save.clone(), t_save.clone());
+        dialog.save(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
+            if let Ok(file) = res {
+                if let Some(path) = file.path() {
+                    if fs_in.borrow().save_m3u(&path).is_ok() {
+                        t_in.add_toast(Toast::new("Playlist gespeichert (.m3u)"));
+                    }
+                }
+            }
+        });
+    });
+
+    // Playlist laden (.m3u)
+    let (fs_load, ref_load, t_load) = (files_state.clone(), refresh_ui.clone(), toasts.clone());
+    btn_load_pl.connect_clicked(move |button| {
+        let dialog = FileDialog::builder()
+            .title("Playlist laden (.m3u)")
+            .modal(true)
+            .build();
+        let root = button.root().and_downcast::<gtk::Window>();
+        let (fs_in, ref_in, t_in) = (fs_load.clone(), ref_load.clone(), t_load.clone());
+        dialog.open(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
+            if let Ok(file) = res {
+                if let Some(path) = file.path() {
+                    let load_res = fs_in.borrow_mut().load_m3u(&path);
+                    if let Ok(count) = load_res {
+                        ref_in();
+                        t_in.add_toast(Toast::new(&format!("{} Titel aus Playlist geladen", count)));
+                    }
+                }
+            }
+        });
+    });
+
+    let (t, toast_msg, fs_c, ref_c) = (
+        toasts.clone(),
+        msg.to_string(),
+        files_state.clone(),
+        refresh_ui.clone(),
+    );
+
+    add_btn.connect_clicked(move |button| {
+        let dialog = FileDialog::builder().title(&toast_msg).modal(true).build();
+        let root = button.root().and_downcast::<gtk::Window>();
+        let (t_in, fs_in, ref_in) = (t.clone(), fs_c.clone(), ref_c.clone());
+
+        dialog.open_multiple(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
+            if let Ok(files) = res {
+                let mut new_items = Vec::new();
+                for i in 0..files.n_items() {
+                    if let Some(file) = files.item(i).and_downcast::<gtk::gio::File>() {
+                        if let Some(path) = file.path() {
+                            let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
+                            let size_bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+                            new_items.push(FileItem { name, path, size_bytes });
+                        }
+                    }
+                }
+                if !new_items.is_empty() {
+                    let count = new_items.len();
+                    { fs_in.borrow_mut().add_files(new_items); }
+                    ref_in();
+                    t_in.add_toast(Toast::new(&format!("{} Datei(en) hinzugefügt", count)));
+                }
+            }
+        });
+    });
+
     let (t_burn, d_burn, fs_burn, p_burn) =
         (toasts.clone(), drive.clone(), files_state.clone(), progress.clone());
     burn_btn.connect_clicked(move |button| {
@@ -175,16 +426,15 @@ pub fn simple_page(
             let mut args = vec![
                 "-dev".into(),
                 drv.device,
-                "-joliet".into(), "on".into(),
-                "-rockridge".into(), "on".into(),
+                "-joliet".into(),
+                "on".into(),
+                "-rockridge".into(),
+                "on".into(),
                 "-map".into(),
             ];
-            // Alle ausgewählten Dateien direkt auf die Disc mappen
-            for p in fs_burn.borrow().iter() {
-                if let Some(fname) = p.file_name() {
-                    args.push(p.to_string_lossy().to_string());
-                    args.push(format!("/{}", fname.to_string_lossy()));
-                }
+            for item in &fs_burn.borrow().files {
+                args.push(item.path.to_string_lossy().to_string());
+                args.push(format!("/{}", item.name));
             }
             args.extend(["-commit".into(), "-eject".into(), "all".into()]);
             run_xorriso(args, p_burn.clone(), button.clone(), t_burn.clone(), "Disc erfolgreich gebrannt!");
@@ -195,6 +445,7 @@ pub fn simple_page(
     page.add(&list_group);
     page.upcast()
 }
+
 pub fn device_page(
     toasts: &ToastOverlay,
     drive: &DriveState,
