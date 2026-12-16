@@ -171,7 +171,6 @@ pub fn simple_page(
         playing_path: None,
         sort_by: SortCriteria::Manual,
         ascending: true,
-        disc_capacity_bytes: 700 * 1024 * 1024,
     }));
 
     let rendered_rows: Rc<RefCell<Vec<ActionRow>>> = Rc::new(RefCell::new(Vec::new()));

@@ -20,7 +20,6 @@ pub struct ProjectState {
     pub files: Vec<FileItem>,
     pub sort_by: SortCriteria,
     pub ascending: bool,
-    pub disc_capacity_bytes: u64,
 }
 
 impl ProjectState {
@@ -146,7 +145,4 @@ impl ProjectState {
         self.files.iter().map(|f| f.size_bytes).sum()
     }
 
-    pub fn fill_ratio(&self) -> f32 {
-        self.total_size_bytes() as f32 / self.disc_capacity_bytes as f32
-    }
 }
