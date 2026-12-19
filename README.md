@@ -1,15 +1,16 @@
 # Neso
 
-**Neso** is a modern, open-source disc burning and audio CD ripping suite for Linux built with **Rust, GTK 4, and Libadwaita**, styled with a custom dark interface and flame-orange accents.
+**Neso** is a modern, open-source disc burning, audio CD ripping, and cover design suite for Linux built with **Rust, GTK 4, and Libadwaita**, styled with a custom dark interface and flame-orange accents.
 
 ## Features
 
 - **Data Projects:** Create data CDs, DVDs, and Blu-ray discs with ease.
-- **Audio Projects:** Burn audio CDs from common audio formats using GStreamer.
+- **Audio Projects:** Burn audio CDs from common audio formats using GStreamer, complete with playlist export/import (`.m3u`), drag-and-drop track reordering, and built-in audio preview.
 - **Rip CD:** Extract tracks directly from audio CDs (`cdparanoia`) into **FLAC**, **MP3**, **Opus**, **AAC/M4A**, **OGG Vorbis**, or **WAV**.
 - **Video Projects:** Create video DVDs and SVCDs.
 - **Disc Copy & Image Burning:** Make 1:1 disc copies or burn/create ISO, CUE, and TOC disc images.
-- **Native Wayland & Localization Support:** Automatically adapts to your system language and integrates cleanly with modern Wayland desktops (GNOME 47+).
+- **Cover Designer (Booklet, Inlay & Disc Label):** Design front booklets (120×120 mm), back inlays with rotated spine text (150×118 mm), and circular CD labels (Ø 116 mm). Includes interactive drag-and-drop positioning, curved disc text, automatic 2-column tracklists for long albums, built-in color presets, one-click track import from Audio CD projects, crop marks, and combined DIN A4 printing / PDF export.
+- **Native Wayland & Localization Support:** Integrates cleanly with modern Wayland desktops (GNOME 47+).
 
 ## Installation via Flatpak
 
@@ -18,12 +19,12 @@
 
 ```bash
 flatpak install --user ./Neso-x86_64.flatpak
-flatpak run io.github.DEIN_BENUTZERNAME.Neso
+flatpak run org.neso.Neso
 ```
 
 ## Build & Run from Source
 
-Make sure you have Rust (`cargo`), GTK 4, and Libadwaita development libraries installed, then clone and run the project:
+Make sure you have Rust (`cargo`), GTK 4, Libadwaita, and PangoCairo development libraries installed, then clone and run the project:
 
 ```bash
 git clone https://github.com/Mohammad049-mm/neso.git
@@ -33,11 +34,11 @@ cargo run --release
 
 ### Building the Flatpak Bundle Locally
 
-To build the Flatpak package yourself from the included manifest (`io.github.DEIN_BENUTZERNAME.Neso.yml`):
+To build the Flatpak package yourself from the included manifest (`org.neso.Neso.yml`):
 
 ```bash
-flatpak-builder --user --repo=repo --force-clean build-dir io.github.DEIN_BENUTZERNAME.Neso.yml
-flatpak build-bundle repo Neso-x86_64.flatpak io.github.DEIN_BENUTZERNAME.Neso
+flatpak-builder --user --repo=repo --force-clean build-dir org.neso.Neso.yml
+flatpak build-bundle repo Neso-x86_64.flatpak org.neso.Neso
 flatpak install --user ./Neso-x86_64.flatpak
 ```
 
