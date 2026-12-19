@@ -38,6 +38,8 @@ pub struct CoverState {
     pub img_scale: f64,
     pub title_size_mm: f64,
     pub curved_disc_text: bool,
+    pub spin_angle: f64,
+    pub is_spinning: bool,
     pub show_crop_marks: bool,
     pub bg_color: (f64, f64, f64),
     pub text_color: (f64, f64, f64),
@@ -59,6 +61,8 @@ impl Default for CoverState {
             img_scale: 1.0,
             title_size_mm: 6.0,
             curved_disc_text: true,
+            spin_angle: 0.0,
+            is_spinning: false,
             show_crop_marks: true,
             bg_color: (0.11, 0.11, 0.13),
             text_color: (1.0, 1.0, 1.0),
@@ -99,6 +103,11 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     tab_bar.append(&btn_inlay);
     tab_bar.append(&btn_disc);
     top_bar.append(&tab_bar);
+
+    let btn_spin = gtk::ToggleButton::with_label("CD drehen");
+    btn_spin.add_css_class("pill");
+    btn_spin.set_tooltip_text(Some("CD-Dreh-Vorschau starten/stoppen"));
+    top_bar.append(&btn_spin);
 
     let btn_reset = gtk::Button::from_icon_name("view-refresh-symbolic");
     btn_reset.set_tooltip_text(Some("Positionen zurücksetzen"));
@@ -379,6 +388,30 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
         });
     }
 
+    {
+        let (st, da) = (state.clone(), drawing_area.clone());
+        let b_disc = btn_disc.clone();
+        btn_spin.connect_toggled(move |b| {
+            let active = b.is_active();
+            b.set_label(if active { "Stopp" } else { "CD drehen" });
+            if active { b_disc.set_active(true); }
+            st.borrow_mut().is_spinning = active;
+            if active {
+                st.borrow_mut().active_tab = CoverTab::Disc;
+                let (st_t, da_t) = (st.clone(), da.clone());
+                gtk::glib::timeout_add_local(std::time::Duration::from_millis(25), move || {
+                    let mut s = st_t.borrow_mut();
+                    if !s.is_spinning {
+                        return gtk::glib::ControlFlow::Break;
+                    }
+                    s.spin_angle = (s.spin_angle + 0.04) % (2.0 * PI);
+                    da_t.queue_draw();
+                    gtk::glib::ControlFlow::Continue
+                });
+            }
+        });
+    }
+
     scroll.set_child(Some(&controls));
     root.append(&scroll);
 
@@ -558,6 +591,11 @@ fn draw_cover_mm(cr: &cairo::Context, st: &CoverState, interactive: bool) {
 
     if st.active_tab == CoverTab::Disc {
         let c = 58.0;
+        if st.spin_angle != 0.0 {
+            cr.translate(c, c);
+            cr.rotate(st.spin_angle);
+            cr.translate(-c, -c);
+        }
         cr.new_sub_path();
         cr.arc(c, c, 58.0, 0.0, 2.0 * PI);
         cr.new_sub_path();
@@ -622,13 +660,38 @@ fn draw_cover_mm(cr: &cairo::Context, st: &CoverState, interactive: bool) {
         }
     }
 
+    if st.active_tab == CoverTab::Disc {
+        let pat = cairo::LinearGradient::new(0.0, 0.0, 116.0, 116.0);
+        pat.add_color_stop_rgba(0.0, 1.0, 1.0, 1.0, 0.14);
+        pat.add_color_stop_rgba(0.45, 1.0, 1.0, 1.0, 0.0);
+        pat.add_color_stop_rgba(0.55, 1.0, 1.0, 1.0, 0.08);
+        pat.add_color_stop_rgba(1.0, 1.0, 1.0, 1.0, 0.0);
+        let _ = cr.set_source(&pat);
+        cr.rectangle(0.0, 0.0, 116.0, 116.0);
+        let _ = cr.fill();
+    }
+
     let _ = cr.restore();
 
     cr.set_line_width(0.25);
     if st.active_tab == CoverTab::Disc {
-        cr.set_source_rgb(0.55, 0.55, 0.55);
+        // Äußerer Disc-Rand
+        cr.set_source_rgba(0.75, 0.75, 0.78, 0.8);
+        cr.set_line_width(0.35);
         cr.arc(58.0, 58.0, 58.0, 0.0, 2.0 * PI);
         let _ = cr.stroke();
+
+        // Typischer innerer Kunststoff-Spindelring (Ø 34 mm & Ø 22 mm)
+        cr.set_source_rgba(0.65, 0.65, 0.70, 0.45);
+        cr.set_line_width(0.25);
+        cr.arc(58.0, 58.0, 17.0, 0.0, 2.0 * PI);
+        let _ = cr.stroke();
+        cr.arc(58.0, 58.0, 11.0, 0.0, 2.0 * PI);
+        let _ = cr.stroke();
+
+        // Mittelloch (Ø 15 mm)
+        cr.set_source_rgba(0.8, 0.8, 0.82, 0.85);
+        cr.set_line_width(0.35);
         cr.arc(58.0, 58.0, 7.5, 0.0, 2.0 * PI);
         let _ = cr.stroke();
     } else {

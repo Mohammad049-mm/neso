@@ -8,10 +8,10 @@ mod views;
 use adw::prelude::*;
 use adw::{
     Application, ApplicationWindow, ColorScheme, HeaderBar, NavigationPage, NavigationSplitView,
-    StyleManager, Toast, ToastOverlay, ToolbarView, ViewStack,
+    StyleManager, Toast, ToastOverlay, ToolbarView,
 };
 use drive::detect_optical_drive;
-use gtk::{gdk, Box, Button, CssProvider, Label, ListBox, ListBoxRow, Orientation, SelectionMode};
+use gtk::{gdk, Box, Button, CssProvider, Label, ListBox, ListBoxRow, Orientation, SelectionMode, Stack, StackTransitionType};
 use std::cell::RefCell;
 use std::process::Command;
 use std::rc::Rc;
@@ -29,7 +29,74 @@ fn main() -> adw::glib::ExitCode {
 fn load_css() {
     StyleManager::default().set_color_scheme(ColorScheme::ForceDark);
     let provider = CssProvider::new();
-    provider.load_from_string("@define-color accent_color #ff5722; @define-color accent_bg_color #ff5722; @define-color accent_fg_color #ffffff;");
+    provider.load_from_string("
+@define-color accent_color #ff5722;
+@define-color accent_bg_color #ff5722;
+@define-color accent_fg_color #ffffff;
+
+button {
+    transition: all 180ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+button:hover {
+    transform: translateY(-1px);
+}
+button:active {
+    transform: scale(0.97);
+}
+button.suggested-action {
+    background-image: linear-gradient(135deg, #ff5722 0%, #ff784e 100%);
+    box-shadow: 0 4px 14px rgba(255, 87, 34, 0.32);
+    border: none;
+}
+button.suggested-action:hover {
+    box-shadow: 0 6px 18px rgba(255, 87, 34, 0.48);
+}
+.navigation-sidebar row {
+    border-radius: 10px;
+    margin: 2px 8px;
+    transition: background-color 160ms ease, transform 140ms ease;
+}
+.navigation-sidebar row:selected {
+    background-color: rgba(255, 87, 34, 0.18);
+    color: #ff8a65;
+    font-weight: 600;
+}
+window {
+    background-color: #16161a;
+}
+preferencesgroup > box > box.boxed-list {
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+row.entry:focus-within {
+    box-shadow: inset 0 0 0 1.5px rgba(255, 87, 34, 0.75);
+image.hero-icon, .hero-icon {
+    background: radial-gradient(circle, rgba(255,87,34,0.24) 0%, rgba(255,87,34,0.06) 70%);
+    border: 1px solid rgba(255, 87, 34, 0.35);
+    border-radius: 999px;
+    padding: 18px;
+    color: #ff7043;
+}
+.neso-badge {
+    background-color: rgba(255, 87, 34, 0.2);
+    color: #ff8a65;
+    border: 1px solid rgba(255, 87, 34, 0.45);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+to   { -gtk-icon-transform: rotate(360deg); }
+}
+.hero-icon {
+    background: radial-gradient(circle, rgba(255,87,34,0.22) 0%, rgba(255,87,34,0.05) 70%);
+    border: 1px solid rgba(255, 87, 34, 0.3);
+    border-radius: 999px;
+    padding: 18px;
+    color: #ff7043;
+}
+");
     gtk::style_context_add_provider_for_display(
         &gdk::Display::default().expect("No display"),
         &provider,
@@ -40,7 +107,7 @@ fn load_css() {
 fn build_ui(app: &Application) {
     let toasts = ToastOverlay::new();
     let drive = Rc::new(RefCell::new(detect_optical_drive()));
-    let stack = ViewStack::new();
+    let stack = Stack::builder().transition_type(StackTransitionType::Crossfade).transition_duration(220).build();
     let shared_tracks: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
 
     stack.add_named(&simple_page(&toasts, &drive, None, "folder-symbolic", "Daten-Projekt", "Erstelle Daten-CDs, DVDs oder Blu-rays.", "Dateien hinzufügen", "Dateiauswahl geöffnet", false), Some("data"));
@@ -80,9 +147,31 @@ fn build_ui(app: &Application) {
         sidebar_list.append(&row);
     }
 
+    let content_bar = ToolbarView::new();
+    content_bar.add_top_bar(&HeaderBar::new());
+    content_bar.set_content(Some(&stack));
+    let content_page = NavigationPage::builder().title("Daten-Projekt").child(&content_bar).build();
+
     let s_clone = stack.clone();
+    let cp_clone = content_page.clone();
     sidebar_list.connect_row_selected(move |_, r| {
-        if let Some(r) = r { s_clone.set_visible_child_name(&r.widget_name()); }
+        if let Some(r) = r {
+            let name = r.widget_name();
+            s_clone.set_visible_child_name(&name);
+            let nice_title = match name.as_str() {
+                "data" => "Daten-Projekt",
+                "audio" => "Audio-CD erstellen",
+                "rip" => "Audio-CD rippen",
+                "video" => "Video-DVD / SVCD",
+                "copy" => "Disc kopieren (1:1)",
+                "image" => "ISO / CUE / TOC brennen",
+                "iso_create" => "ISO erstellen & sichern",
+                "erase" => "Disc löschen (RW)",
+                "cover" => "Cover-Designer",
+                _ => "Arbeitsbereich",
+            };
+            cp_clone.set_title(nice_title);
+        }
     });
     if let Some(first) = sidebar_list.row_at_index(0) { sidebar_list.select_row(Some(&first)); }
 
@@ -103,19 +192,18 @@ fn build_ui(app: &Application) {
         }
     });
 
+    let side_header = HeaderBar::new();
+    let badge = Label::builder().label("v0.1").css_classes(["neso-badge"]).build();
+    side_header.pack_start(&badge);
     let side_bar = ToolbarView::new();
-    side_bar.add_top_bar(&HeaderBar::new());
+    side_bar.add_top_bar(&side_header);
     side_bar.set_content(Some(&sidebar_list));
     side_bar.add_bottom_bar(&eject_btn);
     let side_page = NavigationPage::builder().title("Neso").child(&side_bar).build();
 
-    let content_bar = ToolbarView::new();
-    content_bar.add_top_bar(&HeaderBar::new());
-    content_bar.set_content(Some(&stack));
-    let content_page = NavigationPage::builder().title("Arbeitsbereich").child(&content_bar).build();
 
     let split = NavigationSplitView::builder().sidebar(&side_page).content(&content_page).min_sidebar_width(220.0).build();
     toasts.set_child(Some(&split));
 
-    ApplicationWindow::builder().application(app).title("Neso").default_width(840).default_height(560).content(&toasts).build().present();
+    ApplicationWindow::builder().application(app).title("Neso").default_width(980).default_height(640).content(&toasts).build().present();
 }

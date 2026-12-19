@@ -16,6 +16,14 @@ pub fn run_xorriso(
     done_msg: &'static str,
 ) {
     progress.set_visible(true);
+    let p_anim = progress.clone();
+    gtk::glib::timeout_add_local(std::time::Duration::from_millis(80), move || {
+        if !p_anim.is_visible() {
+            return gtk::glib::ControlFlow::Break;
+        }
+        p_anim.pulse();
+        gtk::glib::ControlFlow::Continue
+    });
     btn.set_sensitive(false);
 
     // Fortschrittsbalken sanft pulsieren lassen, solange xorriso arbeitet

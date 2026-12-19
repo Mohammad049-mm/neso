@@ -41,41 +41,128 @@ pub fn simple_page(
         .css_classes(["suggested-action", "pill"])
         .build();
 
-    // Bei "Abbild brennen" bleibt es bei der direkten ISO/CUE/TOC-Auswahl
+    // "Abbild brennen": Mit Datei-Vorschau, Geschwindigkeitswahl & Brenn-Status
     if with_file_dialog {
-        let box_wrap = Box::new(Orientation::Vertical, 10);
-        box_wrap.set_halign(gtk::Align::Center);
-        box_wrap.append(&add_btn);
-        box_wrap.append(&progress);
-        let (t, d, p_clone) = (toasts.clone(), drive.clone(), progress.clone());
+        let page = PreferencesPage::new();
+
+        let hero_group = PreferencesGroup::new();
+        let hero_img = gtk::Image::builder()
+            .icon_name(icon)
+            .pixel_size(52)
+            .halign(gtk::Align::Center)
+            .css_classes(["hero-icon"])
+            .build();
+        hero_group.add(&hero_img);
+        page.add(&hero_group);
+
+        let select_group = PreferencesGroup::builder()
+            .title(title)
+            .description(desc)
+            .build();
+
+        let selected_path: Rc<RefCell<Option<std::path::PathBuf>>> = Rc::new(RefCell::new(None));
+
+        let file_row = ActionRow::builder()
+            .title("Ausgewähltes Abbild")
+            .subtitle("Noch keine ISO-, CUE- oder TOC-Datei gewählt")
+            .build();
+        add_btn.set_valign(gtk::Align::Center);
+        add_btn.set_label("Datei wählen…");
+        file_row.add_suffix(&add_btn);
+        select_group.add(&file_row);
+
+        let drive_row = ActionRow::builder()
+            .title("Ziellaufwerk")
+            .subtitle(&drive_subtitle(drive))
+            .build();
+        select_group.add(&drive_row);
+
+        let speed_list = StringList::new(&["Automatisch (Maximal)", "8x (Empfohlen)", "4x (Schonend)"]);
+        let speed_dd = DropDown::builder().model(&speed_list).valign(gtk::Align::Center).build();
+        let speed_row = ActionRow::builder()
+            .title("Brenngeschwindigkeit")
+            .subtitle("Niedrigere Geschwindigkeit erhöht die Lesbarkeit")
+            .build();
+        speed_row.add_suffix(&speed_dd);
+        select_group.add(&speed_row);
+
+        let eject_sw = adw::SwitchRow::builder()
+            .title("Disc nach dem Brennen auswerfen")
+            .active(true)
+            .build();
+        select_group.add(&eject_sw);
+
+        let burn_img_btn = Button::builder()
+            .label("Abbild jetzt brennen")
+            .halign(gtk::Align::Center)
+            .margin_top(16)
+            .sensitive(false)
+            .css_classes(["suggested-action", "pill"])
+            .build();
+
+        let (sp_sel, fr_sel, bb_sel, dr_sel, d_sel, t_sel) = (
+            selected_path.clone(),
+            file_row.clone(),
+            burn_img_btn.clone(),
+            drive_row.clone(),
+            drive.clone(),
+            toasts.clone(),
+        );
         add_btn.connect_clicked(move |button| {
-            if !check_drive_or_warn(button, &d) {
-                return;
-            }
             let dialog = FileDialog::builder().title("Disc-Abbild wählen").modal(true).build();
             let root = button.root().and_downcast::<gtk::Window>();
-            let (t_in, d_in, p_in, b_in) = (t.clone(), d.clone(), p_clone.clone(), button.clone());
+            let (sp_in, fr_in, bb_in, dr_in, d_in, t_in) = (
+                sp_sel.clone(), fr_sel.clone(), bb_sel.clone(), dr_sel.clone(), d_sel.clone(), t_sel.clone(),
+            );
             dialog.open(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
-                if let (Ok(file), Some(drv)) = (res, d_in.borrow().clone()) {
+                if let Ok(file) = res {
                     if let Some(path) = file.path() {
-                        let args = vec![
-                            "-as".into(), "cdrecord".into(), "-v".into(),
-                            format!("dev={}", drv.device),
-                            path.to_string_lossy().to_string(),
-                        ];
-                        run_xorriso(args, p_in, b_in, t_in, "Abbild erfolgreich gebrannt!");
+                        let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
+                        let size_mb = std::fs::metadata(&path).map(|m| m.len() as f64 / 1_048_576.0).unwrap_or(0.0);
+                        let medium = if size_mb > 700.0 { "DVD / Blu-ray erforderlich" } else { "Passt auf CD-R (700 MB)" };
+                        fr_in.set_title(&name);
+                        fr_in.set_subtitle(&format!("{:.1} MB — {}", size_mb, medium));
+                        *d_in.borrow_mut() = detect_optical_drive();
+                        dr_in.set_subtitle(&drive_subtitle(&d_in));
+                        *sp_in.borrow_mut() = Some(path);
+                        bb_in.set_sensitive(true);
+                        t_in.add_toast(Toast::new(&format!("Abbild '{}' bereit zum Brennen", name)));
                     }
                 }
             });
         });
 
-        return StatusPage::builder()
-            .icon_name(icon)
-            .title(title)
-            .description(desc)
-            .child(&box_wrap)
-            .build()
-            .upcast();
+        let (sp_b, d_b, p_b, t_b) = (selected_path.clone(), drive.clone(), progress.clone(), toasts.clone());
+        burn_img_btn.connect_clicked(move |button| {
+            if !check_drive_or_warn(button, &d_b) {
+                return;
+            }
+            let (Some(drv), Some(path)) = (d_b.borrow().clone(), sp_b.borrow().clone()) else {
+                return;
+            };
+            let mut args = vec![
+                "-as".into(), "cdrecord".into(), "-v".into(),
+                format!("dev={}", drv.device),
+            ];
+            match speed_dd.selected() {
+                1 => args.push("speed=8".into()),
+                2 => args.push("speed=4".into()),
+                _ => {}
+            }
+            if eject_sw.is_active() {
+                args.push("-eject".into());
+            }
+            args.push(path.to_string_lossy().to_string());
+            run_xorriso(args, p_b.clone(), button.clone(), t_b.clone(), "Abbild erfolgreich gebrannt!");
+        });
+
+        let action_grp = PreferencesGroup::new();
+        action_grp.add(&burn_img_btn);
+        action_grp.add(&progress);
+
+        page.add(&select_group);
+        page.add(&action_grp);
+        return page.upcast();
     }
 
     // Für Daten-, Audio- und Video-Projekte: Sichtbare Dateiliste + Speicherplatz-Balken + Brenn-Button
@@ -83,9 +170,10 @@ pub fn simple_page(
     let icon_group = PreferencesGroup::new();
     let img = gtk::Image::builder()
         .icon_name(icon)
-        .pixel_size(64)
-        .margin_bottom(12)
+        .pixel_size(52)
+        .margin_bottom(8)
         .halign(gtk::Align::Center)
+        .css_classes(["hero-icon"])
         .build();
     icon_group.add(&img);
     page.add(&icon_group);
@@ -572,6 +660,29 @@ pub fn device_page(
     toast_msg: &str,
 ) -> gtk::Widget {
     let page = PreferencesPage::new();
+
+    let hero_icon_name = if destructive {
+        "edit-clear-all-symbolic"
+    } else if title.contains("rippen") {
+        "media-optical-cd-audio-symbolic"
+    } else {
+        "media-optical-symbolic"
+    };
+    let hero_group = PreferencesGroup::new();
+    let classes: &[&str] = if !destructive && !title.contains("rippen") {
+        &["hero-icon"]
+    } else {
+        &["hero-icon"]
+    };
+    let hero_img = gtk::Image::builder()
+        .icon_name(hero_icon_name)
+        .pixel_size(52)
+        .halign(gtk::Align::Center)
+        .css_classes(["hero-icon"])
+        .build();
+    hero_group.add(&hero_img);
+    page.add(&hero_group);
+
     let group = PreferencesGroup::builder().title(title).description(desc).build();
     group.add(&ActionRow::builder().title("Laufwerk").subtitle(&drive_subtitle(drive)).build());
 
