@@ -122,6 +122,9 @@ to   { -gtk-icon-transform: rotate(360deg); }
     color: #ff7043;
 }
 ");
+    if let Some(display) = gdk::Display::default() {
+        gtk::IconTheme::for_display(&display).add_search_path("data/icons");
+    }
     gtk::style_context_add_provider_for_display(
         &gdk::Display::default().expect("No display"),
         &provider,
@@ -154,7 +157,7 @@ fn build_ui(app: &Application) {
         ("copy", "Disc kopieren (1:1)", "media-optical-symbolic"),
         ("image", "ISO / CUE / TOC brennen", "media-optical-symbolic"),
         ("iso_create", "ISO erstellen", "document-save-symbolic"),
-        ("erase", "Disc löschen (RW)", "edit-clear-all-symbolic"),
+        ("erase", "Disc löschen (RW)", "media-optical-erase-symbolic"),
         ("cover", "Cover-Designer", "applications-graphics-symbolic"),
     ];
 

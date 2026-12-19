@@ -695,7 +695,7 @@ pub fn device_page(
     let page = PreferencesPage::new();
 
     let hero_icon_name = if destructive {
-        "edit-clear-all-symbolic"
+        "media-optical-erase-symbolic"
     } else if title.contains("rippen") {
         "media-optical-cd-audio-symbolic"
     } else {
