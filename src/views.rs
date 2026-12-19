@@ -26,6 +26,7 @@ pub fn check_drive_or_warn(btn: &Button, drive: &DriveState) -> bool {
 pub fn simple_page(
     toasts: &ToastOverlay,
     drive: &DriveState,
+    shared_tracks: Option<Rc<RefCell<Vec<String>>>>,
     icon: &str,
     title: &str,
     desc: &str,
@@ -183,6 +184,7 @@ pub fn simple_page(
         let sl = size_label.clone();
         let lb = level_bar.clone();
         let rh = refresh_holder.clone();
+        let st_tracks = shared_tracks.clone();
 
         Rc::new(move || {
             for old_row in rows_ref.borrow_mut().drain(..) {
@@ -278,6 +280,19 @@ pub fn simple_page(
             ));
             lb.set_value(total_mb.min(700.0));
             lg.set_visible(!files_snapshot.is_empty());
+            if let Some(ref target) = st_tracks {
+                let formatted: Vec<String> = files_snapshot
+                    .iter()
+                    .enumerate()
+                    .map(|(i, item)| {
+                        let stem = item.path.file_stem()
+                            .map(|s| s.to_string_lossy().to_string())
+                            .unwrap_or_else(|| item.name.clone());
+                        format!("{:02}. {}", i + 1, stem)
+                    })
+                    .collect();
+                *target.borrow_mut() = formatted;
+            }
         })
     };
 

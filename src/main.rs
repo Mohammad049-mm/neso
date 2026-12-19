@@ -1,7 +1,8 @@
 mod burner;
 mod drive;
 mod ripper;
-mod state; // <-- NEU
+mod state;
+mod cover_editor; // <-- NEU
 mod views;
 
 use adw::prelude::*;
@@ -40,14 +41,16 @@ fn build_ui(app: &Application) {
     let toasts = ToastOverlay::new();
     let drive = Rc::new(RefCell::new(detect_optical_drive()));
     let stack = ViewStack::new();
+    let shared_tracks: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
 
-    stack.add_named(&simple_page(&toasts, &drive, "folder-symbolic", "Daten-Projekt", "Erstelle Daten-CDs, DVDs oder Blu-rays.", "Dateien hinzufügen", "Dateiauswahl geöffnet", false), Some("data"));
-    stack.add_named(&simple_page(&toasts, &drive, "audio-x-generic-symbolic", "Audio-CD erstellen", "Brenne Audio-CDs aus FLAC, MP3, OGG oder WAV.", "Musiktitel hinzufügen", "Audio-Tracks hinzufügen", false), Some("audio"));
+    stack.add_named(&simple_page(&toasts, &drive, None, "folder-symbolic", "Daten-Projekt", "Erstelle Daten-CDs, DVDs oder Blu-rays.", "Dateien hinzufügen", "Dateiauswahl geöffnet", false), Some("data"));
+    stack.add_named(&simple_page(&toasts, &drive, Some(shared_tracks.clone()), "audio-x-generic-symbolic", "Audio-CD erstellen", "Brenne Audio-CDs aus FLAC, MP3, OGG oder WAV.", "Musiktitel hinzufügen", "Audio-Tracks hinzufügen", false), Some("audio"));
     stack.add_named(&device_page(&toasts, &drive, "Audio-CD rippen", "Extrahiere Tracks mit Fehlerkorrektur.", Some("Ziel-Codec"), &["FLAC (Verlustfrei)", "MP3 (320 kbit/s)", "AAC / M4A", "OGG Vorbis", "WAV"], "CD-Ripping starten", false, "Starte CD-Ripping..."), Some("rip"));
-    stack.add_named(&simple_page(&toasts, &drive, "video-x-generic-symbolic", "Video-Projekt", "Erstelle Video-DVDs oder SVCDs.", "Videodateien wählen", "Video-Projekt vorbereitet", false), Some("video"));
+    stack.add_named(&simple_page(&toasts, &drive, None, "video-x-generic-symbolic", "Video-Projekt", "Erstelle Video-DVDs oder SVCDs.", "Videodateien wählen", "Video-Projekt vorbereitet", false), Some("video"));
     stack.add_named(&device_page(&toasts, &drive, "Disc kopieren (1:1)", "Kopiere CD, DVD oder Blu-ray 1:1.", None, &[], "1:1 Kopie starten", false, "Starte 1:1 Kopie..."), Some("copy"));
-    stack.add_named(&simple_page(&toasts, &drive, "media-optical-symbolic", "Abbild brennen", "Brenne ISO-, CUE- oder TOC-Images.", "Abbild-Datei wählen", "", true), Some("image"));
+    stack.add_named(&simple_page(&toasts, &drive, None, "media-optical-symbolic", "Abbild brennen", "Brenne ISO-, CUE- oder TOC-Images.", "Abbild-Datei wählen", "", true), Some("image"));
     stack.add_named(&device_page(&toasts, &drive, "Disc löschen (RW)", "Lösche wiederbeschreibbare Medien.", Some("Löschmodus"), &["Schnell löschen", "Vollständig löschen"], "Disc jetzt löschen", true, "Lösche Disc..."), Some("erase"));
+    stack.add_named(&cover_editor::build_cover_editor(shared_tracks.clone()), Some("cover"));
 
     let sidebar_list = ListBox::builder().selection_mode(SelectionMode::Single).css_classes(["navigation-sidebar"]).build();
     let items = [
@@ -58,6 +61,7 @@ fn build_ui(app: &Application) {
         ("copy", "Disc kopieren (1:1)", "media-optical-symbolic"),
         ("image", "ISO / CUE / TOC brennen", "media-optical-symbolic"),
         ("erase", "Disc löschen (RW)", "edit-clear-all-symbolic"),
+        ("cover", "Cover-Designer", "applications-graphics-symbolic"),
     ];
 
     for (id, title, icon) in items {
