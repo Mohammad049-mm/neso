@@ -12,8 +12,5 @@ flacenc = "0.4"
 
 # Für paralleles Kodieren aller CPU-Kerne gleichzeitig
 rayon = "1.10"
-
-# Für Track-Infos & Cover-Art von MusicBrainz
-reqwest = { version = "0.12", features = ["json"] }
 serde = { version = "1.0", features = ["derive"] }
 pangocairo = "0.20"
