@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use adw::{ActionRow, AlertDialog, PreferencesGroup, PreferencesPage, StatusPage, Toast, ToastOverlay};
+use adw::{ActionRow, AlertDialog, PreferencesGroup, PreferencesPage, Toast, ToastOverlay};
 use gtk::{Box, Button, DropDown, FileDialog, Orientation, ProgressBar, StringList};
 
 
@@ -178,9 +178,11 @@ pub fn simple_page(
     icon_group.add(&img);
     page.add(&icon_group);
 
+    let fld_box = Box::new(Orientation::Horizontal, 8);
+    fld_box.append(&gtk::Image::from_icon_name("folder-new-symbolic"));
+    fld_box.append(&gtk::Label::new(Some("Ordner hinzufügen")));
     let add_folder_btn = Button::builder()
-        .label("Ordner hinzufügen")
-        .icon_name("folder-new-symbolic")
+        .child(&fld_box)
         .css_classes(["pill"])
         .visible(title == "Daten-Projekt")
         .build();
@@ -207,8 +209,8 @@ pub fn simple_page(
     }
 
     let list_group = PreferencesGroup::builder()
-        .title("Ausgewählte Dateien / Tracks")
-        .visible(false)
+        .title("Disc-Kapazität & Dateien")
+        .visible(true)
         .build();
 
     let size_label = gtk::Label::builder()
@@ -220,10 +222,15 @@ pub fn simple_page(
         .min_value(0.0)
         .max_value(700.0)
         .value(0.0)
+        .margin_top(6)
         .build();
+    level_bar.add_offset_value("low", 630.0);
+    level_bar.add_offset_value("high", 700.0);
+    level_bar.add_offset_value("full", 4700.0);
 
     let burn_btn = Button::builder()
         .label("Projekt jetzt brennen")
+        .sensitive(false)
         .halign(gtk::Align::Center)
         .margin_top(14)
         .css_classes(["suggested-action", "pill"])
@@ -312,6 +319,7 @@ pub fn simple_page(
         let sl = size_label.clone();
         let lb = level_bar.clone();
         let rh = refresh_holder.clone();
+        let bb = burn_btn.clone();
         let st_tracks = shared_tracks.clone();
 
         Rc::new(move || {
@@ -402,12 +410,37 @@ pub fn simple_page(
             }
 
             let total_mb = total_bytes_snap as f64 / 1_048_576.0;
-            sl.set_text(&format!(
-                "Belegt: {:.1} MB / 700 MB (CD) bzw. 4.7 GB (DVD)",
-                total_mb
-            ));
-            lb.set_value(total_mb.min(700.0));
-            lg.set_visible(!files_snapshot.is_empty());
+            if total_mb <= 630.0 {
+                lb.set_max_value(700.0);
+                lb.set_value(total_mb);
+                sl.remove_css_class("warning");
+                sl.remove_css_class("error");
+                sl.set_text(&format!("Belegt: {:.1} MB / 700 MB (CD-R)", total_mb));
+            } else if total_mb <= 700.0 {
+                lb.set_max_value(700.0);
+                lb.set_value(total_mb);
+                sl.remove_css_class("error");
+                sl.add_css_class("warning");
+                sl.set_text(&format!("Fast voll: {:.1} MB / 700 MB (CD-R)", total_mb));
+            } else if total_mb <= 4700.0 {
+                lb.set_max_value(4700.0);
+                lb.set_value(total_mb);
+                sl.remove_css_class("warning");
+                sl.add_css_class("error");
+                sl.set_text(&format!(
+                    "⚠️ {:.1} MB — Übersteigt CD (700 MB), DVD (4.7 GB) erforderlich!",
+                    total_mb
+                ));
+            } else {
+                lb.set_max_value(25000.0);
+                lb.set_value(total_mb.min(25000.0));
+                sl.add_css_class("error");
+                sl.set_text(&format!(
+                    "⚠️ {:.2} GB — Blu-ray (25 GB) erforderlich!",
+                    total_mb / 1024.0
+                ));
+            }
+            bb.set_sensitive(!files_snapshot.is_empty());
             if let Some(ref target) = st_tracks {
                 let formatted: Vec<String> = files_snapshot
                     .iter()
@@ -669,7 +702,7 @@ pub fn device_page(
         "media-optical-symbolic"
     };
     let hero_group = PreferencesGroup::new();
-    let classes: &[&str] = if !destructive && !title.contains("rippen") {
+    let _classes: &[&str] = if !destructive && !title.contains("rippen") {
         &["hero-icon"]
     } else {
         &["hero-icon"]

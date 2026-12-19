@@ -78,6 +78,31 @@ image.hero-icon, .hero-icon {
     padding: 18px;
     color: #ff7043;
 }
+levelbar block.filled.low {
+    background-color: #2ec27e;
+}
+levelbar block.filled.high {
+    background-color: #ff7800;
+}
+levelbar block.filled.full {
+    background-color: #e01b24;
+}
+.sidebar-section {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.45);
+    margin: 12px 16px 4px 16px;
+}
+@keyframes sidebar-icon-pulse {
+    0%   { -gtk-icon-transform: scale(1.0); }
+    50%  { -gtk-icon-transform: scale(1.18); }
+    100% { -gtk-icon-transform: scale(1.0); }
+}
+.navigation-sidebar row:selected image {
+    animation: sidebar-icon-pulse 1.8s ease-in-out infinite;
+    color: #ff7043;
+}
 .neso-badge {
     background-color: rgba(255, 87, 34, 0.2);
     color: #ff8a65;
@@ -139,7 +164,11 @@ fn build_ui(app: &Application) {
         row_box.set_margin_bottom(10);
         row_box.set_margin_start(12);
         row_box.set_margin_end(12);
-        row_box.append(&gtk::Image::from_icon_name(icon));
+        let sb_img = gtk::Image::from_icon_name(icon);
+        if id == "copy" {
+            sb_img.add_css_class("sidebar-disc-icon");
+        }
+        row_box.append(&sb_img);
         row_box.append(&Label::new(Some(title)));
         let row = ListBoxRow::new();
         row.set_widget_name(id);
@@ -155,7 +184,7 @@ fn build_ui(app: &Application) {
     let s_clone = stack.clone();
     let cp_clone = content_page.clone();
     sidebar_list.connect_row_selected(move |_, r| {
-        if let Some(r) = r {
+        if let Some(r) = r { if r.widget_name().is_empty() { return; }
             let name = r.widget_name();
             s_clone.set_visible_child_name(&name);
             let nice_title = match name.as_str() {
