@@ -4,7 +4,7 @@
 
 ## Features
 
-- **Data Projects:** Create data CDs, DVDs, and Blu-ray discs with ease.
+- **Data Projects & ISO Creation:** Create data CDs, DVDs, and Blu-ray discs or save files and entire folders directly as a custom-labeled `.iso` image (Joliet & Rock Ridge).
 - **Audio Projects:** Burn audio CDs from common audio formats using GStreamer, complete with playlist export/import (`.m3u`), drag-and-drop track reordering, and built-in audio preview.
 - **Rip CD:** Extract tracks directly from audio CDs (`cdparanoia`) into **FLAC**, **MP3**, **Opus**, **AAC/M4A**, **OGG Vorbis**, or **WAV**.
 - **Video Projects:** Create video DVDs and SVCDs.
