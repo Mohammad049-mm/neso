@@ -90,9 +90,33 @@ pub fn simple_page(
     icon_group.add(&img);
     page.add(&icon_group);
 
-    add_btn.set_margin_top(12);
+    let add_folder_btn = Button::builder()
+        .label("Ordner hinzufügen")
+        .icon_name("folder-new-symbolic")
+        .css_classes(["pill"])
+        .visible(title == "Daten-Projekt")
+        .build();
+
+    let add_row = Box::builder()
+        .orientation(Orientation::Horizontal)
+        .spacing(12)
+        .halign(gtk::Align::Center)
+        .margin_top(12)
+        .build();
+    add_row.append(&add_btn);
+    add_row.append(&add_folder_btn);
+
+    let vol_entry = adw::EntryRow::builder()
+        .title("Disc-Bezeichnung (Volume-Label)")
+        .text("NESO_DISC")
+        .visible(title == "Daten-Projekt")
+        .build();
+
     let header_group = PreferencesGroup::builder().title(title).description(desc).build();
-    header_group.add(&add_btn);
+    header_group.add(&add_row);
+    if title == "Daten-Projekt" {
+        header_group.add(&vol_entry);
+    }
 
     let list_group = PreferencesGroup::builder()
         .title("Ausgewählte Dateien / Tracks")
@@ -163,7 +187,23 @@ pub fn simple_page(
 
     list_group.add(&size_label);
     list_group.add(&level_bar);
-    list_group.add(&burn_btn);
+    let iso_btn = Button::builder()
+        .label("Als ISO speichern")
+        .icon_name("media-optical-symbolic")
+        .css_classes(["pill"])
+        .visible(title == "Daten-Projekt")
+        .build();
+
+    let action_row_box = Box::builder()
+        .orientation(Orientation::Horizontal)
+        .spacing(12)
+        .halign(gtk::Align::Center)
+        .margin_top(14)
+        .build();
+    burn_btn.set_margin_top(0);
+    action_row_box.append(&burn_btn);
+    action_row_box.append(&iso_btn);
+    list_group.add(&action_row_box);
     list_group.add(&progress);
 
     let files_state = Rc::new(RefCell::new(ProjectState {
@@ -430,8 +470,27 @@ pub fn simple_page(
         });
     });
 
-    let (t_burn, d_burn, fs_burn, p_burn) =
-        (toasts.clone(), drive.clone(), files_state.clone(), progress.clone());
+    {
+        let (t_fld, fs_fld, ref_fld) = (toasts.clone(), files_state.clone(), refresh_ui.clone());
+        add_folder_btn.connect_clicked(move |button| {
+            let dialog = FileDialog::builder().title("Ordner zum Projekt hinzufügen").modal(true).build();
+            let root = button.root().and_downcast::<gtk::Window>();
+            let (t_in, fs_in, ref_in) = (t_fld.clone(), fs_fld.clone(), ref_fld.clone());
+            dialog.select_folder(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
+                if let Ok(folder) = res {
+                    if let Some(path) = folder.path() {
+                        let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
+                        { fs_in.borrow_mut().add_files(vec![FileItem { name: name.clone(), path, size_bytes: 0 }]); }
+                        ref_in();
+                        t_in.add_toast(Toast::new(&format!("Ordner '{}' hinzugefügt", name)));
+                    }
+                }
+            });
+        });
+    }
+
+    let (t_burn, d_burn, fs_burn, p_burn, vol_burn) =
+        (toasts.clone(), drive.clone(), files_state.clone(), progress.clone(), vol_entry.clone());
     burn_btn.connect_clicked(move |button| {
         if !check_drive_or_warn(button, &d_burn) {
             return;
@@ -444,6 +503,8 @@ pub fn simple_page(
                 "on".into(),
                 "-rockridge".into(),
                 "on".into(),
+                "-volid".into(),
+                vol_burn.text().to_string(),
                 "-map".into(),
             ];
             for item in &fs_burn.borrow().files {
@@ -453,6 +514,45 @@ pub fn simple_page(
             args.extend(["-commit".into(), "-eject".into(), "all".into()]);
             run_xorriso(args, p_burn.clone(), button.clone(), t_burn.clone(), "Disc erfolgreich gebrannt!");
         }
+    });
+
+    let (t_iso, fs_iso, p_iso, vol_iso) = (toasts.clone(), files_state.clone(), progress.clone(), vol_entry.clone());
+    iso_btn.connect_clicked(move |button| {
+        if fs_iso.borrow().files.is_empty() {
+            return;
+        }
+        let dialog = FileDialog::builder()
+            .title("ISO-Abbild speichern")
+            .initial_name("Neso-Projekt.iso")
+            .modal(true)
+            .build();
+        let root = button.root().and_downcast::<gtk::Window>();
+        let (t_in, fs_in, p_in, b_in, v_in) = (t_iso.clone(), fs_iso.clone(), p_iso.clone(), button.clone(), vol_iso.clone());
+        dialog.save(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
+            if let Ok(file) = res {
+                if let Some(path) = file.path() {
+                    let mut args = vec![
+                        "-outdev".into(),
+                        path.to_string_lossy().to_string(),
+                        "-blank".into(),
+                        "as_needed".into(),
+                        "-joliet".into(),
+                        "on".into(),
+                        "-rockridge".into(),
+                        "on".into(),
+                        "-volid".into(),
+                        v_in.text().to_string(),
+                    ];
+                    for item in &fs_in.borrow().files {
+                        args.push("-map".into());
+                        args.push(item.path.to_string_lossy().to_string());
+                        args.push(format!("/{}", item.name));
+                    }
+                    args.push("-commit".into());
+                    run_xorriso(args, p_in.clone(), b_in.clone(), t_in.clone(), "ISO-Abbild erfolgreich gespeichert!");
+                }
+            }
+        });
     });
 
     page.add(&header_group);
