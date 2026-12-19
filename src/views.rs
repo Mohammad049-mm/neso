@@ -627,3 +627,194 @@ pub fn device_page(
     page.add(&action_group);
     page.upcast()
 }
+
+
+pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget {
+    let page = PreferencesPage::new();
+
+    // Bereich 1: Aus Dateien & Ordnern ein ISO erstellen
+    let files_group = PreferencesGroup::builder()
+        .title("ISO aus Dateien & Ordnern erstellen")
+        .description("Stelle Dateien oder ganze Ordner zu einem ISO-9660/Joliet-Abbild zusammen.")
+        .build();
+
+    let vol_entry = adw::EntryRow::builder()
+        .title("Disc-Bezeichnung (Volume-Label)")
+        .text("NESO_ISO")
+        .build();
+    files_group.add(&vol_entry);
+
+    let info_row = ActionRow::builder()
+        .title("Ausgewählte Elemente")
+        .subtitle("Noch keine Dateien oder Ordner gewählt")
+        .build();
+    files_group.add(&info_row);
+
+    let items: Rc<RefCell<Vec<(String, std::path::PathBuf)>>> = Rc::new(RefCell::new(Vec::new()));
+    let progress = ProgressBar::builder().visible(false).margin_top(12).build();
+
+    let btn_add_files = Button::builder().label("Dateien wählen").css_classes(["pill"]).build();
+    let btn_add_folder = Button::builder().label("Ordner wählen").css_classes(["pill"]).build();
+    let btn_clear = Button::builder().icon_name("edit-clear-all-symbolic").css_classes(["flat"]).tooltip_text("Liste leeren").build();
+    let btn_save_iso = Button::builder()
+        .label("ISO-Datei erstellen")
+        .css_classes(["suggested-action", "pill"])
+        .sensitive(false)
+        .build();
+
+    let btn_box = Box::builder()
+        .orientation(Orientation::Horizontal)
+        .spacing(10)
+        .halign(gtk::Align::Center)
+        .margin_top(14)
+        .build();
+    btn_box.append(&btn_add_files);
+    btn_box.append(&btn_add_folder);
+    btn_box.append(&btn_save_iso);
+
+    {
+        let (it, ir, bs, t) = (items.clone(), info_row.clone(), btn_save_iso.clone(), toasts.clone());
+        btn_add_files.connect_clicked(move |btn| {
+            let dialog = FileDialog::builder().title("Dateien für ISO wählen").modal(true).build();
+            let root = btn.root().and_downcast::<gtk::Window>();
+            let (it_in, ir_in, bs_in, t_in) = (it.clone(), ir.clone(), bs.clone(), t.clone());
+            dialog.open_multiple(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
+                if let Ok(files) = res {
+                    let mut list = it_in.borrow_mut();
+                    for i in 0..files.n_items() {
+                        if let Some(f) = files.item(i).and_downcast::<gtk::gio::File>() {
+                            if let Some(p) = f.path() {
+                                let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
+                                list.push((name, p));
+                            }
+                        }
+                    }
+                    ir_in.set_subtitle(&format!("{} Element(e) bereit für ISO", list.len()));
+                    bs_in.set_sensitive(!list.is_empty());
+                    t_in.add_toast(Toast::new("Dateien zur ISO-Liste hinzugefügt"));
+                }
+            });
+        });
+    }
+
+    {
+        let (it, ir, bs, t) = (items.clone(), info_row.clone(), btn_save_iso.clone(), toasts.clone());
+        btn_add_folder.connect_clicked(move |btn| {
+            let dialog = FileDialog::builder().title("Ordner für ISO wählen").modal(true).build();
+            let root = btn.root().and_downcast::<gtk::Window>();
+            let (it_in, ir_in, bs_in, t_in) = (it.clone(), ir.clone(), bs.clone(), t.clone());
+            dialog.select_folder(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
+                if let Ok(folder) = res {
+                    if let Some(p) = folder.path() {
+                        let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
+                        let mut list = it_in.borrow_mut();
+                        list.push((name.clone(), p));
+                        ir_in.set_subtitle(&format!("{} Element(e) bereit für ISO", list.len()));
+                        bs_in.set_sensitive(true);
+                        t_in.add_toast(Toast::new(&format!("Ordner '{}' hinzugefügt", name)));
+                    }
+                }
+            });
+        });
+    }
+
+    {
+        let (it, ir, bs) = (items.clone(), info_row.clone(), btn_save_iso.clone());
+        btn_clear.connect_clicked(move |_| {
+            it.borrow_mut().clear();
+            ir.set_subtitle("Noch keine Dateien oder Ordner gewählt");
+            bs.set_sensitive(false);
+        });
+    }
+
+    {
+        let (it, vol, pr, t) = (items.clone(), vol_entry.clone(), progress.clone(), toasts.clone());
+        btn_save_iso.connect_clicked(move |btn| {
+            let dialog = FileDialog::builder()
+                .title("ISO-Abbild speichern")
+                .initial_name("Neso-Image.iso")
+                .modal(true)
+                .build();
+            let root = btn.root().and_downcast::<gtk::Window>();
+            let (it_in, vol_in, pr_in, t_in, b_in) = (it.clone(), vol.clone(), pr.clone(), t.clone(), btn.clone());
+            dialog.save(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
+                if let Ok(file) = res {
+                    if let Some(out_path) = file.path() {
+                        let mut args = vec![
+                            "-outdev".into(),
+                            out_path.to_string_lossy().to_string(),
+                            "-blank".into(),
+                            "as_needed".into(),
+                            "-joliet".into(),
+                            "on".into(),
+                            "-rockridge".into(),
+                            "on".into(),
+                            "-volid".into(),
+                            vol_in.text().to_string(),
+                        ];
+                        for (name, src) in it_in.borrow().iter() {
+                            args.push("-map".into());
+                            args.push(src.to_string_lossy().to_string());
+                            args.push(format!("/{}", name));
+                        }
+                        args.push("-commit".into());
+                        run_xorriso(args, pr_in.clone(), b_in.clone(), t_in.clone(), "ISO-Abbild erfolgreich erstellt!");
+                    }
+                }
+            });
+        });
+    }
+
+    files_group.set_header_suffix(Some(&btn_clear));
+    files_group.add(&btn_box);
+    files_group.add(&progress);
+    page.add(&files_group);
+
+    // Bereich 2: Eingelegte Disc als ISO sichern
+    let disc_group = PreferencesGroup::builder()
+        .title("Eingelegte Disc als ISO sichern")
+        .description("Liest eine eingelegte CD, DVD oder Blu-ray 1:1 als ISO-Datei aus.")
+        .build();
+    disc_group.add(&ActionRow::builder().title("Laufwerk").subtitle(&drive_subtitle(drive)).build());
+
+    let dump_content = Box::new(Orientation::Horizontal, 8);
+    dump_content.append(&gtk::Image::from_icon_name("document-save-symbolic"));
+    dump_content.append(&gtk::Label::new(Some("Disc als ISO auslesen")));
+    let btn_dump_disc = Button::builder()
+        .child(&dump_content)
+        .halign(gtk::Align::Center)
+        .margin_top(12)
+        .css_classes(["pill"])
+        .build();
+
+    let (t_d, d_d, pr_d) = (toasts.clone(), drive.clone(), progress.clone());
+    btn_dump_disc.connect_clicked(move |btn| {
+        if !check_drive_or_warn(btn, &d_d) { return; }
+        let Some(drv) = d_d.borrow().clone() else { return };
+        let dialog = FileDialog::builder()
+            .title("Disc-Backup als ISO speichern")
+            .initial_name("Disc-Backup.iso")
+            .modal(true)
+            .build();
+        let root = btn.root().and_downcast::<gtk::Window>();
+        let (t_in, pr_in, b_in) = (t_d.clone(), pr_d.clone(), btn.clone());
+        dialog.save(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
+            if let Ok(file) = res {
+                if let Some(out_path) = file.path() {
+                    let args = vec![
+                        "-indev".into(), drv.device.clone(),
+                        "-outdev".into(), out_path.to_string_lossy().to_string(),
+                        "-blank".into(), "as_needed".into(),
+                        "-clone".into(), "/".into(), "/".into(),
+                        "-commit".into(),
+                    ];
+                    run_xorriso(args, pr_in.clone(), b_in.clone(), t_in.clone(), "Disc erfolgreich als ISO gesichert!");
+                }
+            }
+        });
+    });
+
+    disc_group.add(&btn_dump_disc);
+    page.add(&disc_group);
+    page.upcast()
+}

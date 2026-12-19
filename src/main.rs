@@ -15,7 +15,7 @@ use gtk::{gdk, Box, Button, CssProvider, Label, ListBox, ListBoxRow, Orientation
 use std::cell::RefCell;
 use std::process::Command;
 use std::rc::Rc;
-use views::{check_drive_or_warn, device_page, simple_page};
+use views::{check_drive_or_warn, device_page, iso_create_page, simple_page};
 
 const APP_ID: &str = "org.neso.Neso";
 
@@ -49,6 +49,7 @@ fn build_ui(app: &Application) {
     stack.add_named(&simple_page(&toasts, &drive, None, "video-x-generic-symbolic", "Video-Projekt", "Erstelle Video-DVDs oder SVCDs.", "Videodateien wählen", "Video-Projekt vorbereitet", false), Some("video"));
     stack.add_named(&device_page(&toasts, &drive, "Disc kopieren (1:1)", "Kopiere CD, DVD oder Blu-ray 1:1.", None, &[], "1:1 Kopie starten", false, "Starte 1:1 Kopie..."), Some("copy"));
     stack.add_named(&simple_page(&toasts, &drive, None, "media-optical-symbolic", "Abbild brennen", "Brenne ISO-, CUE- oder TOC-Images.", "Abbild-Datei wählen", "", true), Some("image"));
+    stack.add_named(&iso_create_page(&toasts, &drive), Some("iso_create"));
     stack.add_named(&device_page(&toasts, &drive, "Disc löschen (RW)", "Lösche wiederbeschreibbare Medien.", Some("Löschmodus"), &["Schnell löschen", "Vollständig löschen"], "Disc jetzt löschen", true, "Lösche Disc..."), Some("erase"));
     stack.add_named(&cover_editor::build_cover_editor(shared_tracks.clone()), Some("cover"));
 
@@ -60,6 +61,7 @@ fn build_ui(app: &Application) {
         ("video", "Video-DVD / SVCD", "video-x-generic-symbolic"),
         ("copy", "Disc kopieren (1:1)", "media-optical-symbolic"),
         ("image", "ISO / CUE / TOC brennen", "media-optical-symbolic"),
+        ("iso_create", "ISO erstellen", "document-save-symbolic"),
         ("erase", "Disc löschen (RW)", "edit-clear-all-symbolic"),
         ("cover", "Cover-Designer", "applications-graphics-symbolic"),
     ];
