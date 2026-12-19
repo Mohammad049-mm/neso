@@ -104,11 +104,6 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     tab_bar.append(&btn_disc);
     top_bar.append(&tab_bar);
 
-    let btn_spin = gtk::ToggleButton::with_label("CD drehen");
-    btn_spin.add_css_class("pill");
-    btn_spin.set_tooltip_text(Some("CD-Dreh-Vorschau starten/stoppen"));
-    top_bar.append(&btn_spin);
-
     let btn_reset = gtk::Button::from_icon_name("view-refresh-symbolic");
     btn_reset.set_tooltip_text(Some("Positionen zurücksetzen"));
     top_bar.append(&btn_reset);
@@ -136,8 +131,13 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
             let oy = (height as f64 - doc_h * scale) / 2.0;
             *tf.borrow_mut() = (ox, oy, scale);
 
-            cr.set_source_rgba(0.0, 0.0, 0.0, 0.35);
-            cr.rectangle(ox + 4.0, oy + 4.0, doc_w * scale, doc_h * scale);
+            cr.set_source_rgba(0.0, 0.0, 0.0, 0.40);
+            if s.active_tab == CoverTab::Disc {
+                let r = (doc_w * scale) / 2.0;
+                cr.arc(ox + r + 3.0, oy + r + 4.0, r, 0.0, 2.0 * PI);
+            } else {
+                cr.rectangle(ox + 4.0, oy + 4.0, doc_w * scale, doc_h * scale);
+            }
             let _ = cr.fill();
 
             cr.translate(ox, oy);
@@ -388,30 +388,6 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
         });
     }
 
-    {
-        let (st, da) = (state.clone(), drawing_area.clone());
-        let b_disc = btn_disc.clone();
-        btn_spin.connect_toggled(move |b| {
-            let active = b.is_active();
-            b.set_label(if active { "Stopp" } else { "CD drehen" });
-            if active { b_disc.set_active(true); }
-            st.borrow_mut().is_spinning = active;
-            if active {
-                st.borrow_mut().active_tab = CoverTab::Disc;
-                let (st_t, da_t) = (st.clone(), da.clone());
-                gtk::glib::timeout_add_local(std::time::Duration::from_millis(25), move || {
-                    let mut s = st_t.borrow_mut();
-                    if !s.is_spinning {
-                        return gtk::glib::ControlFlow::Break;
-                    }
-                    s.spin_angle = (s.spin_angle + 0.04) % (2.0 * PI);
-                    da_t.queue_draw();
-                    gtk::glib::ControlFlow::Continue
-                });
-            }
-        });
-    }
-
     scroll.set_child(Some(&controls));
     root.append(&scroll);
 
@@ -591,11 +567,7 @@ fn draw_cover_mm(cr: &cairo::Context, st: &CoverState, interactive: bool) {
 
     if st.active_tab == CoverTab::Disc {
         let c = 58.0;
-        if st.spin_angle != 0.0 {
-            cr.translate(c, c);
-            cr.rotate(st.spin_angle);
-            cr.translate(-c, -c);
-        }
+
         cr.new_sub_path();
         cr.arc(c, c, 58.0, 0.0, 2.0 * PI);
         cr.new_sub_path();
@@ -661,11 +633,21 @@ fn draw_cover_mm(cr: &cairo::Context, st: &CoverState, interactive: bool) {
     }
 
     if st.active_tab == CoverTab::Disc {
-        let pat = cairo::LinearGradient::new(0.0, 0.0, 116.0, 116.0);
-        pat.add_color_stop_rgba(0.0, 1.0, 1.0, 1.0, 0.14);
-        pat.add_color_stop_rgba(0.45, 1.0, 1.0, 1.0, 0.0);
-        pat.add_color_stop_rgba(0.55, 1.0, 1.0, 1.0, 0.08);
-        pat.add_color_stop_rgba(1.0, 1.0, 1.0, 1.0, 0.0);
+        // Feine Daten-Rillen-Optik
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.03);
+        cr.set_line_width(0.2);
+        for r in [24.0, 32.0, 40.0, 48.0, 54.0] {
+            cr.arc(58.0, 58.0, r, 0.0, 2.0 * PI);
+            let _ = cr.stroke();
+        }
+        // Echter CD-Regenbogen-Schimmer (Cyan -> Violett -> Gold -> Weiß)
+        let pat = cairo::LinearGradient::new(0.0, 10.0, 116.0, 106.0);
+        pat.add_color_stop_rgba(0.00, 1.0, 1.0, 1.0, 0.18);
+        pat.add_color_stop_rgba(0.28, 0.2, 0.85, 1.0, 0.07);
+        pat.add_color_stop_rgba(0.45, 0.75, 0.35, 1.0, 0.07);
+        pat.add_color_stop_rgba(0.56, 1.0, 0.65, 0.2, 0.09);
+        pat.add_color_stop_rgba(0.72, 1.0, 1.0, 1.0, 0.12);
+        pat.add_color_stop_rgba(1.00, 1.0, 1.0, 1.0, 0.02);
         let _ = cr.set_source(&pat);
         cr.rectangle(0.0, 0.0, 116.0, 116.0);
         let _ = cr.fill();
