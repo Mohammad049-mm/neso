@@ -12,15 +12,7 @@
 - **Cover Designer (Booklet, Inlay & Disc Label):** Design front booklets (120×120 mm), back inlays with rotated spine text (150×118 mm), and circular CD labels (Ø 116 mm). Includes interactive drag-and-drop positioning, curved disc text, automatic 2-column tracklists for long albums, built-in color presets, one-click track import from Audio CD projects, crop marks, and combined DIN A4 printing / PDF export.
 - **Native Wayland & Localization Support:** Integrates cleanly with modern Wayland desktops (GNOME 47+).
 
-## Installation via Flatpak
 
-1. Download the `.flatpak` bundle (e.g., `Neso-x86_64.flatpak`) from the [Releases](https://github.com) page.
-2. Make sure Flathub is configured (for the required GNOME runtime) and install the bundle locally:
-
-```bash
-flatpak install --user ./Neso-x86_64.flatpak
-flatpak run org.neso.Neso
-```
 
 ## Build & Run from Source
 
@@ -32,15 +24,6 @@ cd neso
 cargo run --release
 ```
 
-### Building the Flatpak Bundle Locally
-
-To build the Flatpak package yourself from the included manifest (`org.neso.Neso.yml`):
-
-```bash
-flatpak-builder --user --repo=repo --force-clean build-dir org.neso.Neso.yml
-flatpak build-bundle repo Neso-x86_64.flatpak org.neso.Neso
-flatpak install --user ./Neso-x86_64.flatpak
-```
 
 ## License
 
