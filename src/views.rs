@@ -198,7 +198,7 @@ pub fn simple_page(
 
     let vol_entry = adw::EntryRow::builder()
         .title("Disc-Bezeichnung (Volume-Label)")
-        .text("NESO_DISC")
+        .text("New-Disc")
         .visible(title == "Daten-Projekt")
         .build();
 
@@ -784,7 +784,7 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
 
     let vol_entry = adw::EntryRow::builder()
         .title("Disc-Bezeichnung (Volume-Label)")
-        .text("NESO_ISO")
+        .text("New-ISO")
         .build();
     files_group.add(&vol_entry);
 

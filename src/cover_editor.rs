@@ -49,7 +49,7 @@ impl Default for CoverState {
         Self {
             active_tab: CoverTab::Booklet,
             selected: SelectedItem::Title,
-            title: "NESO MIXTAPE".to_string(),
+            title: "Example".to_string(),
             artist: "Various Artists".to_string(),
             tracks: "01. Intro (01:42)\n02. Nachtfahrt (03:58)\n03. Horizont (04:15)\n04. Sommerregen (03:21)".to_string(),
             title_pos: (10.0, 14.0),
@@ -264,7 +264,7 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
         "Nero Classic Rot",
         "Minimal Weiß (Druckersparend)",
         "Midnight Gold",
-        "Neso Orange Mixtape",
+        "Orange",
     ]);
     preset_row.set_model(Some(&presets));
     group_style.add(&preset_row);

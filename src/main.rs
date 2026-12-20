@@ -225,7 +225,7 @@ fn build_ui(app: &Application) {
     });
 
     let side_header = HeaderBar::new();
-    let badge = Label::builder().label("v0.1").css_classes(["neso-badge"]).build();
+    let badge = Label::builder().label("").css_classes(["neso-badge"]).build();
     side_header.pack_start(&badge);
     let side_bar = ToolbarView::new();
     side_bar.add_top_bar(&side_header);
