@@ -923,7 +923,7 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
 
     let dump_content = Box::new(Orientation::Horizontal, 8);
     dump_content.append(&gtk::Image::from_icon_name("document-save-symbolic"));
-    dump_content.append(&gtk::Label::new(Some("Disc als ISO auslesen")));
+    dump_content.append(&gtk::Label::new(Some("Disc als ISO sichern")));
     let btn_dump_disc = Button::builder()
         .child(&dump_content)
         .halign(gtk::Align::Center)
