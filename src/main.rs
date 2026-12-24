@@ -1,3 +1,4 @@
+mod burn_anim;
 mod burner;
 mod drive;
 mod ripper;
@@ -71,6 +72,7 @@ preferencesgroup > box > box.boxed-list {
 }
 row.entry:focus-within {
     box-shadow: inset 0 0 0 1.5px rgba(255, 87, 34, 0.75);
+}
 image.hero-icon, .hero-icon {
     background: radial-gradient(circle, rgba(255,87,34,0.24) 0%, rgba(255,87,34,0.06) 70%);
     border: 1px solid rgba(255, 87, 34, 0.35);
@@ -103,7 +105,6 @@ levelbar block.filled.full {
     animation: sidebar-icon-pulse 1.8s ease-in-out infinite;
     color: #ff7043;
 }
-.neso-badge {
     background-color: rgba(255, 87, 34, 0.2);
     color: #ff8a65;
     border: 1px solid rgba(255, 87, 34, 0.45);
@@ -142,7 +143,7 @@ fn build_ui(app: &Application) {
     stack.add_named(&simple_page(&toasts, &drive, Some(shared_tracks.clone()), "audio-x-generic-symbolic", "Audio-CD erstellen", "Brenne Audio-CDs aus FLAC, MP3, OGG oder WAV.", "Musiktitel hinzufügen", "Audio-Tracks hinzufügen", false), Some("audio"));
     stack.add_named(&device_page(&toasts, &drive, "Audio-CD rippen", "Extrahiere Tracks mit Fehlerkorrektur.", Some("Ziel-Codec"), &["FLAC (Verlustfrei)", "MP3 (320 kbit/s)", "AAC / M4A", "OGG Vorbis", "WAV"], "CD-Ripping starten", false, "Starte CD-Ripping..."), Some("rip"));
     stack.add_named(&simple_page(&toasts, &drive, None, "video-x-generic-symbolic", "Video-Projekt", "Erstelle Video-DVDs oder SVCDs.", "Videodateien wählen", "Video-Projekt vorbereitet", false), Some("video"));
-    stack.add_named(&device_page(&toasts, &drive, "Disc kopieren (1:1)", "Kopiere CD, DVD oder Blu-ray 1:1.", None, &[], "1:1 Kopie starten", false, "Starte 1:1 Kopie..."), Some("copy"));
+    stack.add_named(&device_page(&toasts, &drive, "Disc kopieren ", "Kopiere CD, DVD oder Blu-ray.", None, &[], "Kopie starten", false, "Starte 1:1 Kopie..."), Some("copy"));
     stack.add_named(&simple_page(&toasts, &drive, None, "media-optical-symbolic", "Abbild brennen", "Brenne ISO-, CUE- oder TOC-Images.", "Abbild-Datei wählen", "", true), Some("image"));
     stack.add_named(&iso_create_page(&toasts, &drive), Some("iso_create"));
     stack.add_named(&device_page(&toasts, &drive, "Disc löschen (RW)", "Lösche wiederbeschreibbare Medien.", Some("Löschmodus"), &["Schnell löschen", "Vollständig löschen"], "Disc jetzt löschen", true, "Lösche Disc..."), Some("erase"));
@@ -154,7 +155,7 @@ fn build_ui(app: &Application) {
         ("audio", "Audio-CD erstellen", "audio-x-generic-symbolic"),
         ("rip", "Audio-CD rippen", "media-optical-cd-audio-symbolic"),
         ("video", "Video-DVD / SVCD", "video-x-generic-symbolic"),
-        ("copy", "Disc kopieren (1:1)", "media-optical-symbolic"),
+        ("copy", "Disc kopieren", "media-optical-symbolic"),
         ("image", "ISO / CUE / TOC brennen", "media-optical-symbolic"),
         ("iso_create", "ISO erstellen", "document-save-symbolic"),
         ("erase", "Disc löschen (RW)", "media-optical-erase-symbolic"),
@@ -195,7 +196,7 @@ fn build_ui(app: &Application) {
                 "audio" => "Audio-CD erstellen",
                 "rip" => "Audio-CD rippen",
                 "video" => "Video-DVD / SVCD",
-                "copy" => "Disc kopieren (1:1)",
+                "copy" => "Disc kopieren",
                 "image" => "ISO / CUE / TOC brennen",
                 "iso_create" => "ISO erstellen & sichern",
                 "erase" => "Disc löschen (RW)",
@@ -225,8 +226,6 @@ fn build_ui(app: &Application) {
     });
 
     let side_header = HeaderBar::new();
-    let badge = Label::builder().label("").css_classes(["neso-badge"]).build();
-    side_header.pack_start(&badge);
     let side_bar = ToolbarView::new();
     side_bar.add_top_bar(&side_header);
     side_bar.set_content(Some(&sidebar_list));

@@ -159,6 +159,7 @@ pub fn simple_page(
         let action_grp = PreferencesGroup::new();
         action_grp.add(&burn_img_btn);
         action_grp.add(&progress);
+        action_grp.add(&crate::burn_anim::create_burn_animation(&progress));
 
         page.add(&select_group);
         page.add(&action_grp);
@@ -209,7 +210,7 @@ pub fn simple_page(
     }
 
     let list_group = PreferencesGroup::builder()
-        .title("Disc-Kapazität & Dateien")
+        .title("Disc-Kapazität &amp; Dateien")
         .visible(true)
         .build();
 
@@ -224,6 +225,7 @@ pub fn simple_page(
         .value(0.0)
         .margin_top(6)
         .build();
+    level_bar.set_max_value(4700.0);
     level_bar.add_offset_value("low", 630.0);
     level_bar.add_offset_value("high", 700.0);
     level_bar.add_offset_value("full", 4700.0);
@@ -238,7 +240,7 @@ pub fn simple_page(
 
     let sort_bar = Box::new(Orientation::Horizontal, 6);
     let sort_options = StringList::new(&[
-        "Manuell",
+        "Reihenfolge",
         "Name (A–Z)",
         "Name (Z–A)",
         "Größe (klein → groß)",
@@ -251,26 +253,29 @@ pub fn simple_page(
         .build();
 
     let btn_clear_all = Button::builder()
-        .icon_name("edit-clear-all-symbolic")
-        .tooltip_text("Alle Dateien entfernen")
+        .label("Leeren")
+        .icon_name("user-trash-symbolic")
+        .tooltip_text("Alle Dateien aus dem Projekt entfernen")
         .css_classes(["flat"])
         .build();
     let btn_save_pl = Button::builder()
         .icon_name("document-save-symbolic")
         .tooltip_text("Playlist speichern (.m3u)")
         .css_classes(["flat"])
+        .visible(title == "Audio-CD erstellen")
         .build();
     let btn_load_pl = Button::builder()
         .icon_name("document-open-symbolic")
         .tooltip_text("Playlist laden (.m3u)")
         .css_classes(["flat"])
+        .visible(title == "Audio-CD erstellen")
         .build();
 
     let btn_export_m3u = Button::builder()
         .label("M3U exportieren")
-        .icon_name("document-send-symbolic")
         .tooltip_text("Als M3U-Playlist für CD / Autoradio exportieren")
         .css_classes(["flat"])
+        .visible(title == "Audio-CD erstellen")
         .build();
 
     sort_bar.append(&sort_dropdown);
@@ -284,7 +289,7 @@ pub fn simple_page(
     list_group.add(&level_bar);
     let iso_btn = Button::builder()
         .label("Als ISO speichern")
-        .icon_name("media-optical-symbolic")
+        .tooltip_text("Projekt als ISO-Abbilddatei auf der Festplatte sichern")
         .css_classes(["pill"])
         .visible(title == "Daten-Projekt")
         .build();
@@ -300,6 +305,7 @@ pub fn simple_page(
     action_row_box.append(&iso_btn);
     list_group.add(&action_row_box);
     list_group.add(&progress);
+    list_group.add(&crate::burn_anim::create_burn_animation(&progress));
 
     let files_state = Rc::new(RefCell::new(ProjectState {
         files: Vec::new(),
@@ -767,6 +773,7 @@ pub fn device_page(
     let action_group = PreferencesGroup::new();
     action_group.add(&btn);
     action_group.add(&progress);
+    action_group.add(&crate::burn_anim::create_burn_animation(&progress));
     page.add(&group);
     page.add(&action_group);
     page.upcast()
@@ -778,7 +785,7 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
 
     // Bereich 1: Aus Dateien & Ordnern ein ISO erstellen
     let files_group = PreferencesGroup::builder()
-        .title("ISO aus Dateien & Ordnern erstellen")
+        .title("ISO aus Dateien &amp; Ordnern erstellen")
         .description("Stelle Dateien oder ganze Ordner zu einem ISO-9660/Joliet-Abbild zusammen.")
         .build();
 
@@ -912,12 +919,13 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
     files_group.set_header_suffix(Some(&btn_clear));
     files_group.add(&btn_box);
     files_group.add(&progress);
+    files_group.add(&crate::burn_anim::create_burn_animation(&progress));
     page.add(&files_group);
 
     // Bereich 2: Eingelegte Disc als ISO sichern
     let disc_group = PreferencesGroup::builder()
         .title("Eingelegte Disc als ISO sichern")
-        .description("Liest eine eingelegte CD, DVD oder Blu-ray 1:1 als ISO-Datei aus.")
+        .description("Liest eine eingelegte CD, DVD oder Blu-ray als ISO-Datei aus.")
         .build();
     disc_group.add(&ActionRow::builder().title("Laufwerk").subtitle(&drive_subtitle(drive)).build());
 
