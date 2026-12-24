@@ -1,3 +1,4 @@
+use crate::burner::run_xorriso_opts;
 use crate::burner::{copy_disc_1to1, run_xorriso};
 use crate::drive::{detect_optical_drive, drive_subtitle, DriveState};
 use crate::state::{FileItem, ProjectState, SortCriteria};
@@ -92,6 +93,32 @@ pub fn simple_page(
             .build();
         select_group.add(&eject_sw);
 
+        let sim_sw = adw::SwitchRow::builder()
+            .title("Brenn-Simulation (Testmodus)")
+            .subtitle("Testet den Brennvorgang ohne Laufwerk / mit ausgeschaltetem Laser")
+            .active(false)
+            .build();
+        select_group.add(&sim_sw);
+
+        let verify_sw = adw::SwitchRow::builder()
+            .title("Gebrannte Daten nach dem Brennen prüfen")
+            .subtitle("Liest die geschriebenen Sektoren zur Fehlerkontrolle zurück")
+            .active(false)
+            .build();
+        select_group.add(&verify_sw);
+
+        {
+            let v_sw = verify_sw.clone();
+            sim_sw.connect_active_notify(move |s| {
+                if s.is_active() {
+                    v_sw.set_active(false);
+                    v_sw.set_sensitive(false);
+                } else {
+                    v_sw.set_sensitive(true);
+                }
+            });
+        }
+
         let burn_img_btn = Button::builder()
             .label("Abbild jetzt brennen")
             .halign(gtk::Align::Center)
@@ -134,26 +161,43 @@ pub fn simple_page(
 
         let (sp_b, d_b, p_b, t_b) = (selected_path.clone(), drive.clone(), progress.clone(), toasts.clone());
         burn_img_btn.connect_clicked(move |button| {
-            if !check_drive_or_warn(button, &d_b) {
+            let is_sim = sim_sw.is_active();
+            if !is_sim && !check_drive_or_warn(button, &d_b) {
                 return;
             }
-            let (Some(drv), Some(path)) = (d_b.borrow().clone(), sp_b.borrow().clone()) else {
+            let Some(path) = sp_b.borrow().clone() else {
                 return;
             };
+            let device = d_b.borrow().as_ref().map(|d| d.device.clone()).unwrap_or_else(|| "virtual".into());
+            let do_verify = !is_sim && verify_sw.is_active();
+            let do_eject = eject_sw.is_active();
+
             let mut args = vec![
                 "-as".into(), "cdrecord".into(), "-v".into(),
-                format!("dev={}", drv.device),
+                format!("dev={}", device),
             ];
+            if is_sim {
+                args.push("-dummy".into());
+            }
             match speed_dd.selected() {
                 1 => args.push("speed=8".into()),
                 2 => args.push("speed=4".into()),
                 _ => {}
             }
-            if eject_sw.is_active() {
+            if do_eject && !do_verify {
                 args.push("-eject".into());
             }
             args.push(path.to_string_lossy().to_string());
-            run_xorriso(args, p_b.clone(), button.clone(), t_b.clone(), "Abbild erfolgreich gebrannt!");
+
+            let verify_dev = if do_verify { Some(device) } else { None };
+            let done_txt = if is_sim {
+                "Simulation abgeschlossen (kein Rohling beschrieben)!"
+            } else if do_verify {
+                "Abbild gebrannt & erfolgreich verifiziert!"
+            } else {
+                "Abbild erfolgreich gebrannt!"
+            };
+            run_xorriso_opts(args, p_b.clone(), button.clone(), t_b.clone(), done_txt, verify_dev, do_eject);
         });
 
         let action_grp = PreferencesGroup::new();
@@ -616,31 +660,78 @@ pub fn simple_page(
         });
     }
 
-    let (t_burn, d_burn, fs_burn, p_burn, vol_burn) =
-        (toasts.clone(), drive.clone(), files_state.clone(), progress.clone(), vol_entry.clone());
+    let burn_opts_group = PreferencesGroup::builder().title("Brenn-Optionen").build();
+    let proj_sim_sw = adw::SwitchRow::builder()
+        .title("Brenn-Simulation (Testmodus)")
+        .subtitle("Testet den Brennvorgang ohne Laufwerk / mit ausgeschaltetem Laser")
+        .active(false)
+        .build();
+    burn_opts_group.add(&proj_sim_sw);
+
+    let proj_verify_sw = adw::SwitchRow::builder()
+        .title("Gebrannte Daten nach dem Brennen prüfen")
+        .subtitle("Überprüft die geschriebene Disc direkt nach dem Brennen")
+        .active(false)
+        .build();
+    burn_opts_group.add(&proj_verify_sw);
+
+    {
+        let v_sw = proj_verify_sw.clone();
+        proj_sim_sw.connect_active_notify(move |s| {
+            if s.is_active() {
+                v_sw.set_active(false);
+                v_sw.set_sensitive(false);
+            } else {
+                v_sw.set_sensitive(true);
+            }
+        });
+    }
+
+    let (t_burn, d_burn, fs_burn, p_burn, vol_burn, sim_p, ver_p) = (
+        toasts.clone(), drive.clone(), files_state.clone(), progress.clone(),
+        vol_entry.clone(), proj_sim_sw.clone(), proj_verify_sw.clone(),
+    );
     burn_btn.connect_clicked(move |button| {
-        if !check_drive_or_warn(button, &d_burn) {
+        let is_sim = sim_p.is_active();
+        if !is_sim && !check_drive_or_warn(button, &d_burn) {
             return;
         }
-        if let Some(drv) = d_burn.borrow().clone() {
-            let mut args = vec![
-                "-dev".into(),
-                drv.device,
-                "-joliet".into(),
-                "on".into(),
-                "-rockridge".into(),
-                "on".into(),
-                "-volid".into(),
-                vol_burn.text().to_string(),
-                "-map".into(),
-            ];
-            for item in &fs_burn.borrow().files {
-                args.push(item.path.to_string_lossy().to_string());
-                args.push(format!("/{}", item.name));
-            }
-            args.extend(["-commit".into(), "-eject".into(), "all".into()]);
-            run_xorriso(args, p_burn.clone(), button.clone(), t_burn.clone(), "Disc erfolgreich gebrannt!");
+        let device = d_burn.borrow().as_ref().map(|d| d.device.clone()).unwrap_or_else(|| "virtual".into());
+        let do_verify = !is_sim && ver_p.is_active();
+
+        let mut args = vec![
+            "-dev".into(),
+            device.clone(),
+            "-joliet".into(),
+            "on".into(),
+            "-rockridge".into(),
+            "on".into(),
+            "-volid".into(),
+            vol_burn.text().to_string(),
+        ];
+        if is_sim {
+            args.extend(["-dummy".into(), "on".into()]);
         }
+        args.push("-map".into());
+        for item in &fs_burn.borrow().files {
+            args.push(item.path.to_string_lossy().to_string());
+            args.push(format!("/{}", item.name));
+        }
+        if do_verify {
+            args.push("-commit".into());
+        } else {
+            args.extend(["-commit".into(), "-eject".into(), "all".into()]);
+        }
+
+        let verify_dev = if do_verify { Some(device) } else { None };
+        let done_txt = if is_sim {
+            "Simulation abgeschlossen (kein Rohling beschrieben)!"
+        } else if do_verify {
+            "Disc gebrannt & erfolgreich verifiziert!"
+        } else {
+            "Disc erfolgreich gebrannt!"
+        };
+        run_xorriso_opts(args, p_burn.clone(), button.clone(), t_burn.clone(), done_txt, verify_dev, true);
     });
 
     let (t_iso, fs_iso, p_iso, vol_iso) = (toasts.clone(), files_state.clone(), progress.clone(), vol_entry.clone());
@@ -683,6 +774,7 @@ pub fn simple_page(
     });
 
     page.add(&header_group);
+    page.add(&burn_opts_group);
     page.add(&list_group);
     page.upcast()
 }

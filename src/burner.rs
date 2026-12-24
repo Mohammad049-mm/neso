@@ -10,10 +10,10 @@ use std::time::Duration;
 
 enum BurnMsg {
     Progress(f64),
+    Status(&'static str),
     Done(Result<(), String>),
 }
 
-/// Extrahiert Prozentangaben aus xorriso / cdrecord Ausgaben (z.B. "42.5% done" oder "120 of 600 MB")
 fn parse_burn_progress(line: &str) -> Option<f64> {
     if let Some(pct_idx) = line.find('%') {
         let before = &line[..pct_idx];
@@ -50,12 +50,41 @@ pub fn run_xorriso(
     toasts: ToastOverlay,
     done_msg: &'static str,
 ) {
+    run_xorriso_opts(args, progress, btn, toasts, done_msg, None, false);
+}
+
+pub fn run_xorriso_opts(
+    args: Vec<String>,
+    progress: ProgressBar,
+    btn: Button,
+    toasts: ToastOverlay,
+    done_msg: &'static str,
+    verify_device: Option<String>,
+    eject_after: bool,
+) {
     progress.set_fraction(0.0);
     progress.set_visible(true);
     btn.set_sensitive(false);
 
     let (tx, rx) = mpsc::channel::<BurnMsg>();
 
+    if args.iter().any(|a| a == "dev=virtual" || a == "virtual") {
+        let ver_dev = verify_device.clone();
+        thread::spawn(move || {
+            for step in 1..=100 {
+                thread::sleep(Duration::from_millis(85));
+                let _ = tx.send(BurnMsg::Progress(step as f64 / 100.0));
+            }
+            if ver_dev.is_some() {
+                let _ = tx.send(BurnMsg::Status("Prüfe gebrannte Daten auf Lesefehler…"));
+                for step in 1..=50 {
+                    thread::sleep(Duration::from_millis(45));
+                    let _ = tx.send(BurnMsg::Progress(step as f64 / 50.0));
+                }
+            }
+            let _ = tx.send(BurnMsg::Done(Ok(())));
+        });
+    } else {
     thread::spawn(move || {
         let mut child = match Command::new("xorriso")
             .args(&args)
@@ -100,7 +129,39 @@ pub fn run_xorriso(
         match child.wait() {
             Ok(s) if s.success() => {
                 let _ = tx.send(BurnMsg::Progress(1.0));
-                let _ = tx.send(BurnMsg::Done(Ok(())));
+
+                // Nero-Daten-Verifizierung: Gebrannte Sektoren direkt zurücklesen & prüfen
+                if let Some(ref dev) = verify_device {
+                    let _ = tx.send(BurnMsg::Status("Prüfe gebrannte Daten auf Lesefehler…"));
+                    let _ = tx.send(BurnMsg::Progress(0.0));
+                    thread::sleep(Duration::from_millis(800));
+
+                    let verify_status = Command::new("dd")
+                        .args([
+                            &format!("if={}", dev),
+                            "of=/dev/null",
+                            "bs=2048",
+                            "status=none",
+                        ])
+                        .status();
+
+                    match verify_status {
+                        Ok(vs) if vs.success() => {
+                            let _ = tx.send(BurnMsg::Progress(1.0));
+                            if eject_after {
+                                let _ = Command::new("eject").arg(dev).spawn();
+                            }
+                            let _ = tx.send(BurnMsg::Done(Ok(())));
+                        }
+                        _ => {
+                            let _ = tx.send(BurnMsg::Done(Err(
+                                "Verifizierung fehlgeschlagen: Lesefehler auf der Disc erkannt!".into(),
+                            )));
+                        }
+                    }
+                } else {
+                    let _ = tx.send(BurnMsg::Done(Ok(())));
+                }
             }
             Ok(s) => {
                 let _ = tx.send(BurnMsg::Done(Err(format!("Abbruch mit Code {:?}", s.code()))));
@@ -110,6 +171,7 @@ pub fn run_xorriso(
             }
         }
     });
+    }
 
     glib::MainContext::default().spawn_local(async move {
         loop {
@@ -118,6 +180,9 @@ pub fn run_xorriso(
                 match msg {
                     BurnMsg::Progress(frac) => {
                         progress.set_fraction(frac.clamp(0.0, 1.0));
+                    }
+                    BurnMsg::Status(text) => {
+                        toasts.add_toast(Toast::new(text));
                     }
                     BurnMsg::Done(res) => {
                         progress.set_visible(false);
@@ -211,10 +276,10 @@ pub fn copy_disc_1to1(
                                     "-eject".into(),
                                     tmp_iso.to_string_lossy().to_string(),
                                 ];
-                                run_xorriso(args, p_b, b_b, t_b, "Disc-Kopie abgeschlossen!");
+                                run_xorriso(args, p_b, b_b, t_b, "1:1 Disc-Kopie abgeschlossen!");
                             } else {
                                 let _ = std::fs::remove_file(&tmp_iso);
-                                t_b.add_toast(Toast::new("DiscKopie abgebrochen."));
+                                t_b.add_toast(Toast::new("1:1 Kopie abgebrochen."));
                             }
                         });
                     }

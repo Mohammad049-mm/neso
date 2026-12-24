@@ -70,7 +70,7 @@ preferencesgroup > box > box.boxed-list {
     border: 1px solid rgba(255, 255, 255, 0.07);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
 }
-row.entry:focus-within {
+row.entry:focus {
     box-shadow: inset 0 0 0 1.5px rgba(255, 87, 34, 0.75);
 }
 image.hero-icon, .hero-icon {
