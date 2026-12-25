@@ -36,6 +36,7 @@ pub fn simple_page(
     with_file_dialog: bool,
 ) -> gtk::Widget {
     let is_audio_cd = title.contains("Audio");
+    let is_video_disc = title.contains("Video");
     let progress = ProgressBar::builder().visible(false).opacity(0.0).can_target(false).build();
     let add_btn = Button::builder()
         .label("Add Files")
@@ -304,7 +305,7 @@ pub fn simple_page(
         .build();
 
     let size_label = gtk::Label::builder()
-        .label("Used: 0.0 MB / 700 MB (CD)")
+        .label(if is_video_disc { "Used: 0.00 GB / 4.7 GB" } else if is_audio_cd { "Used: 0 min / 80 min" } else { "Used: 0.0 MB / 700 MB (CD)" })
         .halign(gtk::Align::Start)
         .margin_top(12)
         .build();
@@ -342,8 +343,8 @@ pub fn simple_page(
         "Sort",
         "Name (A–Z)",
         "Name (Z–A)",
-        "Größe (klein → groß)",
-        "Größe (groß → klein)",
+        "Size (Small → Large)",
+        "Size (Large → Small)",
     ]);
     let sort_dropdown = DropDown::builder()
         .model(&sort_options)
@@ -423,6 +424,10 @@ pub fn simple_page(
 
     let selected_audio_fmt = Rc::new(std::cell::Cell::new(0u32));
     let fmt_sel_for_list = selected_audio_fmt.clone();
+    let selected_video_fmt = Rc::new(std::cell::Cell::new(0u32));
+    let vid_sel_for_list = selected_video_fmt.clone();
+    let selected_tv_std = Rc::new(std::cell::Cell::new(0u32));
+    let selected_sub_mode = Rc::new(std::cell::Cell::new(0u32));
     let burn_btn_for_list = burn_btn.clone();
     let refresh_ui: Rc<dyn Fn()> = {
         let fs = files_state.clone();
@@ -503,9 +508,9 @@ pub fn simple_page(
 
                 // Lösch-Button rechts
                 let del_btn = Button::builder()
-                    .icon_name("edit-clear-all-symbolic")
+                    .icon_name("user-trash-symbolic")
                     .valign(gtk::Align::Center)
-                    .tooltip_text("Entfernen")
+                    .tooltip_text("Remove")
                     .css_classes(["flat"])
                     .build();
                 let (fs_del, rh_del) = (fs.clone(), rh.clone());
@@ -517,7 +522,7 @@ pub fn simple_page(
 
                 // Play / Stop Button für Audio-files
                 let ext = item.path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
-                if ["mp3", "flac", "ogg", "wav", "m4a", "aac"].contains(&ext.as_str()) {
+                if is_audio_cd || ["mp3", "flac", "ogg", "wav", "m4a", "aac", "wma", "opus"].contains(&ext.as_str()) {
                     let is_playing = playing_path_snap.as_ref() == Some(&item.path);
                     let play_btn = Button::builder()
                         .icon_name(if is_playing { "media-playback-stop-symbolic" } else { "media-playback-start-symbolic" })
@@ -534,6 +539,64 @@ pub fn simple_page(
                     row.add_suffix(&play_btn);
                 }
 
+                row.set_activatable(true);
+                row.set_tooltip_text(Some("Click to rename track"));
+                let (fs_ren, rh_ren) = (fs.clone(), rh.clone());
+                let cur_name = item.name.clone();
+                row.connect_activated(move |r_widget| {
+                    let stem_only = std::path::Path::new(&cur_name)
+                        .file_stem()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or(&cur_name)
+                        .to_string();
+                    let orig_ext = std::path::Path::new(&cur_name)
+                        .extension()
+                        .and_then(|e| e.to_str())
+                        .map(|e| e.to_string());
+
+                    let entry = gtk::Entry::builder()
+                        .text(&stem_only)
+                        .hexpand(true)
+                        .activates_default(true)
+                        .build();
+                    let dlg = adw::AlertDialog::builder()
+                        .heading("Rename Track")
+                        .body("Enter the new title (press Enter to save):")
+                        .extra_child(&entry)
+                        .default_response("save")
+                        .close_response("cancel")
+                        .build();
+                    dlg.add_response("cancel", "Cancel");
+                    dlg.add_response("save", "Save");
+                    dlg.set_response_appearance("save", adw::ResponseAppearance::Suggested);
+
+                    let (fs_in, rh_in) = (fs_ren.clone(), rh_ren.clone());
+                    dlg.choose(r_widget, gtk::gio::Cancellable::NONE, move |resp| {
+                        if resp == "save" {
+                            let raw = entry.text().trim().to_string();
+                            if !raw.is_empty() {
+                                let final_name = if let Some(ref ext) = orig_ext {
+                                    if raw.to_lowercase().ends_with(&format!(".{}", ext.to_lowercase())) {
+                                        raw
+                                    } else {
+                                        format!("{}.{}", raw, ext)
+                                    }
+                                } else {
+                                    raw
+                                };
+                                if let Ok(mut st) = fs_in.try_borrow_mut() {
+                                    if let Some(f) = st.files.get_mut(idx) {
+                                        f.name = final_name;
+                                    }
+                                }
+                                if let Some(ref f) = *rh_in.borrow() {
+                                    f();
+                                }
+                            }
+                        }
+                    });
+                });
+
                 row.add_suffix(&del_btn);
                 lg.add(&row);
                 rows_ref.borrow_mut().push(row);
@@ -541,17 +604,77 @@ pub fn simple_page(
 
             let total_mb = total_bytes_snap as f64 / 1_048_576.0;
             let fmt_idx = fmt_sel_for_list.get();
+            let vid_idx = vid_sel_for_list.get();
             let is_over = if is_audio_cd {
                 let est_mins = (total_mb / 1.45).round();
                 match fmt_idx {
                     0 => est_mins > 80.0,
                     1 => (est_mins * 1.92) > 700.0,
-                    _ => (est_mins * 0.96) > 700.0,
+                    2 | 3 => (est_mins * 0.96) > 700.0,
+                    4 => (est_mins * 1.92) > 4700.0,
+                    _ => (est_mins * 0.96) > 4700.0,
+                }
+            } else if is_video_disc {
+                match vid_idx {
+                    0 => total_mb > 4700.0,
+                    1 => total_mb > 8500.0,
+                    _ => total_mb > 700.0,
                 }
             } else {
                 total_mb > 25000.0
             };
-            if total_mb <= 630.0 {
+            if is_video_disc {
+                let (max_mb, lbl_txt) = match vid_idx {
+                    0 => (4700.0, format!("Used: {:.2} GB / 4.7 GB", total_mb / 1024.0)),
+                    1 => (8500.0, format!("Used: {:.2} GB / 8.5 GB", total_mb / 1024.0)),
+                    _ => (700.0, format!("Used: {:.1} MB / 700 MB", total_mb)),
+                };
+                lb.set_min_value(0.0);
+                lb.set_max_value(1.0);
+                lb.set_value((total_mb / max_mb).min(1.0));
+                sl.remove_css_class("warning");
+                if is_over {
+                    lb.add_css_class("error");
+                    sl.add_css_class("error");
+                } else {
+                    lb.remove_css_class("error");
+                    sl.remove_css_class("error");
+                }
+                sl.set_text(&lbl_txt);
+            } else if is_audio_cd {
+                let est_mins = (total_mb / 1.45).round();
+                let (dyn_frac, status_txt) = match fmt_idx {
+                    0 => ((est_mins / 80.0).min(1.0), format!("Used: {:.0} min / 80 min", est_mins)),
+                    1 => {
+                        let est_mb = est_mins * 1.92;
+                        ((est_mb / 700.0).min(1.0), format!("Used: {:.1} MB / 700 MB", est_mb))
+                    }
+                    2 | 3 => {
+                        let est_mb = est_mins * 0.96;
+                        ((est_mb / 700.0).min(1.0), format!("Used: {:.1} MB / 700 MB", est_mb))
+                    }
+                    4 => {
+                        let est_mb = est_mins * 1.92;
+                        ((est_mb / 4700.0).min(1.0), format!("Used: {:.2} GB / 4.7 GB", est_mb / 1024.0))
+                    }
+                    _ => {
+                        let est_mb = est_mins * 0.96;
+                        ((est_mb / 4700.0).min(1.0), format!("Used: {:.2} GB / 4.7 GB", est_mb / 1024.0))
+                    }
+                };
+                lb.set_min_value(0.0);
+                lb.set_max_value(1.0);
+                lb.set_value(dyn_frac);
+                sl.remove_css_class("warning");
+                if is_over {
+                    lb.add_css_class("error");
+                    sl.add_css_class("error");
+                } else {
+                    lb.remove_css_class("error");
+                    sl.remove_css_class("error");
+                }
+                sl.set_text(&status_txt);
+            } else if total_mb <= 630.0 {
                 lb.set_max_value(700.0);
                 lb.set_value(total_mb);
                 sl.remove_css_class("warning");
@@ -813,12 +936,14 @@ pub fn simple_page(
     burn_opts_group.add(&proj_verify_sw);
     let audio_format_row = adw::ComboRow::builder()
         .title("Disc Format & Quality")
-        .subtitle("Audio CD (all players) • MP3/WMA (100–200 songs)")
+        .subtitle("CD (80 min / 700 MB) or MP3 DVD (4.7 GB / 1000+ songs)")
         .model(&gtk::StringList::new(&[
             "Audio CD • 1411 kbps",
             "MP3 CD • 256 kbps",
             "MP3 CD • 128 kbps",
             "WMA CD • 128 kbps",
+            "MP3 DVD • 256 kbps",
+            "MP3 DVD • 128 kbps",
         ]))
         .visible(is_audio_cd)
         .build();
@@ -829,6 +954,64 @@ pub fn simple_page(
         audio_format_row.connect_selected_notify(move |row| {
             sel.set(row.selected());
             r();
+        });
+    }
+
+    let video_format_row = adw::ComboRow::builder()
+        .title("Video Disc Format")
+        .subtitle("DVD (4.7 / 8.5 GB) or SVCD / VCD (700 MB)")
+        .model(&gtk::StringList::new(&[
+            "Video DVD • 4.7 GB",
+            "Video DVD DL • 8.5 GB",
+            "SVCD • 700 MB",
+            "VCD • 700 MB",
+        ]))
+        .visible(is_video_disc)
+        .build();
+    burn_opts_group.add(&video_format_row);
+    {
+        let r = refresh_ui.clone();
+        let sel = selected_video_fmt.clone();
+        video_format_row.connect_selected_notify(move |row| {
+            sel.set(row.selected());
+            r();
+        });
+    }
+
+    let tv_std_row = adw::ComboRow::builder()
+        .title("TV Standard & Aspect")
+        .subtitle("PAL for Europe; NTSC for North America & Japan")
+        .model(&gtk::StringList::new(&[
+            "PAL • 16:9",
+            "PAL • 4:3",
+            "NTSC • 16:9",
+            "NTSC • 4:3",
+        ]))
+        .visible(is_video_disc)
+        .build();
+    burn_opts_group.add(&tv_std_row);
+    {
+        let sel = selected_tv_std.clone();
+        tv_std_row.connect_selected_notify(move |row| {
+            sel.set(row.selected());
+        });
+    }
+
+    let sub_mode_row = adw::ComboRow::builder()
+        .title("Subtitles (.srt)")
+        .subtitle("Auto-loads matching .srt file next to your video")
+        .model(&gtk::StringList::new(&[
+            "None",
+            "DVD Track",
+            "Burn-in",
+        ]))
+        .visible(is_video_disc)
+        .build();
+    burn_opts_group.add(&sub_mode_row);
+    {
+        let sel = selected_sub_mode.clone();
+        sub_mode_row.connect_selected_notify(move |row| {
+            sel.set(row.selected());
         });
     }
 
@@ -844,9 +1027,10 @@ pub fn simple_page(
         });
     }
 
-    let (t_burn, d_burn, fs_burn, p_burn, vol_burn, sim_p, ver_p, fmt_burn) = (
+    let (t_burn, d_burn, fs_burn, p_burn, vol_burn, sim_p, ver_p, fmt_burn, vid_burn, tv_burn, sub_burn) = (
         toasts.clone(), drive.clone(), files_state.clone(), progress.clone(),
-        vol_entry.clone(), proj_sim_sw.clone(), proj_verify_sw.clone(), selected_audio_fmt.clone(),
+        vol_entry.clone(), proj_sim_sw.clone(), proj_verify_sw.clone(),
+        selected_audio_fmt.clone(), selected_video_fmt.clone(), selected_tv_std.clone(), selected_sub_mode.clone(),
     );
     burn_btn.connect_clicked(move |button| {
         if !button.is_sensitive() {
@@ -921,8 +1105,8 @@ pub fn simple_page(
             let _ = std::fs::create_dir_all(&tmp_dir);
 
             let (ext_out, gst_enc) = match fmt_choice {
-                1 => ("mp3", "lamemp3enc target=bitrate bitrate=256 cbr=true"),
-                2 => ("mp3", "lamemp3enc target=bitrate bitrate=128 cbr=true"),
+                1 | 4 => ("mp3", "lamemp3enc target=bitrate bitrate=256 cbr=true"),
+                2 | 5 => ("mp3", "lamemp3enc target=bitrate bitrate=128 cbr=true"),
                 _ => ("wma", "avenc_wmav2 bitrate=128000 ! asfmux"),
             };
 
@@ -955,6 +1139,105 @@ pub fn simple_page(
                 args.push("-map".into());
                 args.push(final_src.to_string_lossy().to_string());
                 args.push(format!("/{}", final_name));
+            }
+        } else if is_video_disc {
+            let vid_choice = vid_burn.get();
+            let tv_choice = tv_burn.get();
+            let sub_choice = sub_burn.get();
+            let is_ntsc = tv_choice >= 2;
+            let aspect = if tv_choice % 2 == 0 { "16:9" } else { "4:3" };
+            let target_profile = match (vid_choice, is_ntsc) {
+                (0 | 1, false) => "pal-dvd",
+                (0 | 1, true) => "ntsc-dvd",
+                (2, false) => "pal-svcd",
+                (2, true) => "ntsc-svcd",
+                (_, false) => "pal-vcd",
+                (_, true) => "ntsc-vcd",
+            };
+
+            let tmp_vid = std::env::temp_dir().join("neso_video_disc");
+            let _ = std::fs::remove_dir_all(&tmp_vid);
+            let _ = std::fs::create_dir_all(&tmp_vid);
+
+            p_burn.set_visible(true);
+            p_burn.set_fraction(0.05);
+            p_burn.set_text(Some("Authoring video disc (ffmpeg)…"));
+
+            let mut mpg_files = Vec::new();
+            for (idx, (src_path, _)) in items.iter().enumerate() {
+                let dst_mpg = tmp_vid.join(format!("title_{:02}.mpg", idx + 1));
+                let srt_path = src_path.with_extension("srt");
+                let has_srt = sub_choice != 0 && srt_path.exists();
+
+                let mut ff_args: Vec<String> = vec!["-y".into(), "-i".into(), src_path.to_string_lossy().to_string()];
+                if has_srt && sub_choice == 1 && (vid_choice == 0 || vid_choice == 1) {
+                    ff_args.extend(["-i".into(), srt_path.to_string_lossy().to_string()]);
+                }
+                ff_args.extend(["-target".into(), target_profile.into(), "-aspect".into(), aspect.into()]);
+                if has_srt {
+                    if sub_choice == 2 || (vid_choice != 0 && vid_choice != 1) {
+                        let esc_srt = srt_path.to_string_lossy().replace(':', "\\:").replace('\'', "\\'");
+                        ff_args.extend(["-vf".into(), format!("subtitles='{}'", esc_srt)]);
+                    } else {
+                        ff_args.extend(["-c:s".into(), "dvd_subtitle".into()]);
+                    }
+                }
+                ff_args.push(dst_mpg.to_string_lossy().to_string());
+
+                let ok = std::process::Command::new("ffmpeg")
+                    .args(&ff_args)
+                    .status()
+                    .map(|s| s.success() && dst_mpg.exists())
+                    .unwrap_or(false);
+                if ok {
+                    mpg_files.push(dst_mpg);
+                }
+            }
+
+            if (vid_choice == 0 || vid_choice == 1) && !mpg_files.is_empty() {
+                let dvd_root = tmp_vid.join("DVD_ROOT");
+                let mut xml = String::from("<dvdauthor><vmgm /><titleset><titles><pgc>");
+                for mpg in &mpg_files {
+                    xml.push_str(&format!("<vob file=\"{}\" />", mpg.to_string_lossy()));
+                }
+                xml.push_str("</pgc></titles></titleset></dvdauthor>");
+                let xml_path = tmp_vid.join("dvd.xml");
+                let _ = std::fs::write(&xml_path, xml);
+
+                let authored = std::process::Command::new("dvdauthor")
+                    .args(["-o", &dvd_root.to_string_lossy(), "-x", &xml_path.to_string_lossy()])
+                    .status()
+                    .map(|s| s.success())
+                    .unwrap_or(false);
+                let _ = std::process::Command::new("dvdauthor")
+                    .args(["-o", &dvd_root.to_string_lossy(), "-T"])
+                    .status();
+
+                if authored && dvd_root.join("VIDEO_TS").exists() {
+                    args.push("-map".into());
+                    args.push(dvd_root.to_string_lossy().to_string());
+                    args.push("/".into());
+                } else {
+                    for mpg in &mpg_files {
+                        let fname = mpg.file_name().unwrap().to_string_lossy().to_string();
+                        args.push("-map".into());
+                        args.push(mpg.to_string_lossy().to_string());
+                        args.push(format!("/{}", fname));
+                    }
+                }
+            } else if !mpg_files.is_empty() {
+                for mpg in &mpg_files {
+                    let fname = mpg.file_name().unwrap().to_string_lossy().to_string();
+                    args.push("-map".into());
+                    args.push(mpg.to_string_lossy().to_string());
+                    args.push(format!("/{}", fname));
+                }
+            } else {
+                for (src_path, orig_name) in &items {
+                    args.push("-map".into());
+                    args.push(src_path.to_string_lossy().to_string());
+                    args.push(format!("/{}", orig_name));
+                }
             }
         } else {
             for (src_path, orig_name) in &items {

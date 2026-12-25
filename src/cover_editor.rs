@@ -317,7 +317,7 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     lbl_tracks.add_css_class("heading");
     let btn_import_tracks = gtk::Button::with_label("Aus Audio CD");
     btn_import_tracks.set_icon_name("audio-x-generic-symbolic");
-    btn_import_tracks.set_tooltip_text(Some("Aktuelle Musiktitel aus 'Create Audio CD' übernehmen"));
+    btn_import_tracks.set_tooltip_text(Some("Aktuelle Musiktitel aus 'Create Audio CD / DVD' übernehmen"));
     track_header.append(&lbl_tracks);
     track_header.append(&btn_import_tracks);
     lbl_tracks.set_halign(gtk::Align::Start);
