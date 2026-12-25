@@ -303,18 +303,17 @@ fn build_ui(app: &Application) {
     }
 
     let content_header = HeaderBar::new();
-    let content_title = adw::WindowTitle::new("Daten-Projekt", "");
+    let content_title = adw::WindowTitle::new("Neso", "");
     content_header.set_title_widget(Some(&content_title));
 
     let stack_clone = stack.clone();
-    let title_clone = content_title.clone();
     sidebar_list.connect_row_selected(move |_, row| {
         if let Some(row) = row {
             let name = row.widget_name();
             stack_clone.set_visible_child_name(&name);
             if let Some(hbox) = row.child().and_then(|c| c.downcast::<Box>().ok()) {
-                if let Some(lbl) = hbox.last_child().and_then(|c| c.downcast::<Label>().ok()) {
-                    title_clone.set_title(&lbl.text());
+                if let Some(_lbl) = hbox.last_child().and_then(|c| c.downcast::<Label>().ok()) {
+                    // title_clone.set_title(&lbl.text());
                 }
             }
         }

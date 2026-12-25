@@ -338,7 +338,7 @@ pub fn simple_page(
 
     let sort_bar = Box::new(Orientation::Horizontal, 6);
     let sort_options = StringList::new(&[
-        "Reihenfolge",
+        "Sort",
         "Name (A–Z)",
         "Name (Z–A)",
         "Größe (klein → groß)",
@@ -349,36 +349,31 @@ pub fn simple_page(
         .selected(0)
         .tooltip_text("Sortierung wählen")
         .build();
+    // Festes "Sort"-Label im Button anzeigen statt den gewählten Eintrag
+    if let Some(btn) = sort_dropdown.first_child().and_downcast::<gtk::ToggleButton>() {
+        let hbox = Box::new(Orientation::Horizontal, 6);
+        hbox.append(&gtk::Label::new(Some("Sort")));
+        hbox.append(&gtk::Image::from_icon_name("pan-down-symbolic"));
+        btn.set_child(Some(&hbox));
+    }
 
-    let btn_clear_all = Button::builder()
-        .label("Leeren")
-        .icon_name("user-trash-symbolic")
-        .tooltip_text("Alle Dateien aus dem Projekt entfernen")
-        .css_classes(["flat"])
-        .build();
-    let btn_save_pl = Button::builder()
-        .child(&adw::ButtonContent::builder().icon_name("media-floppy-symbolic").label("Sichern").build())
-        .tooltip_text("Playlist speichern (.m3u)")
-        .css_classes(["flat"])
-        .visible(title == "Audio-CD erstellen")
-        .build();
-    let btn_load_pl = Button::builder()
-        .child(&adw::ButtonContent::builder().icon_name("view-list-symbolic").label("Laden").build())
-        .tooltip_text("Playlist laden (.m3u)")
-        .css_classes(["flat"])
-        .visible(title == "Audio-CD erstellen")
-        .build();
+    let make_gnome_btn = |icon: &str, tip: &str| -> Button {
+        Button::builder()
+            .icon_name(icon)
+            .tooltip_text(tip)
+            .css_classes(["flat"])
+            .build()
+    };
 
-    let btn_export_m3u = Button::builder()
-        .child(&adw::ButtonContent::builder().icon_name("audio-x-generic-symbolic").label("M3U").build())
-        .tooltip_text("Als M3U-Playlist für CD / Autoradio exportieren")
-        .css_classes(["flat"])
-        .visible(title == "Audio-CD erstellen")
-        .build();
+    let btn_clear_all = make_gnome_btn("edit-clear-all-symbolic", "Alle Dateien entfernen");
+    let btn_save_pl = make_gnome_btn("document-send-symbolic", "Projekt speichern / exportieren");
+    let btn_load_pl = make_gnome_btn("folder-download-symbolic", "Projekt laden / importieren");
+    let btn_export_m3u = make_gnome_btn("media-playlist-consecutive-symbolic", "M3U-Playlist exportieren");
 
     sort_bar.append(&sort_dropdown);
     sort_bar.append(&btn_load_pl);
     sort_bar.append(&btn_save_pl);
+    btn_export_m3u.set_visible(title.contains("Audio"));
     sort_bar.append(&btn_export_m3u);
     sort_bar.append(&btn_clear_all);
     list_group.set_header_suffix(Some(&sort_bar));
@@ -484,7 +479,7 @@ pub fn simple_page(
 
                 // Lösch-Button rechts
                 let del_btn = Button::builder()
-                    .icon_name("user-trash-symbolic")
+                    .icon_name("edit-clear-all-symbolic")
                     .valign(gtk::Align::Center)
                     .tooltip_text("Entfernen")
                     .css_classes(["flat"])
@@ -915,7 +910,7 @@ pub fn device_page(
         img
     } else {
         gtk::Image::builder()
-            .icon_name(if destructive { "user-trash-symbolic" } else { "media-optical-symbolic" })
+            .icon_name(if destructive { "edit-clear-all-symbolic" } else { "media-optical-symbolic" })
             .pixel_size(52)
             .halign(gtk::Align::Center)
             .build()
@@ -1129,11 +1124,8 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
         .build();
     disc_group.add(&ActionRow::builder().title("Laufwerk").subtitle(&drive_subtitle(drive)).build());
 
-    let dump_content = Box::new(Orientation::Horizontal, 8);
-    dump_content.append(&gtk::Image::from_icon_name("media-optical-symbolic"));
-    dump_content.append(&gtk::Label::new(Some("Disc als ISO sichern")));
     let btn_dump_disc = Button::builder()
-        .child(&dump_content)
+        .label("Disc als ISO sichern")
         .halign(gtk::Align::Center)
         .margin_top(14)
         .css_classes(["suggested-action", "pill"])
