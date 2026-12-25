@@ -29,4 +29,4 @@ cargo run --release
 
 ## License
 
-Neso is licensed under the **GNU General Public License v2.0 (GPL-2.0)** — see the [COPYING](COPYING) file for details.
+Neso is licensed under the **GNU General Public License v2.0 (GPL-2.0)** — see the [COPYING].
