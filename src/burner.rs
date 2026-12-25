@@ -217,7 +217,7 @@ pub fn run_xorriso_opts(
                         btn.set_sensitive(true);
                         if let Err(e) = res {
                             let friendly = if e.contains("Cannot read ISO image tree") {
-                                "Keine lesbare Daten-Disc im Laufwerk gefunden (Medium ist leer oder eine Audio-CD).".to_string()
+                                "Keine lesbare Daten-Disc im Drive gefunden (Medium ist leer oder eine Audio CD).".to_string()
                             } else {
                                 e
                             };
@@ -225,7 +225,7 @@ pub fn run_xorriso_opts(
                                 .heading("Vorgang fehlgeschlagen")
                                 .body(&friendly)
                                 .build();
-                            err_dialog.add_response("close", "Schließen");
+                            err_dialog.add_response("close", "Close");
                             err_dialog.present(btn.root().and_downcast_ref::<gtk::Window>());
                         }
                         return;
@@ -294,10 +294,10 @@ pub fn copy_disc_1to1(
                     Ok(()) => {
                         let dialog = adw::AlertDialog::builder()
                             .heading("Quell-Disc ausgelesen")
-                            .body("Lege jetzt eine leere CD, DVD oder Blu-ray ein und klicke auf „Jetzt brennen“.")
+                            .body("Lege jetzt eine leere CD, DVD oder Blu-ray ein und klicke auf „Jetzt burn“.")
                             .build();
-                        dialog.add_response("cancel", "Abbrechen");
-                        dialog.add_response("burn", "Jetzt brennen");
+                        dialog.add_response("cancel", "Cancel");
+                        dialog.add_response("burn", "Jetzt burn");
                         dialog.set_response_appearance("burn", adw::ResponseAppearance::Suggested);
 
                         let (p_b, b_b, t_b) = (progress.clone(), btn.clone(), toasts.clone());
@@ -318,7 +318,7 @@ pub fn copy_disc_1to1(
                             }
                         });
                     }
-                    Err(e) => toasts.add_toast(Toast::new(&format!("Fehler: {}", e))),
+                    Err(e) => toasts.add_toast(Toast::new(&format!("Error: {}", e))),
                 }
                 break;
             }

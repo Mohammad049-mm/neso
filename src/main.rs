@@ -256,15 +256,15 @@ fn build_ui(app: &Application) {
         .build();
 
     let items: Vec<(&str, &str, &str, &str, gtk::Widget)> = vec![
-        ("badge-orange", "data", "data/Icons/data-project.png", "Daten-Projekt", simple_page(&toasts, &drive, None, "folder-open-symbolic", "Daten-Projekt", "Erstelle Daten-CDs, DVDs oder Blu-rays.", "brennen", "Daten-Projekt gebrannt!", false)),
-        ("badge-purple", "audio", "data/Icons/audio-cd.png", "Audio-CD erstellen", simple_page(&toasts, &drive, Some(Rc::clone(&shared_tracks)), "audio-x-generic-symbolic", "Audio-CD erstellen", "Erstelle klassische Audio-CDs aus WAV, FLAC oder MP3.", "Audio-CD brennen", "Audio-CD gebrannt!", false)),
-        ("badge-pink", "video", "data/Icons/video-dvd.png", "Video-DVD / SVCD", simple_page(&toasts, &drive, None, "camera-video-symbolic", "Video-DVD / SVCD", "Erstelle Video-Discs aus Videodateien.", "Video-Disc brennen", "Video-Disc gebrannt!", false)),
-        ("badge-teal", "iso_burn", "data/Icons/iso-burn.png", "ISO / CUE / TOC brennen", simple_page(&toasts, &drive, None, "media-optical-symbolic", "ISO / CUE / TOC brennen", "Schreibe ein Abbild direkt auf eine Disc.", "Abbild brennen", "Abbild erfolgreich gebrannt!", true)),
-        ("badge-blue", "rip", "data/Icons/Rip CD.png", "Audio-CD rippen", device_page(&toasts, &drive, "Audio-CD rippen", "Lies Audio-CDs verlustfrei als FLAC oder WAV aus.", Some("Zielformat"), &["FLAC (Verlustfrei)", "WAV (Unkomprimiert)"], "CD jetzt rippen", false, "Audio-CD erfolgreich gerippt!")),
-        ("badge-amber", "copy", "data/Icons/Clone disc.png", "Disc kopieren", device_page(&toasts, &drive, "Disc kopieren", "Erstelle eine Kopie einer CD oder DVD.", Some("Kopiermodus"), &["Direktkopie", "Über Image-Datei"], "Disc kopieren", false, "Disc erfolgreich kopiert!")),
-        ("badge-cyan", "iso_create", "data/Icons/iso-create.png", "ISO erstellen", iso_create_page(&toasts, &drive)),
-        ("badge-red", "erase", "data/Icons/CD Earse.png", "Disc löschen (RW)", device_page(&toasts, &drive, "Disc löschen (RW)", "Lösche wiederbeschreibbare CD-RW oder DVD-RW Medien.", Some("Löschmethode"), &["Schnell löschen", "Vollständig löschen"], "Disc löschen", true, "Disc erfolgreich gelöscht!")),
-        ("badge-violet", "cover", "data/Icons/Disc Cover.png", "Cover-Designer", cover_editor::build_cover_editor(Rc::clone(&shared_tracks))),
+        ("badge-orange", "data", "data/Icons/data-project.png", "Data Project", simple_page(&toasts, &drive, None, "folder-open-symbolic", "Data Project", "Create data CDs, DVDs, or Blu-rays.", "burn", "Data Project gebrannt!", false)),
+        ("badge-purple", "audio", "data/Icons/audio-cd.png", "Create Audio CD", simple_page(&toasts, &drive, Some(Rc::clone(&shared_tracks)), "audio-x-generic-symbolic", "Create Audio CD", "Erstelle klassische Audio CDs aus WAV, FLAC oder MP3.", "Audio CD burn", "Audio CD gebrannt!", false)),
+        ("badge-pink", "video", "data/Icons/video-dvd.png", "Video DVD / SVCD", simple_page(&toasts, &drive, None, "camera-video-symbolic", "Video DVD / SVCD", "Create video discs from video files.", "Video-Disc burn", "Video disc burned!", false)),
+        ("badge-teal", "iso_burn", "data/Icons/iso-burn.png", "ISO / CUE / TOC burn", simple_page(&toasts, &drive, None, "media-optical-symbolic", "ISO / CUE / TOC burn", "Schreibe ein Abbild direkt auf eine Disc.", "Abbild burn", "Abbild erfolgreich gebrannt!", true)),
+        ("badge-blue", "rip", "data/Icons/Rip CD.png", "Audio Rip CD", device_page(&toasts, &drive, "Audio Rip CD", "Extract audio CD tracks losslessly as FLAC or WAV.", Some("Target Format"), &["FLAC (Lossless)", "WAV (Uncompressed)"], "Rip CD Now", false, "Audio CD erfolgreich gerippt!")),
+        ("badge-amber", "copy", "data/Icons/Clone disc.png", "Copy Disc", device_page(&toasts, &drive, "Copy Disc", "Create a copy of a CD or DVD.", Some("Copy Mode"), &["Direct Copy", "Über Image-Datei"], "Copy Disc", false, "Disc erfolgreich kopiert!")),
+        ("badge-cyan", "iso_create", "data/Icons/iso-create.png", "Create ISO", iso_create_page(&toasts, &drive)),
+        ("badge-red", "erase", "data/Icons/CD Earse.png", "Erase Disc (RW)", device_page(&toasts, &drive, "Erase Disc (RW)", "Erase rewritable CD-RW or DVD-RW media.", Some("Erase Method"), &["Fast Erase", "Full Erase"], "Erase Disc", true, "Disc erfolgreich gelöscht!")),
+        ("badge-violet", "cover", "data/Icons/Disc Cover.png", "Cover Designer", cover_editor::build_cover_editor(Rc::clone(&shared_tracks))),
     ];
 
     let sidebar_list = ListBox::builder()
@@ -323,7 +323,7 @@ fn build_ui(app: &Application) {
         sidebar_list.select_row(Some(&first_row));
     }
 
-    let eject_content = adw::ButtonContent::builder().label("Disc auswerfen").icon_name("media-eject-symbolic").build();
+    let eject_content = adw::ButtonContent::builder().label("Eject Disc").icon_name("media-eject-symbolic").build();
     let eject_btn = Button::builder()
         .child(&eject_content)
         .sensitive(drive.borrow().is_some())
@@ -339,7 +339,7 @@ fn build_ui(app: &Application) {
             let _ = Command::new("eject").arg(&d.device).spawn();
             toasts_eject.add_toast(Toast::new("Disc wird ausgeworfen..."));
         } else {
-            toasts_eject.add_toast(Toast::new("Kein optisches Laufwerk gefunden"));
+            toasts_eject.add_toast(Toast::new("Kein optisches Drive gefunden"));
         }
     });
 
@@ -359,7 +359,7 @@ fn build_ui(app: &Application) {
 
     let split_view = NavigationSplitView::builder()
         .sidebar(&NavigationPage::builder().title("Neso").child(&sidebar_toolbar).build())
-        .content(&NavigationPage::builder().title("Daten-Projekt").child(&content_toolbar).build())
+        .content(&NavigationPage::builder().title("Data Project").child(&content_toolbar).build())
         .build();
 
     toasts.set_child(Some(&split_view));

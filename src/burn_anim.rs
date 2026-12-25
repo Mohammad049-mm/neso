@@ -327,7 +327,7 @@ impl CleanBurnAnim {
         let _status = match self.phase {
             BurnPhase::Idle => "",
             BurnPhase::SlideIn => "Disc wird eingelegt…",
-            BurnPhase::SpinUp => "Brennen wird vorbereitet…",
+            BurnPhase::SpinUp => "Burn wird vorbereitet…",
             BurnPhase::Burning => "Disc wird gebrannt…",
             BurnPhase::SpinDown => "Disc wird abgeschlossen…",
             BurnPhase::SlideOut => "Brennvorgang fertig",
@@ -437,7 +437,7 @@ pub fn create_burn_animation(progress_bar: &gtk::ProgressBar) -> gtk::Box {
                     .build();
 
                 let close_btn = gtk::Button::builder()
-                    .label("Schließen")
+                    .label("Close")
                     .sensitive(false)
                     .css_classes(["suggested-action", "pill"])
                     .build();
@@ -518,7 +518,7 @@ pub fn create_burn_animation(progress_bar: &gtk::ProgressBar) -> gtk::Box {
         if let Some(lbl) = status_lbl_ref.borrow().as_ref() {
             let txt = match s.phase {
                 BurnPhase::SlideIn => "Disc wird eingelegt...",
-                BurnPhase::SpinUp => "Laufwerk dreht hoch...",
+                BurnPhase::SpinUp => "Drive dreht hoch...",
                 BurnPhase::Burning => "DVD wird gebrannt...",
                 BurnPhase::SpinDown => "Disc wird abgeschlossen...",
                 BurnPhase::SlideOut | BurnPhase::Idle => "✓ Brennvorgang erfolgreich abgeschlossen",
@@ -526,7 +526,7 @@ pub fn create_burn_animation(progress_bar: &gtk::ProgressBar) -> gtk::Box {
             lbl.set_label(txt);
         }
 
-        // Wenn SpinDown fertig ist: Disc stehen lassen & Schließen-Button aktivieren
+        // Wenn SpinDown fertig ist: Disc stehen lassen & Close-Button aktivieren
         if s.progress >= 1.0 && (s.phase == BurnPhase::SlideOut || s.phase == BurnPhase::Idle) && !*finished_flag.borrow() {
             *finished_flag.borrow_mut() = true;
             s.phase = BurnPhase::Idle;

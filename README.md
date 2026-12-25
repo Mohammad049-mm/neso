@@ -1,6 +1,6 @@
 # Neso
 
-![Neso Brenn-Studio](screenshot.png)
+![Neso Disc Burning Suite](screenshot.png)
 
 **Neso** is a modern, open-source disc burning, audio CD ripping, and cover design suite for Linux built with **Rust, GTK 4, and Libadwaita**, styled with a custom dark interface.
 

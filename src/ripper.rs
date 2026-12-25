@@ -49,7 +49,7 @@ pub fn start_cd_rip(
         match status {
             Ok(s) if s.success() => {}
             Ok(_) => {
-                let _ = tx.send(Err("Keine Audio-CD im Laufwerk oder Lesefehler.".into()));
+                let _ = tx.send(Err("Keine Audio CD im Drive oder Lesefehler.".into()));
                 return;
             }
             Err(e) => {
@@ -107,18 +107,18 @@ pub fn start_cd_rip(
                 match res {
                     Ok(n) => {
                         let dlg = adw::AlertDialog::builder()
-                            .heading("Audio-CD erfolgreich gerippt")
+                            .heading("Audio CD erfolgreich gerippt")
                             .body(&format!("{} Tracks nach ~/Musik/Neso-Rips gespeichert!", n))
                             .build();
-                        dlg.add_response("close", "Schließen");
+                        dlg.add_response("close", "Close");
                         dlg.present(btn.root().and_downcast_ref::<gtk::Window>());
                     }
                     Err(e) => {
                         let dlg = adw::AlertDialog::builder()
-                            .heading("Audio-CD Hinweis")
+                            .heading("Audio CD Hinweis")
                             .body(&e)
                             .build();
-                        dlg.add_response("close", "Schließen");
+                        dlg.add_response("close", "Close");
                         dlg.present(btn.root().and_downcast_ref::<gtk::Window>());
                     }
                 }

@@ -90,8 +90,8 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     tab_bar.add_css_class("linked");
 
     let btn_booklet = gtk::ToggleButton::with_label("Booklet (120×120)");
-    let btn_inlay = gtk::ToggleButton::with_label("Inlay + Rücken (150×118)");
-    let btn_disc = gtk::ToggleButton::with_label("Disk-Label (Ø 116)");
+    let btn_inlay = gtk::ToggleButton::with_label("Inlay + Spine (150×118)");
+    let btn_disc = gtk::ToggleButton::with_label("Disc Label (Ø 116)");
     btn_inlay.set_group(Some(&btn_booklet));
     btn_disc.set_group(Some(&btn_booklet));
     btn_booklet.set_active(true);
@@ -102,11 +102,11 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     top_bar.append(&tab_bar);
 
     let btn_reset = gtk::Button::from_icon_name("view-refresh-symbolic");
-    btn_reset.set_tooltip_text(Some("Positionen zurücksetzen"));
+    btn_reset.set_tooltip_text(Some("Reset positions"));
     top_bar.append(&btn_reset);
     left_box.append(&top_bar);
 
-    let hint = gtk::Label::new(Some("Tipp: Texte oder Bild direkt auf dem Cover anklicken & verschieben"));
+    let hint = gtk::Label::new(Some("Tip: Click & drag texts or images directly on the cover"));
     hint.add_css_class("dim-label");
     hint.add_css_class("caption");
     left_box.append(&hint);
@@ -221,20 +221,20 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     let group_meta = adw::PreferencesGroup::new();
     group_meta.set_title("Texte &amp; Beschriftung");
     let entry_title = adw::EntryRow::new();
-    entry_title.set_title("Album-Titel (auch Seitenrücken)");
+    entry_title.set_title("Album Title (also spine)");
     entry_title.set_text(&state.borrow().title);
     let entry_artist = adw::EntryRow::new();
-    entry_artist.set_title("Interpret / Untertitel");
+    entry_artist.set_title("Artist / Subtitle");
     entry_artist.set_text(&state.borrow().artist);
     group_meta.add(&entry_title);
     group_meta.add(&entry_artist);
     controls.append(&group_meta);
 
     let group_nero = adw::PreferencesGroup::new();
-    group_nero.set_title("Studio-Werkzeuge");
+    group_nero.set_title("Studio Tools");
 
     let row_size = adw::ActionRow::new();
-    row_size.set_title("Titel-Schriftgröße (mm)");
+    row_size.set_title("Title Font Size (mm)");
     let spin_size = gtk::SpinButton::with_range(2.5, 16.0, 0.5);
     spin_size.set_value(state.borrow().title_size_mm);
     spin_size.set_valign(gtk::Align::Center);
@@ -242,20 +242,20 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     group_nero.add(&row_size);
 
     let row_curved = adw::SwitchRow::new();
-    row_curved.set_title("Gebogener Text auf Disk");
-    row_curved.set_subtitle("Titel entlang des CD-Rands krümmen");
+    row_curved.set_title("Curved Text on Disc");
+    row_curved.set_subtitle("Curve title along the CD edge");
     row_curved.set_active(state.borrow().curved_disc_text);
     group_nero.add(&row_curved);
 
     let row_crop = adw::SwitchRow::new();
-    row_crop.set_title("Schnittmarken drucken");
-    row_crop.set_subtitle("Hilfslinien für die Schere auf DIN A4");
+    row_crop.set_title("Print Crop Marks");
+    row_crop.set_subtitle("Guide lines for cutting on A4");
     row_crop.set_active(state.borrow().show_crop_marks);
     group_nero.add(&row_crop);
 
     let row_all_a4 = adw::SwitchRow::new();
-    row_all_a4.set_title("Komplett-Druck auf DIN A4");
-    row_all_a4.set_subtitle("Booklet + Inlay zusammen auf 1 Blatt drucken");
+    row_all_a4.set_title("Full Print on A4");
+    row_all_a4.set_subtitle("Print booklet + inlay together on 1 sheet");
     row_all_a4.set_active(true);
     group_nero.add(&row_all_a4);
     controls.append(&group_nero);
@@ -264,9 +264,9 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     group_style.set_title("Design &amp; Hintergrund");
 
     let preset_row = adw::ComboRow::new();
-    preset_row.set_title("Design-Vorlage");
+    preset_row.set_title("Design Preset");
     let presets = gtk::StringList::new(&[
-        "Studio Dark (Standard)",
+        "Studio Dark (Default)",
         "Nero Classic Rot",
         "Minimal Weiß (Druckersparend)",
         "Midnight Gold",
@@ -276,7 +276,7 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     group_style.add(&preset_row);
 
     let color_row = adw::ActionRow::new();
-    color_row.set_title("Hintergrund- &amp; Textfarbe");
+    color_row.set_title("Hintergrund- &amp; Text Color");
     let bg_btn = gtk::ColorDialogButton::new(Some(gtk::ColorDialog::new()));
     bg_btn.set_rgba(&gdk::RGBA::new(0.11, 0.11, 0.13, 1.0));
     bg_btn.set_valign(gtk::Align::Center);
@@ -290,8 +290,8 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     group_style.add(&color_row);
 
     let img_row = adw::ActionRow::new();
-    img_row.set_title("Cover-Grafik");
-    let btn_pick_img = gtk::Button::with_label("Bild…");
+    img_row.set_title("Cover Artwork");
+    let btn_pick_img = gtk::Button::with_label("Image…");
     btn_pick_img.set_valign(gtk::Align::Center);
     let btn_clear_img = gtk::Button::from_icon_name("edit-delete-symbolic");
     btn_clear_img.set_valign(gtk::Align::Center);
@@ -311,13 +311,13 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     controls.append(&group_style);
 
     let track_header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    let lbl_tracks = gtk::Label::new(Some("Trackliste (Inlay)"));
+    let lbl_tracks = gtk::Label::new(Some("Tracklist (Inlay)"));
     lbl_tracks.set_halign(gtk::Align::Start);
     lbl_tracks.set_hexpand(true);
     lbl_tracks.add_css_class("heading");
-    let btn_import_tracks = gtk::Button::with_label("Aus Audio-CD");
+    let btn_import_tracks = gtk::Button::with_label("Aus Audio CD");
     btn_import_tracks.set_icon_name("audio-x-generic-symbolic");
-    btn_import_tracks.set_tooltip_text(Some("Aktuelle Musiktitel aus 'Audio-CD erstellen' übernehmen"));
+    btn_import_tracks.set_tooltip_text(Some("Aktuelle Musiktitel aus 'Create Audio CD' übernehmen"));
     track_header.append(&lbl_tracks);
     track_header.append(&btn_import_tracks);
     lbl_tracks.set_halign(gtk::Align::Start);
@@ -353,7 +353,7 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
             }
         });
     }
-    let btn_print = gtk::Button::with_label("Drucken / Als PDF speichern");
+    let btn_print = gtk::Button::with_label("Print / Save as PDF");
     btn_print.add_css_class("suggested-action");
     btn_print.add_css_class("pill");
     
@@ -638,7 +638,7 @@ fn draw_cover_mm(cr: &cairo::Context, st: &CoverState, interactive: bool) {
             cr.rectangle(5.0, 5.0, w - 10.0, h - 10.0);
             let _ = cr.stroke();
 
-            // Feine Akzent-Linie links neben dem Titel
+            // Feine Akzent-Linie links neben dem Title
             cr.set_source_rgba(0.22, 0.74, 0.97, 0.9);
             cr.rectangle(st.title_pos.0, st.title_pos.1 - 3.5, 14.0, 0.7);
             let _ = cr.fill();
@@ -671,7 +671,7 @@ fn draw_cover_mm(cr: &cairo::Context, st: &CoverState, interactive: bool) {
             cr.line_to(w - 6.0, h);
             let _ = cr.stroke();
 
-            // Artist-Zeile oberhalb des Titels + Studio-Akzentlinie
+            // Artist-Zeile oberhalb des Titles + Studio-Akzentlinie
             cr.set_source_rgba(0.22, 0.74, 0.97, 0.95);
             draw_text_block(cr, &st.artist.to_uppercase(), st.title_pos.0, (st.title_pos.1 - 4.5).max(6.0), w - 26.0, "Sans Bold 2.5");
 
@@ -686,7 +686,7 @@ fn draw_cover_mm(cr: &cairo::Context, st: &CoverState, interactive: bool) {
             cr.line_to(w - 13.0, line_y);
             let _ = cr.stroke();
 
-            // Trackliste
+            // Tracklist
             cr.set_source_rgba(tr, tg, tb, 0.92);
             draw_tracklist_smart(cr, &st.tracks, st.tracks_pos.0, st.tracks_pos.1, w - 26.0);
 

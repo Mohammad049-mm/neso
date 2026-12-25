@@ -26,11 +26,11 @@ pub fn detect_optical_drive() -> Option<OpticalDrive> {
             let vendor = fs::read_to_string(format!("/sys/class/block/{}/device/vendor", sr))
                 .map_or_else(|_| String::new(), |s| s.trim().to_string());
             let model = fs::read_to_string(format!("/sys/class/block/{}/device/model", sr))
-                .map_or_else(|_| "Optisches Laufwerk".to_string(), |s| s.trim().to_string());
+                .map_or_else(|_| "Optisches Drive".to_string(), |s| s.trim().to_string());
             let name = format!("{} {}", vendor, model).trim().to_string();
             return Some(OpticalDrive {
                 device: dev_path,
-                model: if name.is_empty() { "Optisches Laufwerk".to_string() } else { name },
+                model: if name.is_empty() { "Optisches Drive".to_string() } else { name },
             });
         }
     }
@@ -40,6 +40,6 @@ pub fn detect_optical_drive() -> Option<OpticalDrive> {
 pub fn drive_subtitle(drive: &DriveState) -> String {
     match *drive.borrow() {
         Some(ref d) => format!("{} ({})", d.model, d.device),
-        None => "Kein Laufwerk gefunden".to_string(),
+        None => "No drive found".to_string(),
     }
 }

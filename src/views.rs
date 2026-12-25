@@ -14,8 +14,8 @@ pub fn check_drive_or_warn(btn: &Button, drive: &DriveState) -> bool {
     *drive.borrow_mut() = detect_optical_drive();
     if drive.borrow().is_none() {
         let dialog = AlertDialog::builder()
-            .heading("Kein Laufwerk gefunden")
-            .body("Bitte schließe ein CD-, DVD- oder Blu-ray-Laufwerk an, um fortzufahren.")
+            .heading("No drive found")
+            .body("Bitte schließe ein CD-, DVD- oder Blu-ray-Drive an, um fortzufahren.")
             .build();
         dialog.add_response("ok", "OK");
         dialog.present(btn.root().and_downcast_ref::<gtk::Window>());
@@ -37,12 +37,12 @@ pub fn simple_page(
 ) -> gtk::Widget {
     let progress = ProgressBar::builder().visible(false).opacity(0.0).can_target(false).build();
     let add_btn = Button::builder()
-        .label("Dateien hinzufügen")
+        .label("Add Files")
         .halign(gtk::Align::Center)
         .css_classes(["suggested-action", "pill"])
         .build();
 
-    // "Abbild brennen": Mit Datei-Vorschau, Geschwindigkeitswahl & Brenn-Status
+    // "Abbild burn": Mit Datei-Vorschau, Geschwindigkeitswahl & Brenn-Status
     if with_file_dialog {
         let page = PreferencesPage::new();
 
@@ -84,44 +84,44 @@ pub fn simple_page(
         let selected_path: Rc<RefCell<Option<std::path::PathBuf>>> = Rc::new(RefCell::new(None));
 
         let file_row = ActionRow::builder()
-            .title("Ausgewähltes Abbild")
-            .subtitle("Noch keine ISO-, CUE- oder TOC-Datei gewählt")
+            .title("Selected Image")
+            .subtitle("No ISO, CUE, or TOC file selected yet")
             .build();
         add_btn.set_valign(gtk::Align::Center);
-        add_btn.set_label("Datei wählen…");
+        add_btn.set_label("Select File…");
         file_row.add_suffix(&add_btn);
         select_group.add(&file_row);
 
         let drive_row = ActionRow::builder()
-            .title("Ziellaufwerk")
+            .title("Target Drive")
             .subtitle(&drive_subtitle(drive))
             .build();
         select_group.add(&drive_row);
 
-        let speed_list = StringList::new(&["Automatisch (Maximal)", "8x (Empfohlen)", "4x (Schonend)"]);
+        let speed_list = StringList::new(&["Automatic (Maximum)", "8x (Recommended)", "4x (Gentle)"]);
         let speed_dd = DropDown::builder().model(&speed_list).valign(gtk::Align::Center).build();
         let speed_row = ActionRow::builder()
-            .title("Brenngeschwindigkeit")
-            .subtitle("Niedrigere Geschwindigkeit erhöht die Lesbarkeit")
+            .title("Burn Speed")
+            .subtitle("Lower speeds improve readability")
             .build();
         speed_row.add_suffix(&speed_dd);
         select_group.add(&speed_row);
 
         let eject_sw = adw::SwitchRow::builder()
-            .title("Disc nach dem Brennen auswerfen")
+            .title("Eject disc after burning")
             .active(true)
             .build();
         select_group.add(&eject_sw);
 
         let sim_sw = adw::SwitchRow::builder()
             .title("Brenn-Simulation (Testmodus)")
-            .subtitle("Testet den Brennvorgang ohne Laufwerk / mit ausgeschaltetem Laser")
+            .subtitle("Testet den Brennvorgang ohne Drive / mit ausgeschaltetem Laser")
             .active(false)
             .build();
 
         let verify_sw = adw::SwitchRow::builder()
-            .title("Gebrannte Daten nach dem Brennen prüfen")
-            .subtitle("Liest die geschriebenen Sektoren zur Fehlerkontrolle zurück")
+            .title("Verify written data after burning")
+            .subtitle("Reads back written sectors to verify data integrity")
             .active(false)
             .build();
         select_group.add(&verify_sw);
@@ -139,7 +139,7 @@ pub fn simple_page(
         }
 
         let burn_img_btn = Button::builder()
-            .label("Abbild jetzt brennen")
+            .label("Burn Image Now")
             .halign(gtk::Align::Center)
             .margin_top(16)
             .sensitive(false)
@@ -164,7 +164,7 @@ pub fn simple_page(
             filters.append(&filter);
 
             let dialog = FileDialog::builder()
-                .title("Disc-Abbild wählen")
+                .title("Disc-Choose Image")
                 .filters(&filters)
                 .default_filter(&filter)
                 .modal(true)
@@ -183,7 +183,7 @@ pub fn simple_page(
                                 .heading("Ungültiges Dateiformat")
                                 .body("Bitte wähle ein gültiges Disc-Abbild (.iso, .cue, .toc, .bin oder .img).")
                                 .build();
-                            err.add_response("close", "Schließen");
+                            err.add_response("close", "Close");
                             err.present(root_err.as_ref());
                             return;
                         }
@@ -257,7 +257,7 @@ pub fn simple_page(
 
 
     let add_file_content = adw::ButtonContent::builder()
-        .label("Dateien hinzufügen")
+        .label("Add Files")
         .icon_name("document-new-symbolic")
         .build();
     add_btn.set_child(Some(&add_file_content));
@@ -265,7 +265,7 @@ pub fn simple_page(
     add_btn.set_hexpand(true);
 
     let fld_content = adw::ButtonContent::builder()
-        .label("Ordner hinzufügen")
+        .label("Add Folder")
         .icon_name("folder-new-symbolic")
         .build();
     let add_folder_btn = Button::builder()
@@ -273,7 +273,7 @@ pub fn simple_page(
         .hexpand(true)
         .halign(gtk::Align::Fill)
         .css_classes(["pill"])
-        .visible(title == "Daten-Projekt")
+        .visible(title == "Data Project")
         .build();
 
     let add_row = Box::builder()
@@ -286,24 +286,24 @@ pub fn simple_page(
     add_row.append(&add_folder_btn);
 
     let vol_entry = adw::EntryRow::builder()
-        .title("Disc-Bezeichnung (Volume-Label)")
+        .title("Disc Label (Volume ID)")
         .text("New Disc")
-        .visible(title == "Daten-Projekt")
+        .visible(title == "Data Project")
         .build();
 
     let header_group = PreferencesGroup::builder().title(title).description(desc).build();
     header_group.add(&add_row);
-    if title == "Daten-Projekt" {
+    if title == "Data Project" {
         header_group.add(&vol_entry);
     }
 
     let list_group = PreferencesGroup::builder()
-        .title("Disc-Kapazität &amp; Dateien")
+        .title("Disc Capacity &amp; Files")
         .visible(true)
         .build();
 
     let size_label = gtk::Label::builder()
-        .label("Belegt: 0.0 MB / 700 MB (CD)")
+        .label("Used: 0.0 MB / 700 MB (CD)")
         .halign(gtk::Align::Start)
         .margin_top(12)
         .build();
@@ -329,7 +329,7 @@ pub fn simple_page(
     level_bar.add_offset_value("full", 4700.0);
 
     let burn_btn = Button::builder()
-        .label("brennen")
+        .label("burn")
         .sensitive(false)
         .hexpand(true)
         .halign(gtk::Align::Fill)
@@ -347,7 +347,7 @@ pub fn simple_page(
     let sort_dropdown = DropDown::builder()
         .model(&sort_options)
         .selected(0)
-        .tooltip_text("Sortierung wählen")
+        .tooltip_text("Choose sort order")
         .build();
     // Festes "Sort"-Label im Button anzeigen statt den gewählten Eintrag
     if let Some(btn) = sort_dropdown.first_child().and_downcast::<gtk::ToggleButton>() {
@@ -373,10 +373,10 @@ pub fn simple_page(
     let svg_clear  = r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10"/><path d="M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5"/><path d="M4.5 4.5l.6 8.5a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8.5"/></svg>"##;
     let svg_m3u    = r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h7"/><path d="M2.5 8h7"/><path d="M2.5 11.5h4.5"/><path d="M12 11.5V5.5l2 1"/><circle cx="10.8" cy="11.5" r="1.2"/></svg>"##;
 
-    let btn_clear_all  = make_svg_btn(svg_clear,  "Alle Dateien entfernen");
-    let btn_save_pl    = make_svg_btn(svg_export, "Projekt speichern / exportieren");
-    let btn_load_pl    = make_svg_btn(svg_import, "Projekt laden / importieren");
-    let btn_export_m3u = make_svg_btn(svg_m3u,    "M3U-Playlist exportieren");
+    let btn_clear_all  = make_svg_btn(svg_clear,  "Remove all files");
+    let btn_save_pl    = make_svg_btn(svg_export, "Save / export project");
+    let btn_load_pl    = make_svg_btn(svg_import, "Load / import project");
+    let btn_export_m3u = make_svg_btn(svg_m3u,    "Export M3U playlist");
 
     sort_bar.append(&sort_dropdown);
     sort_bar.append(&btn_load_pl);
@@ -388,13 +388,13 @@ pub fn simple_page(
 
 
     let iso_btn = Button::builder()
-        .label("ISO speichern")
+        .label("Save ISO")
         .sensitive(false)
         .hexpand(true)
         .halign(gtk::Align::Fill)
         .tooltip_text("Projekt ISO-Abbilddatei auf der Festplatte sichern")
         .css_classes(["pill"])
-        .visible(title == "Daten-Projekt")
+        .visible(title == "Data Project")
         .build();
 
     let action_row_box = Box::builder()
@@ -436,9 +436,9 @@ pub fn simple_page(
             }
             let file_count = fs.borrow().files.len();
             if file_count > 0 {
-                lg.set_title(&format!("Disc-Kapazität &amp; Dateien  •  {} {}", file_count, if file_count == 1 { "Datei" } else { "Dateien" }));
+                lg.set_title(&format!("Disc Capacity &amp; Files  •  {} {}", file_count, if file_count == 1 { "Datei" } else { "Dateien" }));
             } else {
-                lg.set_title("Disc-Kapazität &amp; Dateien");
+                lg.set_title("Disc Capacity &amp; Files");
             }
 
             let (files_snapshot, playing_path_snap, total_bytes_snap) = {
@@ -529,7 +529,7 @@ pub fn simple_page(
                 lb.set_value(total_mb);
                 sl.remove_css_class("warning");
                 sl.remove_css_class("error");
-                sl.set_text(&format!("Belegt: {:.1} MB / 700 MB (CD-R)", total_mb));
+                sl.set_text(&format!("Used: {:.1} MB / 700 MB (CD-R)", total_mb));
             } else if total_mb <= 700.0 {
                 lb.set_max_value(700.0);
                 lb.set_value(total_mb);
@@ -537,13 +537,13 @@ pub fn simple_page(
                 sl.add_css_class("warning");
                 sl.set_text(&format!("Fast voll: {:.1} MB / 700 MB (CD-R)", total_mb));
             } else if st_tracks.is_some() {
-                // Audio-CD ist immer auf 700 MB (80 Min.) begrenzt
+                // Audio CD ist immer auf 700 MB (80 Min.) begrenzt
                 lb.set_max_value(700.0);
                 lb.set_value(700.0);
                 sl.remove_css_class("warning");
                 sl.add_css_class("error");
                 sl.set_text(&format!(
-                    "{:.1} MB — Übersteigt Audio-CD-Limit (700 MB / 80 Min.)!",
+                    "{:.1} MB — Übersteigt Audio CD-Limit (700 MB / 80 Min.)!",
                     total_mb
                 ));
             } else if total_mb <= 4700.0 {
@@ -551,19 +551,19 @@ pub fn simple_page(
                 lb.set_value(total_mb);
                 sl.remove_css_class("warning");
                 sl.remove_css_class("error");
-                sl.set_text(&format!("Belegt: {:.2} GB / 4.7 GB (DVD)", total_mb / 1024.0));
+                sl.set_text(&format!("Used: {:.2} GB / 4.7 GB (DVD)", total_mb / 1024.0));
             } else if total_mb <= 8500.0 {
                 lb.set_max_value(8500.0);
                 lb.set_value(total_mb);
                 sl.remove_css_class("warning");
                 sl.remove_css_class("error");
-                sl.set_text(&format!("Belegt: {:.2} GB / 8.5 GB (DVD-DL)", total_mb / 1024.0));
+                sl.set_text(&format!("Used: {:.2} GB / 8.5 GB (DVD-DL)", total_mb / 1024.0));
             } else if total_mb <= 25000.0 {
                 lb.set_max_value(25000.0);
                 lb.set_value(total_mb);
                 sl.remove_css_class("warning");
                 sl.remove_css_class("error");
-                sl.set_text(&format!("Belegt: {:.2} GB / 25 GB (Blu-ray)", total_mb / 1024.0));
+                sl.set_text(&format!("Used: {:.2} GB / 25 GB (Blu-ray)", total_mb / 1024.0));
             } else {
                 lb.set_max_value(25000.0);
                 lb.set_value(25000.0);
@@ -627,7 +627,7 @@ pub fn simple_page(
         filters.append(&filter);
 
         let dialog = FileDialog::builder()
-            .title("M3U-Playlist exportieren")
+            .title("Export M3U playlist")
             .initial_name("playlist.m3u")
             .filters(&filters)
             .modal(true)
@@ -742,16 +742,16 @@ pub fn simple_page(
         });
     }
 
-    let burn_opts_group = PreferencesGroup::builder().title("Brenn-Optionen").build();
+    let burn_opts_group = PreferencesGroup::builder().title("Burn Options").build();
     let proj_sim_sw = adw::SwitchRow::builder()
         .title("Brenn-Simulation (Testmodus)")
-        .subtitle("Testet den Brennvorgang ohne Laufwerk / mit ausgeschaltetem Laser")
+        .subtitle("Testet den Brennvorgang ohne Drive / mit ausgeschaltetem Laser")
         .active(false)
         .build();
 
     let proj_verify_sw = adw::SwitchRow::builder()
-        .title("Gebrannte Daten nach dem Brennen prüfen")
-        .subtitle("Überprüft die geschriebene Disc direkt nach dem Brennen")
+        .title("Verify written data after burning")
+        .subtitle("Checks the written disc immediately after burning")
         .active(false)
         .build();
     burn_opts_group.add(&proj_verify_sw);
@@ -927,7 +927,7 @@ pub fn device_page(
     page.add(&hero_group);
 
     let group = PreferencesGroup::builder().title(title).description(desc).build();
-    group.add(&ActionRow::builder().title("Laufwerk").subtitle(&drive_subtitle(drive)).build());
+    group.add(&ActionRow::builder().title("Drive").subtitle(&drive_subtitle(drive)).build());
 
     let dropdown = if let Some(opt_title) = options_title {
         let list = StringList::new(options);
@@ -987,32 +987,32 @@ pub fn device_page(
 pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget {
     let page = PreferencesPage::new();
 
-    // Bereich 1: Aus Dateien & Ordnern ein ISO erstellen
+    // Bereich 1: Aus Dateien & Ordnern ein Create ISO
     let files_group = PreferencesGroup::builder()
         .title("ISO aus Dateien &amp; Ordnern erstellen")
-        .description("Stelle Dateien oder ganze Ordner zu einem ISO-9660/Joliet-Abbild zusammen.")
+        .description("Combine files or entire folders into an ISO-9660/Joliet image.")
         .build();
 
     let vol_entry = adw::EntryRow::builder()
-        .title("Disc-Bezeichnung (Volume-Label)")
+        .title("Disc Label (Volume ID)")
         .text("New ISO")
         .build();
     files_group.add(&vol_entry);
 
     let info_row = ActionRow::builder()
-        .title("Ausgewählte Elemente")
-        .subtitle("Noch keine Dateien oder Ordner gewählt")
+        .title("Selected Items")
+        .subtitle("No files or folders selected yet")
         .build();
     files_group.add(&info_row);
 
     let items: Rc<RefCell<Vec<(String, std::path::PathBuf)>>> = Rc::new(RefCell::new(Vec::new()));
     let progress = ProgressBar::builder().visible(false).opacity(0.0).can_target(false).build();
 
-    let btn_add_files = Button::builder().label("Dateien wählen").css_classes(["pill"]).build();
-    let btn_add_folder = Button::builder().label("Ordner wählen").css_classes(["pill"]).build();
+    let btn_add_files = Button::builder().label("Select Files").css_classes(["pill"]).build();
+    let btn_add_folder = Button::builder().label("Select Folder").css_classes(["pill"]).build();
     let btn_clear = Button::builder().icon_name("edit-clear-all-symbolic").css_classes(["flat"]).tooltip_text("Liste leeren").build();
     let btn_save_iso = Button::builder()
-        .label("ISO-Datei erstellen")
+        .label("Create ISO File")
         .css_classes(["suggested-action", "pill"])
         .sensitive(false)
         .build();
@@ -1077,7 +1077,7 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
         let (it, ir, bs) = (items.clone(), info_row.clone(), btn_save_iso.clone());
         btn_clear.connect_clicked(move |_| {
             it.borrow_mut().clear();
-            ir.set_subtitle("Noch keine Dateien oder Ordner gewählt");
+            ir.set_subtitle("No files or folders selected yet");
             bs.set_sensitive(false);
         });
     }
@@ -1125,15 +1125,15 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
     files_group.add(&crate::burn_anim::create_burn_animation(&progress));
     page.add(&files_group);
 
-    // Bereich 2: Eingelegte Disc als ISO sichern
+    // Bereich 2: Save Inserted Disc as ISO
     let disc_group = PreferencesGroup::builder()
-        .title("Eingelegte Disc als ISO sichern")
-        .description("Liest eine eingelegte CD, DVD oder Blu-ray als ISO-Datei aus.")
+        .title("Save Inserted Disc as ISO")
+        .description("Reads an inserted CD, DVD, or Blu-ray into an ISO file.")
         .build();
-    disc_group.add(&ActionRow::builder().title("Laufwerk").subtitle(&drive_subtitle(drive)).build());
+    disc_group.add(&ActionRow::builder().title("Drive").subtitle(&drive_subtitle(drive)).build());
 
     let btn_dump_disc = Button::builder()
-        .label("Disc als ISO sichern")
+        .label("Save Disc as ISO")
         .halign(gtk::Align::Center)
         .margin_top(14)
         .css_classes(["suggested-action", "pill"])
@@ -1144,7 +1144,7 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
         if !check_drive_or_warn(btn, &d_d) { return; }
         let Some(drv) = d_d.borrow().clone() else { return };
         let dialog = FileDialog::builder()
-            .title("New als ISO speichern")
+            .title("New als Save ISO")
             .initial_name("New.iso")
             .modal(true)
             .build();
