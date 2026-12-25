@@ -35,7 +35,7 @@ pub fn simple_page(
     msg: &str,
     with_file_dialog: bool,
 ) -> gtk::Widget {
-    let progress = ProgressBar::builder().visible(false).margin_top(16).build();
+    let progress = ProgressBar::builder().visible(false).opacity(0.0).can_target(false).build();
     let add_btn = Button::builder()
         .label("Dateien hinzufügen")
         .halign(gtk::Align::Center)
@@ -52,30 +52,27 @@ pub fn simple_page(
             .margin_top(6)
             .margin_bottom(14)
             .build();
-        let hero_img = gtk::Image::builder()
-            .icon_name(icon)
-            .pixel_size(28)
-            .css_classes(["hero-icon"])
-            .build();
-        let title_box = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(4)
-            .valign(gtk::Align::Center)
-            .build();
-        let h_title = gtk::Label::builder()
-            .label(title)
-            .xalign(0.0)
-            .css_classes(["title-2"])
-            .build();
-        let h_desc = gtk::Label::builder()
-            .label(desc)
-            .xalign(0.0)
-            .css_classes(["dim-label"])
-            .build();
-        title_box.append(&h_title);
-        title_box.append(&h_desc);
+        let png_path = match icon {
+            "folder-open-symbolic" => "data/Icons/data-project.png",
+            "audio-x-generic-symbolic" => "data/Icons/audio-cd.png",
+            "camera-video-symbolic" => "data/Icons/video-dvd.png",
+            "media-optical-symbolic" => "data/Icons/iso-burn.png",
+            _ => "",
+        };
+        let hero_img = if !png_path.is_empty() {
+            if let Ok(pb) = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(png_path, 72, 72, true) {
+                let tex = gtk::gdk::Texture::for_pixbuf(&pb);
+                let img = gtk::Image::from_paintable(Some(&tex));
+                img.set_pixel_size(72);
+                img
+            } else {
+                gtk::Image::builder().icon_name(icon).pixel_size(52).css_classes(["hero-icon"]).build()
+            }
+        } else {
+            gtk::Image::builder().icon_name(icon).pixel_size(52).css_classes(["hero-icon"]).build()
+        };
+        header_box.set_halign(gtk::Align::Center);
         header_box.append(&hero_img);
-        header_box.append(&title_box);
         let hero_group = PreferencesGroup::new();
         hero_group.add(&header_box);
         page.add(&hero_group);
@@ -158,14 +155,38 @@ pub fn simple_page(
             toasts.clone(),
         );
         add_btn.connect_clicked(move |button| {
-            let dialog = FileDialog::builder().title("Disc-Abbild wählen").modal(true).build();
+            let filter = gtk::FileFilter::new();
+            filter.set_name(Some("Disc-Abbilder (ISO, CUE, TOC, BIN, IMG)"));
+            for pat in ["*.iso", "*.ISO", "*.cue", "*.CUE", "*.toc", "*.TOC", "*.bin", "*.BIN", "*.img", "*.IMG"] {
+                filter.add_pattern(pat);
+            }
+            let filters = gtk::gio::ListStore::new::<gtk::FileFilter>();
+            filters.append(&filter);
+
+            let dialog = FileDialog::builder()
+                .title("Disc-Abbild wählen")
+                .filters(&filters)
+                .default_filter(&filter)
+                .modal(true)
+                .build();
             let root = button.root().and_downcast::<gtk::Window>();
-            let (sp_in, fr_in, bb_in, dr_in, d_in, t_in) = (
+            let root_err = root.clone();
+            let (sp_in, fr_in, bb_in, dr_in, d_in, _t_in) = (
                 sp_sel.clone(), fr_sel.clone(), bb_sel.clone(), dr_sel.clone(), d_sel.clone(), t_sel.clone(),
             );
             dialog.open(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
                 if let Ok(file) = res {
                     if let Some(path) = file.path() {
+                        let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+                        if !["iso", "cue", "toc", "bin", "img"].contains(&ext.as_str()) {
+                            let err = AlertDialog::builder()
+                                .heading("Ungültiges Dateiformat")
+                                .body("Bitte wähle ein gültiges Disc-Abbild (.iso, .cue, .toc, .bin oder .img).")
+                                .build();
+                            err.add_response("close", "Schließen");
+                            err.present(root_err.as_ref());
+                            return;
+                        }
                         let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
                         let size_mb = std::fs::metadata(&path).map(|m| m.len() as f64 / 1_048_576.0).unwrap_or(0.0);
                         let medium = if size_mb > 700.0 { "DVD / Blu-ray erforderlich" } else { "Passt auf CD-R (700 MB)" };
@@ -175,7 +196,6 @@ pub fn simple_page(
                         dr_in.set_subtitle(&drive_subtitle(&d_in));
                         *sp_in.borrow_mut() = Some(path);
                         bb_in.set_sensitive(true);
-                        t_in.add_toast(Toast::new(&format!("Abbild '{}' bereit zum Brennen", name)));
                     }
                 }
             });
@@ -267,7 +287,7 @@ pub fn simple_page(
 
     let vol_entry = adw::EntryRow::builder()
         .title("Disc-Bezeichnung (Volume-Label)")
-        .text("New-Disc")
+        .text("New Disc")
         .visible(title == "Daten-Projekt")
         .build();
 
@@ -293,13 +313,23 @@ pub fn simple_page(
         .value(0.0)
         .margin_top(6)
         .build();
+    level_bar.remove_offset_value(Some(gtk::LEVEL_BAR_OFFSET_LOW));
+    level_bar.remove_offset_value(Some(gtk::LEVEL_BAR_OFFSET_HIGH));
+    level_bar.remove_offset_value(Some(gtk::LEVEL_BAR_OFFSET_FULL));
+    let lb_css = gtk::CssProvider::new();
+    lb_css.load_from_string(
+        "levelbar block.filled, levelbar block.low, levelbar block.high, levelbar block.full { background-image: linear-gradient(90deg, #0ea5e9, #38bdf8); background-color: #38bdf8; border-color: #38bdf8; border-radius: 99px; } levelbar block.empty { background-color: rgba(255,255,255,0.08); border-color: transparent; border-radius: 99px; }"
+    );
+    if let Some(display) = gtk::gdk::Display::default() {
+        gtk::style_context_add_provider_for_display(&display, &lb_css, gtk::STYLE_PROVIDER_PRIORITY_USER);
+    }
     level_bar.set_max_value(4700.0);
     level_bar.add_offset_value("low", 630.0);
     level_bar.add_offset_value("high", 700.0);
     level_bar.add_offset_value("full", 4700.0);
 
     let burn_btn = Button::builder()
-        .label("Projekt jetzt brennen")
+        .label("brennen")
         .sensitive(false)
         .hexpand(true)
         .halign(gtk::Align::Fill)
@@ -327,20 +357,20 @@ pub fn simple_page(
         .css_classes(["flat"])
         .build();
     let btn_save_pl = Button::builder()
-        .icon_name("document-save-symbolic")
+        .child(&adw::ButtonContent::builder().icon_name("media-floppy-symbolic").label("Sichern").build())
         .tooltip_text("Playlist speichern (.m3u)")
         .css_classes(["flat"])
         .visible(title == "Audio-CD erstellen")
         .build();
     let btn_load_pl = Button::builder()
-        .icon_name("document-open-symbolic")
+        .child(&adw::ButtonContent::builder().icon_name("view-list-symbolic").label("Laden").build())
         .tooltip_text("Playlist laden (.m3u)")
         .css_classes(["flat"])
         .visible(title == "Audio-CD erstellen")
         .build();
 
     let btn_export_m3u = Button::builder()
-        .label("M3U exportieren")
+        .child(&adw::ButtonContent::builder().icon_name("audio-x-generic-symbolic").label("M3U").build())
         .tooltip_text("Als M3U-Playlist für CD / Autoradio exportieren")
         .css_classes(["flat"])
         .visible(title == "Audio-CD erstellen")
@@ -353,8 +383,7 @@ pub fn simple_page(
     sort_bar.append(&btn_clear_all);
     list_group.set_header_suffix(Some(&sort_bar));
 
-    list_group.add(&size_label);
-    list_group.add(&level_bar);
+
     let iso_btn = Button::builder()
         .label("ISO speichern")
         .sensitive(false)
@@ -368,13 +397,12 @@ pub fn simple_page(
     let action_row_box = Box::builder()
         .orientation(Orientation::Horizontal)
         .spacing(12)
-        .halign(gtk::Align::Center)
+        .halign(gtk::Align::End)
         .margin_top(14)
         .build();
     burn_btn.set_margin_top(0);
     action_row_box.append(&burn_btn);
     action_row_box.append(&iso_btn);
-    list_group.add(&action_row_box);
     list_group.add(&progress);
     list_group.add(&crate::burn_anim::create_burn_animation(&progress));
 
@@ -402,6 +430,12 @@ pub fn simple_page(
         Rc::new(move || {
             for old_row in rows_ref.borrow_mut().drain(..) {
                 lg.remove(&old_row);
+            }
+            let file_count = fs.borrow().files.len();
+            if file_count > 0 {
+                lg.set_title(&format!("Disc-Kapazität &amp; Dateien  •  {} {}", file_count, if file_count == 1 { "Datei" } else { "Dateien" }));
+            } else {
+                lg.set_title("Disc-Kapazität &amp; Dateien");
             }
 
             let (files_snapshot, playing_path_snap, total_bytes_snap) = {
@@ -499,21 +533,41 @@ pub fn simple_page(
                 sl.remove_css_class("error");
                 sl.add_css_class("warning");
                 sl.set_text(&format!("Fast voll: {:.1} MB / 700 MB (CD-R)", total_mb));
+            } else if st_tracks.is_some() {
+                // Audio-CD ist immer auf 700 MB (80 Min.) begrenzt
+                lb.set_max_value(700.0);
+                lb.set_value(700.0);
+                sl.remove_css_class("warning");
+                sl.add_css_class("error");
+                sl.set_text(&format!(
+                    "{:.1} MB — Übersteigt Audio-CD-Limit (700 MB / 80 Min.)!",
+                    total_mb
+                ));
             } else if total_mb <= 4700.0 {
                 lb.set_max_value(4700.0);
                 lb.set_value(total_mb);
                 sl.remove_css_class("warning");
-                sl.add_css_class("error");
-                sl.set_text(&format!(
-                    "⚠️ {:.1} MB — Übersteigt CD (700 MB), DVD (4.7 GB) erforderlich!",
-                    total_mb
-                ));
+                sl.remove_css_class("error");
+                sl.set_text(&format!("Belegt: {:.2} GB / 4.7 GB (DVD)", total_mb / 1024.0));
+            } else if total_mb <= 8500.0 {
+                lb.set_max_value(8500.0);
+                lb.set_value(total_mb);
+                sl.remove_css_class("warning");
+                sl.remove_css_class("error");
+                sl.set_text(&format!("Belegt: {:.2} GB / 8.5 GB (DVD-DL)", total_mb / 1024.0));
+            } else if total_mb <= 25000.0 {
+                lb.set_max_value(25000.0);
+                lb.set_value(total_mb);
+                sl.remove_css_class("warning");
+                sl.remove_css_class("error");
+                sl.set_text(&format!("Belegt: {:.2} GB / 25 GB (Blu-ray)", total_mb / 1024.0));
             } else {
                 lb.set_max_value(25000.0);
-                lb.set_value(total_mb.min(25000.0));
+                lb.set_value(25000.0);
+                sl.remove_css_class("warning");
                 sl.add_css_class("error");
                 sl.set_text(&format!(
-                    "⚠️ {:.2} GB — Blu-ray (25 GB) erforderlich!",
+                    "{:.2} GB — Übersteigt Blu-ray-Limit (25 GB)!",
                     total_mb / 1024.0
                 ));
             }
@@ -644,7 +698,7 @@ pub fn simple_page(
     add_btn.connect_clicked(move |button| {
         let dialog = FileDialog::builder().title(&toast_msg).modal(true).build();
         let root = button.root().and_downcast::<gtk::Window>();
-        let (t_in, fs_in, ref_in) = (t.clone(), fs_c.clone(), ref_c.clone());
+        let (_t_in, fs_in, ref_in) = (t.clone(), fs_c.clone(), ref_c.clone());
 
         dialog.open_multiple(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
             if let Ok(files) = res {
@@ -659,10 +713,8 @@ pub fn simple_page(
                     }
                 }
                 if !new_items.is_empty() {
-                    let count = new_items.len();
                     { fs_in.borrow_mut().add_files(new_items); }
                     ref_in();
-                    t_in.add_toast(Toast::new(&format!("{} Datei(en) hinzugefügt", count)));
                 }
             }
         });
@@ -738,8 +790,8 @@ pub fn simple_page(
         if is_sim {
             args.extend(["-dummy".into(), "on".into()]);
         }
-        args.push("-map".into());
         for item in &fs_burn.borrow().files {
+            args.push("-map".into());
             args.push(item.path.to_string_lossy().to_string());
             args.push(format!("/{}", item.name));
         }
@@ -802,7 +854,24 @@ pub fn simple_page(
     page.add(&header_group);
     page.add(&burn_opts_group);
     page.add(&list_group);
-    page.upcast()
+
+    let bottom_bar = Box::builder()
+        .orientation(Orientation::Vertical)
+        .spacing(8)
+        .margin_start(24)
+        .margin_end(24)
+        .margin_top(10)
+        .margin_bottom(14)
+        .build();
+    bottom_bar.append(&size_label);
+    bottom_bar.append(&level_bar);
+    action_row_box.set_margin_top(6);
+    bottom_bar.append(&action_row_box);
+
+    let toolbar_view = adw::ToolbarView::new();
+    toolbar_view.set_content(Some(&page));
+    toolbar_view.add_bottom_bar(&bottom_bar);
+    toolbar_view.upcast()
 }
 
 pub fn device_page(
@@ -831,12 +900,26 @@ pub fn device_page(
     } else {
         &["hero-icon"]
     };
-    let hero_img = gtk::Image::builder()
-        .icon_name(if destructive { "user-trash-symbolic" } else { "media-optical-symbolic" })
-        .pixel_size(52)
-        .halign(gtk::Align::Fill)
-        .css_classes([if destructive { "error" } else { "accent" }])
-        .build();
+    let png_path = if destructive {
+        "data/Icons/CD Earse.png"
+    } else if title.contains("rippen") {
+        "data/Icons/Rip CD.png"
+    } else {
+        "data/Icons/Clone disc.png"
+    };
+    let hero_img = if let Ok(pb) = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(png_path, 72, 72, true) {
+        let tex = gtk::gdk::Texture::for_pixbuf(&pb);
+        let img = gtk::Image::from_paintable(Some(&tex));
+        img.set_pixel_size(72);
+        img.set_halign(gtk::Align::Center);
+        img
+    } else {
+        gtk::Image::builder()
+            .icon_name(if destructive { "user-trash-symbolic" } else { "media-optical-symbolic" })
+            .pixel_size(52)
+            .halign(gtk::Align::Center)
+            .build()
+    };
     hero_group.add(&hero_img);
     page.add(&hero_group);
 
@@ -854,7 +937,7 @@ pub fn device_page(
         None
     };
 
-    let progress = ProgressBar::builder().visible(false).margin_top(14).build();
+    let progress = ProgressBar::builder().visible(false).opacity(0.0).build();
     let style = if destructive { "destructive-action" } else { "suggested-action" };
     let btn = Button::builder()
         .label(btn_label)
@@ -909,7 +992,7 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
 
     let vol_entry = adw::EntryRow::builder()
         .title("Disc-Bezeichnung (Volume-Label)")
-        .text("New-ISO")
+        .text("New ISO")
         .build();
     files_group.add(&vol_entry);
 
@@ -920,7 +1003,7 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
     files_group.add(&info_row);
 
     let items: Rc<RefCell<Vec<(String, std::path::PathBuf)>>> = Rc::new(RefCell::new(Vec::new()));
-    let progress = ProgressBar::builder().visible(false).margin_top(12).build();
+    let progress = ProgressBar::builder().visible(false).opacity(0.0).can_target(false).build();
 
     let btn_add_files = Button::builder().label("Dateien wählen").css_classes(["pill"]).build();
     let btn_add_folder = Button::builder().label("Ordner wählen").css_classes(["pill"]).build();
@@ -1034,7 +1117,6 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
         });
     }
 
-    files_group.set_header_suffix(Some(&btn_clear));
     files_group.add(&btn_box);
     files_group.add(&progress);
     files_group.add(&crate::burn_anim::create_burn_animation(&progress));
@@ -1048,13 +1130,13 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
     disc_group.add(&ActionRow::builder().title("Laufwerk").subtitle(&drive_subtitle(drive)).build());
 
     let dump_content = Box::new(Orientation::Horizontal, 8);
-    dump_content.append(&gtk::Image::from_icon_name("document-save-symbolic"));
+    dump_content.append(&gtk::Image::from_icon_name("media-optical-symbolic"));
     dump_content.append(&gtk::Label::new(Some("Disc als ISO sichern")));
     let btn_dump_disc = Button::builder()
         .child(&dump_content)
         .halign(gtk::Align::Center)
-        .margin_top(12)
-        .css_classes(["pill"])
+        .margin_top(14)
+        .css_classes(["suggested-action", "pill"])
         .build();
 
     let (t_d, d_d, pr_d) = (toasts.clone(), drive.clone(), progress.clone());
@@ -1062,8 +1144,8 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
         if !check_drive_or_warn(btn, &d_d) { return; }
         let Some(drv) = d_d.borrow().clone() else { return };
         let dialog = FileDialog::builder()
-            .title("Disc-Backup als ISO speichern")
-            .initial_name("Disc-Backup.iso")
+            .title("New als ISO speichern")
+            .initial_name("New.iso")
             .modal(true)
             .build();
         let root = btn.root().and_downcast::<gtk::Window>();
@@ -1071,11 +1153,14 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
         dialog.save(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
             if let Ok(file) = res {
                 if let Some(out_path) = file.path() {
+                    let _ = std::fs::remove_file(&out_path);
                     let args = vec![
                         "-indev".into(), drv.device.clone(),
                         "-outdev".into(), out_path.to_string_lossy().to_string(),
                         "-blank".into(), "as_needed".into(),
-                        "-clone".into(), "/".into(), "/".into(),
+                        "-joliet".into(), "on".into(),
+                        "-rockridge".into(), "on".into(),
+                        "-clone".into(), "/*".into(), "/".into(),
                         "-commit".into(),
                     ];
                     run_xorriso(args, pr_in.clone(), b_in.clone(), t_in.clone(), "Disc erfolgreich als ISO gesichert!");

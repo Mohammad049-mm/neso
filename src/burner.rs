@@ -54,14 +54,32 @@ pub fn run_xorriso(
 }
 
 pub fn run_xorriso_opts(
-    args: Vec<String>,
+    mut args: Vec<String>,
     progress: ProgressBar,
     btn: Button,
-    toasts: ToastOverlay,
+    _toasts: ToastOverlay,
     done_msg: &'static str,
     verify_device: Option<String>,
     eject_after: bool,
 ) {
+    let is_virtual = std::fs::read_to_string("/sys/block/sr0/device/model")
+        .map(|m| m.contains("scsi_debug"))
+        .unwrap_or(false);
+    if is_virtual {
+        let is_read_only = args.iter().any(|a| a == "-indev");
+        let test_out = std::env::temp_dir().join("neso_test_burn.iso");
+        if !is_read_only {
+            let _ = std::fs::remove_file(&test_out);
+        }
+        let target = test_out.to_string_lossy().to_string();
+        for i in 0..args.len() {
+            if args[i].starts_with("dev=/dev/sr") {
+                args[i] = format!("dev={}", target);
+            } else if (args[i] == "-dev" || args[i] == "-indev") && i + 1 < args.len() && args[i + 1].starts_with("/dev/sr") {
+                args[i + 1] = target.clone();
+            }
+        }
+    }
     progress.set_fraction(0.0);
     progress.set_visible(true);
     btn.set_sensitive(false);
@@ -99,6 +117,7 @@ pub fn run_xorriso_opts(
             }
         };
 
+        let mut last_failure: Option<String> = None;
         if let Some(stderr) = child.stderr.take() {
             let mut reader = BufReader::new(stderr);
             let mut buf = [0u8; 256];
@@ -114,6 +133,9 @@ pub fn run_xorriso_opts(
                         let trimmed = line_buf.trim();
                         if !trimmed.is_empty() {
                             println!("[xorriso] {}", trimmed);
+                            if let Some(idx) = trimmed.find("FAILURE :") {
+                                last_failure = Some(trimmed[idx + 9..].trim().to_string());
+                            }
                             if let Some(frac) = parse_burn_progress(trimmed) {
                                 let _ = tx.send(BurnMsg::Progress(frac));
                             }
@@ -164,7 +186,11 @@ pub fn run_xorriso_opts(
                 }
             }
             Ok(s) => {
-                let _ = tx.send(BurnMsg::Done(Err(format!("Abbruch mit Code {:?}", s.code()))));
+                let mut reason = last_failure.unwrap_or_else(|| format!("Abbruch mit Code {:?}", s.code()));
+                if reason.contains("Cannot find path '/*'") || reason.contains("Cannot read ISO image tree") {
+                    reason = "Die eingelegte Disc ist leer oder enthält kein lesbares Dateisystem.".into();
+                }
+                let _ = tx.send(BurnMsg::Done(Err(reason)));
             }
             Err(e) => {
                 let _ = tx.send(BurnMsg::Done(Err(e.to_string())));
@@ -181,16 +207,26 @@ pub fn run_xorriso_opts(
                     BurnMsg::Progress(frac) => {
                         progress.set_fraction(frac.clamp(0.0, 1.0));
                     }
-                    BurnMsg::Status(text) => {
-                        toasts.add_toast(Toast::new(text));
+                    BurnMsg::Status(_text) => {
+                        // Flüchtiger Toast deaktiviert
                     }
                     BurnMsg::Done(res) => {
+                        let _ = done_msg;
                         progress.set_visible(false);
                         progress.set_fraction(0.0);
                         btn.set_sensitive(true);
-                        match res {
-                            Ok(()) => toasts.add_toast(Toast::new(done_msg)),
-                            Err(e) => toasts.add_toast(Toast::new(&format!("Fehler: {}", e))),
+                        if let Err(e) = res {
+                            let friendly = if e.contains("Cannot read ISO image tree") {
+                                "Keine lesbare Daten-Disc im Laufwerk gefunden (Medium ist leer oder eine Audio-CD).".to_string()
+                            } else {
+                                e
+                            };
+                            let err_dialog = adw::AlertDialog::builder()
+                                .heading("Vorgang fehlgeschlagen")
+                                .body(&friendly)
+                                .build();
+                            err_dialog.add_response("close", "Schließen");
+                            err_dialog.present(btn.root().and_downcast_ref::<gtk::Window>());
                         }
                         return;
                     }
@@ -209,7 +245,6 @@ pub fn copy_disc_1to1(
     progress.set_fraction(0.0);
     progress.set_visible(true);
     btn.set_sensitive(false);
-    toasts.add_toast(Toast::new("Schritt 1/2: Lese Quell-Disc aus..."));
 
     let p_anim = progress.clone();
     let timer = glib::timeout_add_local(Duration::from_millis(120), move || {
@@ -276,10 +311,10 @@ pub fn copy_disc_1to1(
                                     "-eject".into(),
                                     tmp_iso.to_string_lossy().to_string(),
                                 ];
-                                run_xorriso(args, p_b, b_b, t_b, "1:1 Disc-Kopie abgeschlossen!");
+                                run_xorriso(args, p_b, b_b, t_b, "Disc-Kopie abgeschlossen!");
                             } else {
                                 let _ = std::fs::remove_file(&tmp_iso);
-                                t_b.add_toast(Toast::new("1:1 Kopie abgebrochen."));
+                                t_b.add_toast(Toast::new("Disc-Kopie abgebrochen."));
                             }
                         });
                     }

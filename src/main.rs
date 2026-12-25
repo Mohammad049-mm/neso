@@ -12,11 +12,11 @@ use adw::{
     StyleManager, Toast, ToastOverlay, ToolbarView,
 };
 use drive::detect_optical_drive;
+use drive::DriveState;
 use gtk::{
     gdk, Box, Button, CssProvider, Image, Label, ListBox, ListBoxRow, Orientation, SelectionMode,
     Stack, StackTransitionType,
 };
-use drive::DriveState;
 use std::cell::RefCell;
 use std::process::Command;
 use std::rc::Rc;
@@ -36,107 +36,203 @@ fn load_css() {
     let provider = CssProvider::new();
     provider.load_from_string(
         "
-@define-color accent_color #ff642e;
-@define-color accent_bg_color #ff642e;
+@define-color accent_color #38bdf8;
+@define-color accent_bg_color #38bdf8;
 @define-color accent_fg_color #ffffff;
-@define-color window_bg_color #18171a;
-@define-color view_bg_color #18171a;
-@define-color headerbar_bg_color #1f1e22;
-@define-color card_bg_color #232126;
 
-button {
-    transition: all 180ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+/* Transparenz für echtes OS-Background-Blur */
+@define-color window_bg_color rgba(18, 19, 24, 0.97);
+@define-color view_bg_color rgba(18, 18, 22, 0.0);
+@define-color headerbar_bg_color rgba(24, 24, 29, 0.45);
+@define-color headerbar_backdrop_color rgba(20, 20, 24, 0.35);
+@define-color card_bg_color rgba(32, 34, 42, 0.96);
+@define-color card_fg_color #ffffff;
+@define-color sidebar_bg_color rgba(13, 14, 18, 0.96);
+@define-color sidebar_backdrop_color rgba(13, 14, 18, 0.96);
+@define-color secondary_sidebar_bg_color rgba(13, 14, 18, 0.96);
+
+window.background {
+    background-color: @window_bg_color;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
 }
-button:hover:not(:disabled) {
-    transform: translateY(-1px);
-}
-button:active:not(:disabled) {
-    transform: scale(0.97);
-}
-button.suggested-action {
-    background-image: linear-gradient(135deg, #ff642e 0%, #ff8547 100%);
-    color: #ffffff;
-    font-weight: 700;
-    box-shadow: 0 4px 14px rgba(255, 100, 46, 0.28);
-}
-button.suggested-action:disabled {
-    background-image: none;
-    background-color: rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.35);
+
+headerbar {
+    background-color: transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: none;
 }
-levelbar block.filled.low,
-levelbar block.filled.high {
-    background-color: #ff642e;
+
+.glass-sidebar,
+.glass-sidebar > box,
+.glass-sidebar viewport,
+.glass-sidebar list {
+    background-color: transparent;
+    background-image: none;
 }
-levelbar block.filled.full {
-    background-color: #ff3b30;
+
+navigation-split-view > widget:first-child {
+    background-color: rgba(13, 14, 18, 0.96);
+    border-right: 1px solid rgba(255, 255, 255, 0.10);
 }
-.sidebar-section {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.42);
-    margin: 12px 16px 4px 16px;
+
+.navigation-sidebar {
+    background-color: transparent;
 }
-@keyframes sidebar-icon-pulse {
-    0%   { -gtk-icon-transform: scale(1.0); }
-    50%  { -gtk-icon-transform: scale(1.15); }
-    100% { -gtk-icon-transform: scale(1.0); }
-}
+
 .navigation-sidebar row {
     border-radius: 10px;
-    margin: 2px 10px;
-    padding: 2px 4px;
-    transition: all 150ms ease;
+    margin: 3px 10px;
+    padding: 3px 6px;
+    border: 1px solid transparent;
+    transition: all 180ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
+
 .navigation-sidebar row:hover:not(:selected) {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.08);
 }
+
 .navigation-sidebar row:selected {
-    background-color: rgba(255, 100, 46, 0.14);
+    background-image: linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0.08) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
+
 .nav-icon {
-    color: rgba(255, 255, 255, 0.62);
+    color: rgba(255, 255, 255, 0.65);
     transition: color 150ms ease;
 }
+
 .navigation-sidebar row:selected .nav-icon {
-    color: #ff642e;
+    color: #7dd3fc;
 }
+
 .nav-label {
     font-weight: 500;
     font-size: 13.5px;
     color: rgba(255, 255, 255, 0.78);
 }
+
 .navigation-sidebar row:selected .nav-label {
     font-weight: 600;
     color: #ffffff;
 }
+
+preferencesgroup > box > list,
+.card {
+    background-color: rgba(32, 34, 42, 0.96);
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+entry, button:not(.suggested-action):not(.destructive-action):not(.circular) {
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    transition: all 180ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+button:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.18);
+    transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+button.suggested-action {
+    background-image: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+button.suggested-action:hover:not(:disabled) {
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+button.suggested-action:disabled {
+    background-image: none;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.30);
+    box-shadow: none;
+}
+
+button.destructive-action {
+    background-image: linear-gradient(135deg, #e53935 0%, #ff5252 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(229, 57, 53, 0.35);
+}
+
+levelbar trough {
+    background-color: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 2px;
+}
+
+levelbar block.filled.low,
+levelbar block.filled.high {
+    background-image: linear-gradient(90deg, #38bdf8 0%, #60a5fa 100%);
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+}
+
+levelbar block.filled.full {
+    background-color: #ff3b30;
+}
+
 .badge {
-    background-color: rgba(255, 100, 46, 0.16);
-    color: #ff8a5c;
-    border: 1px solid rgba(255, 100, 46, 0.35);
+    background-color: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
     border-radius: 999px;
     padding: 2px 8px;
     font-size: 11px;
     font-weight: 700;
 }
-@keyframes spin {
-    from { -gtk-icon-transform: rotate(0deg); }
-    to   { -gtk-icon-transform: rotate(360deg); }
+
+
+.compact-inspector {
+    background-color: rgba(12, 13, 17, 0.55);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
+.compact-inspector preferencesgroup > box > box {
+    margin-bottom: 4px;
+}
+.compact-inspector preferencesgroup title {
+    font-size: 11.5px;
+    opacity: 0.78;
+}
+.compact-inspector row {
+    min-height: 36px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+.compact-inspector row .title {
+    font-size: 12.5px;
+}
+.compact-inspector row .subtitle {
+    font-size: 10.5px;
+}
+
+
+.compact-inspector scrollbar.vertical {
+    margin-left: 8px;
+    margin-right: 4px;
+}
+
 .hero-icon {
-    color: #ff642e;
-    opacity: 0.9;
-}
-preferencesgroup > box > list {
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-}
-button.destructive-action {
-    background-image: linear-gradient(135deg, #e53935 0%, #ff5252 100%);
-    color: #ffffff;
-    font-weight: 700;
+    color: #38bdf8;
+    opacity: 0.95;
 }
 ",
     );
@@ -160,15 +256,15 @@ fn build_ui(app: &Application) {
         .build();
 
     let items: Vec<(&str, &str, &str, &str, gtk::Widget)> = vec![
-        ("badge-orange", "data", "data/Icons/data-project.png", "Daten-Projekt", simple_page(&toasts, &drive, None, "folder-open-symbolic", "Daten-Projekt", "Erstelle Daten-CDs, DVDs oder Blu-rays.", "Projekt jetzt brennen", "Daten-Projekt gebrannt!", false)),
+        ("badge-orange", "data", "data/Icons/data-project.png", "Daten-Projekt", simple_page(&toasts, &drive, None, "folder-open-symbolic", "Daten-Projekt", "Erstelle Daten-CDs, DVDs oder Blu-rays.", "brennen", "Daten-Projekt gebrannt!", false)),
         ("badge-purple", "audio", "data/Icons/audio-cd.png", "Audio-CD erstellen", simple_page(&toasts, &drive, Some(Rc::clone(&shared_tracks)), "audio-x-generic-symbolic", "Audio-CD erstellen", "Erstelle klassische Audio-CDs aus WAV, FLAC oder MP3.", "Audio-CD brennen", "Audio-CD gebrannt!", false)),
         ("badge-pink", "video", "data/Icons/video-dvd.png", "Video-DVD / SVCD", simple_page(&toasts, &drive, None, "camera-video-symbolic", "Video-DVD / SVCD", "Erstelle Video-Discs aus Videodateien.", "Video-Disc brennen", "Video-Disc gebrannt!", false)),
         ("badge-teal", "iso_burn", "data/Icons/iso-burn.png", "ISO / CUE / TOC brennen", simple_page(&toasts, &drive, None, "media-optical-symbolic", "ISO / CUE / TOC brennen", "Schreibe ein Abbild direkt auf eine Disc.", "Abbild brennen", "Abbild erfolgreich gebrannt!", true)),
-        ("badge-blue", "rip", "audio-headphones-symbolic", "Audio-CD rippen", device_page(&toasts, &drive, "Audio-CD rippen", "Lies Audio-CDs verlustfrei als FLAC oder WAV aus.", Some("Zielformat"), &["FLAC (Verlustfrei)", "WAV (Unkomprimiert)"], "CD jetzt rippen", false, "Audio-CD erfolgreich gerippt!")),
-        ("badge-amber", "copy", "edit-copy-symbolic", "Disc kopieren", device_page(&toasts, &drive, "Disc kopieren", "Erstelle eine 1:1-Kopie einer CD oder DVD.", Some("Kopiermodus"), &["Direktkopie", "Über Image-Datei"], "Disc kopieren", false, "Disc erfolgreich kopiert!")),
+        ("badge-blue", "rip", "data/Icons/Rip CD.png", "Audio-CD rippen", device_page(&toasts, &drive, "Audio-CD rippen", "Lies Audio-CDs verlustfrei als FLAC oder WAV aus.", Some("Zielformat"), &["FLAC (Verlustfrei)", "WAV (Unkomprimiert)"], "CD jetzt rippen", false, "Audio-CD erfolgreich gerippt!")),
+        ("badge-amber", "copy", "data/Icons/Clone disc.png", "Disc kopieren", device_page(&toasts, &drive, "Disc kopieren", "Erstelle eine Kopie einer CD oder DVD.", Some("Kopiermodus"), &["Direktkopie", "Über Image-Datei"], "Disc kopieren", false, "Disc erfolgreich kopiert!")),
         ("badge-cyan", "iso_create", "data/Icons/iso-create.png", "ISO erstellen", iso_create_page(&toasts, &drive)),
-        ("badge-red", "erase", "data/Icons/erase-disc.png", "Disc löschen (RW)", device_page(&toasts, &drive, "Disc löschen (RW)", "Lösche wiederbeschreibbare CD-RW oder DVD-RW Medien.", Some("Löschmethode"), &["Schnell löschen", "Vollständig löschen"], "Disc löschen", true, "Disc erfolgreich gelöscht!")),
-        ("badge-violet", "cover", "applications-graphics-symbolic", "Cover-Designer", cover_editor::build_cover_editor(Rc::clone(&shared_tracks))),
+        ("badge-red", "erase", "data/Icons/CD Earse.png", "Disc löschen (RW)", device_page(&toasts, &drive, "Disc löschen (RW)", "Lösche wiederbeschreibbare CD-RW oder DVD-RW Medien.", Some("Löschmethode"), &["Schnell löschen", "Vollständig löschen"], "Disc löschen", true, "Disc erfolgreich gelöscht!")),
+        ("badge-violet", "cover", "data/Icons/Disc Cover.png", "Cover-Designer", cover_editor::build_cover_editor(Rc::clone(&shared_tracks))),
     ];
 
     let sidebar_list = ListBox::builder()
@@ -252,12 +348,10 @@ fn build_ui(app: &Application) {
     sidebar_box.append(&sidebar_list);
     sidebar_box.append(&eject_btn);
 
-    let sidebar_header = HeaderBar::new();
-    let brand_lbl = Label::builder().label("Neso").css_classes(["title-4"]).build();
-    sidebar_header.set_title_widget(Some(&brand_lbl));
+    sidebar_list.set_margin_top(12);
 
     let sidebar_toolbar = ToolbarView::new();
-    sidebar_toolbar.add_top_bar(&sidebar_header);
+    sidebar_toolbar.add_css_class("glass-sidebar");
     sidebar_toolbar.set_content(Some(&sidebar_box));
 
     let content_toolbar = ToolbarView::new();

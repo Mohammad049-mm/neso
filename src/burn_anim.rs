@@ -1,6 +1,6 @@
+use adw::prelude::*;
 use gtk::cairo::{Context, FontSlant, FontWeight, LinearGradient, RadialGradient};
 use gtk::glib;
-use gtk::prelude::*;
 use gtk::DrawingArea;
 use std::cell::RefCell;
 use std::f64::consts::TAU;
@@ -29,7 +29,6 @@ pub struct CleanBurnAnim {
     pub transition: f64,
     pub time: f64,
     pub auto_loop: bool,
-    spawn_timer: f64,
     files: Vec<FlyingFile>,
 }
 
@@ -43,13 +42,12 @@ impl CleanBurnAnim {
             transition: 0.0,
             time: 0.0,
             auto_loop: false,
-            spawn_timer: 0.0,
             files: Vec::new(),
         }
     }
 
     pub fn update(&mut self, dt: f64) {
-        if self.phase == BurnPhase::Idle {
+        if self.phase == BurnPhase::Idle && self.progress < 1.0 {
             return;
         }
 
@@ -84,10 +82,8 @@ impl CleanBurnAnim {
                     self.progress += dt * 0.14;
                 }
 
-                self.spawn_timer += dt;
-                if self.spawn_timer >= 0.55 && self.progress < 0.96 {
-                    self.spawn_timer = 0.0;
-                    let arc = (self.time * 2.5).sin() * 18.0;
+                if self.files.is_empty() && self.progress < 0.98 {
+                    let arc = (self.time * 2.1).sin() * 14.0;
                     self.files.push(FlyingFile { t: 0.0, arc_offset: arc });
                 }
 
@@ -119,15 +115,18 @@ impl CleanBurnAnim {
         }
 
         for f in &mut self.files {
-            f.t += dt * 0.55;
+            f.t += dt * 0.68;
         }
         self.files.retain(|f| f.t < 1.0);
     }
 
     pub fn draw(&self, cr: &Context, width: f64, height: f64) {
+        cr.set_source_rgb(0.086, 0.094, 0.122);
+        cr.rectangle(0.0, 0.0, width, height);
+        let _ = cr.fill();
 
 
-        if self.phase == BurnPhase::Idle {
+        if self.phase == BurnPhase::Idle && self.progress < 1.0 {
             return;
         }
 
@@ -182,8 +181,8 @@ impl CleanBurnAnim {
             let y = start_y + (target_y - start_y) * ease_t + arc;
 
             let scale = (1.0 - 0.78 * t.powf(2.2)) * base_scale;
-            let w = 66.0 * scale;
-            let h = 84.0 * scale;
+            let w = 88.0 * scale;
+            let h = 112.0 * scale;
             let fold = 18.0 * scale;
 
             let alpha = if t < 0.22 {
@@ -221,7 +220,7 @@ impl CleanBurnAnim {
                 cr.close_path();
                 let _ = cr.fill();
 
-                cr.set_source_rgba(1.0, 0.39, 0.18, 0.80 * alpha);
+                cr.set_source_rgba(0.22, 0.74, 0.97, 0.85 * alpha);
                 cr.set_line_width((2.8 * scale).max(1.0));
                 for row in 0..4 {
                     let ly = top + (26.0 + row as f64 * 12.0) * scale;
@@ -282,17 +281,17 @@ impl CleanBurnAnim {
 
             if self.phase == BurnPhase::Burning {
                 let pulse = 0.75 + 0.25 * (self.time * 12.0).sin();
-                cr.set_source_rgba(1.0, 0.39, 0.18, 0.38 * pulse);
+                cr.set_source_rgba(0.22, 0.74, 0.97, 0.42 * pulse);
                 cr.set_line_width(6.0);
                 cr.arc(cx, cy, burn_r, 0.0, TAU);
                 let _ = cr.stroke();
 
-                cr.set_source_rgba(1.0, 0.58, 0.35, 0.95);
+                cr.set_source_rgba(0.45, 0.86, 1.0, 0.95);
                 cr.set_line_width(1.6);
                 cr.arc(cx, cy, burn_r, 0.0, TAU);
                 let _ = cr.stroke();
             } else {
-                cr.set_source_rgba(1.0, 0.46, 0.26, 0.85);
+                cr.set_source_rgba(0.22, 0.74, 0.97, 0.85);
                 cr.set_line_width(1.2);
                 cr.arc(cx, cy, burn_r, 0.0, TAU);
                 let _ = cr.stroke();
@@ -325,24 +324,24 @@ impl CleanBurnAnim {
     }
 
     fn draw_clean_hud(&self, cr: &Context, width: f64, height: f64) {
-        let status = match self.phase {
+        let _status = match self.phase {
             BurnPhase::Idle => "",
-            BurnPhase::SlideIn => "Loading Disc...",
-            BurnPhase::SpinUp => "Preparing Burn...",
-            BurnPhase::Burning => "Burning Disc...",
-            BurnPhase::SpinDown => "Finalizing Disc...",
-            BurnPhase::SlideOut => "Burn Complete",
+            BurnPhase::SlideIn => "Disc wird eingelegt…",
+            BurnPhase::SpinUp => "Brennen wird vorbereitet…",
+            BurnPhase::Burning => "Disc wird gebrannt…",
+            BurnPhase::SpinDown => "Disc wird abgeschlossen…",
+            BurnPhase::SlideOut => "Brennvorgang fertig",
         };
 
         cr.select_font_face("Sans", FontSlant::Normal, FontWeight::Bold);
         cr.set_font_size(14.0);
         cr.set_source_rgb(0.92, 0.94, 0.97);
         cr.move_to(24.0, 28.0);
-        let _ = cr.show_text(status);
+        // Status steht im Footer
 
         let pct = (self.progress * 100.0).clamp(0.0, 100.0) as u32;
         let pct_text = format!("{}%", pct);
-        cr.set_source_rgb(1.0, 0.46, 0.26);
+        cr.set_source_rgb(0.22, 0.74, 0.97);
         cr.move_to(width - 62.0, 28.0);
         let _ = cr.show_text(&pct_text);
 
@@ -367,69 +366,182 @@ impl CleanBurnAnim {
     }
 }
 
-pub fn create_burn_animation(progress_bar: &gtk::ProgressBar) -> DrawingArea {
-    let area = DrawingArea::builder()
-        .content_height(260)
-        .hexpand(true)
-        .visible(false)
-        .build();
+pub fn create_burn_animation(progress_bar: &gtk::ProgressBar) -> gtk::Box {
+    let placeholder = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    placeholder.set_visible(false);
 
     let state = Rc::new(RefCell::new(CleanBurnAnim::new()));
+    let win_ref: Rc<RefCell<Option<adw::Window>>> = Rc::new(RefCell::new(None));
+    let area_ref: Rc<RefCell<Option<DrawingArea>>> = Rc::new(RefCell::new(None));
+    let btn_close_ref: Rc<RefCell<Option<gtk::Button>>> = Rc::new(RefCell::new(None));
+    let status_lbl_ref: Rc<RefCell<Option<gtk::Label>>> = Rc::new(RefCell::new(None));
+    let finished_flag = Rc::new(RefCell::new(false));
 
-    let state_draw = Rc::clone(&state);
-    area.set_draw_func(move |_area, cr, width, height| {
-        state_draw.borrow().draw(cr, width as f64, height as f64);
-    });
-
-    let area_weak = area.downgrade();
+    let ph_weak = placeholder.downgrade();
     let pb_weak = progress_bar.downgrade();
     let state_tick = Rc::clone(&state);
 
     glib::timeout_add_local(std::time::Duration::from_millis(16), move || {
-        let (Some(area), Some(pb)) = (area_weak.upgrade(), pb_weak.upgrade()) else {
+        let (Some(ph), Some(pb)) = (ph_weak.upgrade(), pb_weak.upgrade()) else {
             return glib::ControlFlow::Break;
         };
 
         let frac = pb.fraction();
         let pb_active = pb.is_visible() && frac > 0.0 && frac < 1.0;
 
-        {
-            let mut s = state_tick.borrow_mut();
+        let mut s = state_tick.borrow_mut();
 
-            if pb_active {
-                if !area.is_visible() {
-                    area.set_visible(true);
-                }
-                if s.phase == BurnPhase::Idle || s.phase == BurnPhase::SlideOut {
-                    s.progress = frac;
-                    s.transition = 0.0;
-                    s.files.clear();
-                    s.phase = BurnPhase::SlideIn;
-                } else {
-                    s.progress = frac;
-                    if s.phase == BurnPhase::SlideIn || s.phase == BurnPhase::SpinUp {
-                        s.phase = BurnPhase::Burning;
-                    }
-                }
-            } else if frac >= 1.0 && s.phase == BurnPhase::Burning {
-                s.progress = 1.0;
+        if pb_active {
+            if win_ref.borrow().is_none() {
+                s.progress = 0.0;
                 s.transition = 0.0;
-                s.phase = BurnPhase::SpinDown;
+                s.angle = 0.0;
+                s.angular_vel = 0.0;
+                s.files.clear();
+                s.phase = BurnPhase::SlideIn;
+                *finished_flag.borrow_mut() = false;
+
+                let root_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
+
+                let header = adw::HeaderBar::builder()
+                    .show_end_title_buttons(false)
+                    .show_start_title_buttons(false)
+                    .title_widget(&adw::WindowTitle::new("Neso Brenn-Studio", ""))
+                    .build();
+                root_box.append(&header);
+
+                let anim_area = DrawingArea::builder()
+                    .content_width(540)
+                    .content_height(310)
+                    .hexpand(true)
+                    .vexpand(true)
+                    .build();
+
+                let st_draw = Rc::clone(&state_tick);
+                anim_area.set_draw_func(move |_a, cr, w, h| {
+                    if let Ok(st) = st_draw.try_borrow() { st.draw(cr, w as f64, h as f64); }
+                });
+                root_box.append(&anim_area);
+
+                let footer = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+                footer.set_margin_start(20);
+                footer.set_margin_end(20);
+                footer.set_margin_top(12);
+                footer.set_margin_bottom(16);
+
+                let status_lbl = gtk::Label::builder()
+                    .label("Disc wird eingelegt...")
+                    .xalign(0.0)
+                    .hexpand(true)
+                    .css_classes(["heading"])
+                    .build();
+
+                let close_btn = gtk::Button::builder()
+                    .label("Schließen")
+                    .sensitive(false)
+                    .css_classes(["suggested-action", "pill"])
+                    .build();
+
+                footer.append(&status_lbl);
+                footer.append(&close_btn);
+                root_box.append(&footer);
+
+                let burn_win = adw::Window::builder()
+                    .default_width(560)
+                    .default_height(400)
+                    .resizable(false)
+                    .modal(true)
+                    .build();
+                burn_win.set_content(Some(&root_box));
+
+                if let Some(parent) = ph.root().and_downcast::<gtk::Window>() {
+                    burn_win.set_transient_for(Some(&parent));
+                }
+
+                let win_c = burn_win.clone();
+                let win_store_c = Rc::clone(&win_ref);
+                let area_store_c = Rc::clone(&area_ref);
+                let st_reset = Rc::clone(&state_tick);
+                close_btn.connect_clicked(move |_| {
+                    if let Ok(mut st) = st_reset.try_borrow_mut() {
+                        st.phase = BurnPhase::Idle;
+                        st.progress = 0.0;
+                    }
+                    if let Ok(mut w) = win_store_c.try_borrow_mut() { *w = None; }
+                    if let Ok(mut a) = area_store_c.try_borrow_mut() { *a = None; }
+                    win_c.destroy();
+                });
+
+                let win_store_close = Rc::clone(&win_ref);
+                let area_store_close = Rc::clone(&area_ref);
+                let st_close_req = Rc::clone(&state_tick);
+                burn_win.connect_close_request(move |_| {
+                    if let Ok(mut st) = st_close_req.try_borrow_mut() {
+                        st.phase = BurnPhase::Idle;
+                        st.progress = 0.0;
+                    }
+                    if let Ok(mut w) = win_store_close.try_borrow_mut() { *w = None; }
+                    if let Ok(mut a) = area_store_close.try_borrow_mut() { *a = None; }
+                    glib::Propagation::Proceed
+                });
+
+                burn_win.present();
+
+                *win_ref.borrow_mut() = Some(burn_win);
+                *area_ref.borrow_mut() = Some(anim_area);
+                *btn_close_ref.borrow_mut() = Some(close_btn);
+                *status_lbl_ref.borrow_mut() = Some(status_lbl);
             }
 
-            s.update(0.016);
-
-            if s.phase == BurnPhase::Idle && area.is_visible() && !pb_active {
-                area.set_visible(false);
+            if s.phase == BurnPhase::Burning {
+                // Realistisches DVD-Brenntempo (ca. 7-8 Sekunden von 0% auf 100%)
+                let target = frac.max(s.progress);
+                let step = (target - s.progress).min(0.0022);
+                s.progress = (s.progress + step).min(0.99);
+            }
+        } else if win_ref.borrow().is_some() && !*finished_flag.borrow() {
+            // Wenn xorriso bereits fertig ist: alle Phasen sauber bis 100% durchlaufen lassen
+            if s.phase == BurnPhase::Burning {
+                s.progress += 0.0024;
+                if s.progress >= 1.0 {
+                    s.progress = 1.0;
+                    s.transition = 0.0;
+                    s.phase = BurnPhase::SpinDown;
+                }
             }
         }
 
-        if area.is_visible() {
-            area.queue_draw();
+        // Physik & Phasen-Übergänge jeden Frame (16ms) aktualisieren
+        s.update(0.016);
+
+        // Status-Label synchronisieren
+        if let Some(lbl) = status_lbl_ref.borrow().as_ref() {
+            let txt = match s.phase {
+                BurnPhase::SlideIn => "Disc wird eingelegt...",
+                BurnPhase::SpinUp => "Laufwerk dreht hoch...",
+                BurnPhase::Burning => "DVD wird gebrannt...",
+                BurnPhase::SpinDown => "Disc wird abgeschlossen...",
+                BurnPhase::SlideOut | BurnPhase::Idle => "✓ Brennvorgang erfolgreich abgeschlossen",
+            };
+            lbl.set_label(txt);
+        }
+
+        // Wenn SpinDown fertig ist: Disc stehen lassen & Schließen-Button aktivieren
+        if s.progress >= 1.0 && (s.phase == BurnPhase::SlideOut || s.phase == BurnPhase::Idle) && !*finished_flag.borrow() {
+            *finished_flag.borrow_mut() = true;
+            s.phase = BurnPhase::Idle;
+            s.angular_vel = 0.0;
+            if let Some(btn) = btn_close_ref.borrow().as_ref() {
+                btn.set_sensitive(true);
+            }
+        }
+
+        if let Some(a) = area_ref.borrow().as_ref() {
+            a.queue_draw();
         }
 
         glib::ControlFlow::Continue
     });
 
-    area
+    placeholder
 }

@@ -1,9 +1,9 @@
+use adw::prelude::*;
 use adw::glib;
-use adw::{Toast, ToastOverlay};
+use adw::ToastOverlay;
 use flacenc::bitsink::ByteSink;
 use flacenc::component::BitRepr;
 use flacenc::error::Verify;
-use gtk::prelude::*;
 use gtk::{Button, ProgressBar};
 use rayon::prelude::*;
 use std::fs;
@@ -18,7 +18,7 @@ pub fn start_cd_rip(
     format_idx: u32,
     progress: ProgressBar,
     btn: Button,
-    toasts: ToastOverlay,
+    _toasts: ToastOverlay,
 ) {
     progress.set_visible(true);
     btn.set_sensitive(false);
@@ -105,8 +105,22 @@ pub fn start_cd_rip(
                 progress.set_visible(false);
                 btn.set_sensitive(true);
                 match res {
-                    Ok(n) => toasts.add_toast(Toast::new(&format!("{} Tracks nach ~/Musik/Neso-Rips gerippt!", n))),
-                    Err(e) => toasts.add_toast(Toast::new(&format!("Rip-Fehler: {}", e))),
+                    Ok(n) => {
+                        let dlg = adw::AlertDialog::builder()
+                            .heading("Audio-CD erfolgreich gerippt")
+                            .body(&format!("{} Tracks nach ~/Musik/Neso-Rips gespeichert!", n))
+                            .build();
+                        dlg.add_response("close", "Schließen");
+                        dlg.present(btn.root().and_downcast_ref::<gtk::Window>());
+                    }
+                    Err(e) => {
+                        let dlg = adw::AlertDialog::builder()
+                            .heading("Audio-CD Hinweis")
+                            .body(&e)
+                            .build();
+                        dlg.add_response("close", "Schließen");
+                        dlg.present(btn.root().and_downcast_ref::<gtk::Window>());
+                    }
                 }
                 break;
             }

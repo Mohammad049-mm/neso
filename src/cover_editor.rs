@@ -76,6 +76,7 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
 
     let left_box = gtk::Box::new(gtk::Orientation::Vertical, 12);
     left_box.set_hexpand(true);
+    left_box.set_halign(gtk::Align::Center);
     left_box.set_vexpand(true);
     left_box.set_margin_top(14);
     left_box.set_margin_bottom(14);
@@ -200,17 +201,22 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
         drawing_area.add_controller(drag);
     }
 
+    left_box.set_hexpand(true);
+    left_box.set_halign(gtk::Align::Center);
     left_box.append(&drawing_area);
     root.append(&left_box);
     let scroll = gtk::ScrolledWindow::new();
     scroll.set_width_request(330);
+    scroll.set_hexpand(false);
+    scroll.add_css_class("compact-inspector");
     scroll.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
+    scroll.set_overlay_scrolling(false);
 
-    let controls = gtk::Box::new(gtk::Orientation::Vertical, 14);
-    controls.set_margin_top(14);
-    controls.set_margin_bottom(16);
-    controls.set_margin_start(10);
-    controls.set_margin_end(16);
+    let controls = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    controls.set_margin_top(8);
+    controls.set_margin_bottom(10);
+    controls.set_margin_start(6);
+    controls.set_margin_end(8);
 
     let group_meta = adw::PreferencesGroup::new();
     group_meta.set_title("Texte &amp; Beschriftung");
@@ -225,7 +231,7 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     controls.append(&group_meta);
 
     let group_nero = adw::PreferencesGroup::new();
-    group_nero.set_title("Nero-Werkzeuge");
+    group_nero.set_title("Studio-Werkzeuge");
 
     let row_size = adw::ActionRow::new();
     row_size.set_title("Titel-Schriftgröße (mm)");
@@ -258,9 +264,9 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     group_style.set_title("Design &amp; Hintergrund");
 
     let preset_row = adw::ComboRow::new();
-    preset_row.set_title("Nero-Vorlage");
+    preset_row.set_title("Design-Vorlage");
     let presets = gtk::StringList::new(&[
-        "Nero Dark (Standard)",
+        "Studio Dark (Standard)",
         "Nero Classic Rot",
         "Minimal Weiß (Druckersparend)",
         "Midnight Gold",
@@ -350,7 +356,7 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     let btn_print = gtk::Button::with_label("Drucken / Als PDF speichern");
     btn_print.add_css_class("suggested-action");
     btn_print.add_css_class("pill");
-    controls.append(&btn_print);
+    
 
 
     {
@@ -385,7 +391,17 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
     }
 
     scroll.set_child(Some(&controls));
-    root.append(&scroll);
+    let right_panel = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    right_panel.add_css_class("compact-inspector");
+    scroll.remove_css_class("compact-inspector");
+    scroll.set_vexpand(true);
+    btn_print.set_margin_start(12);
+    btn_print.set_margin_end(12);
+    btn_print.set_margin_top(8);
+    btn_print.set_margin_bottom(12);
+    right_panel.append(&scroll);
+    right_panel.append(&btn_print);
+    root.append(&right_panel);
 
     {
         let (st, da) = (state.clone(), drawing_area.clone());
@@ -525,6 +541,18 @@ pub fn build_cover_editor(shared_tracks: Rc<RefCell<Vec<String>>>) -> gtk::Widge
         });
     }
 
+    let footer_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    footer_box.set_margin_top(10);
+    footer_box.set_margin_bottom(12);
+    footer_box.set_margin_start(14);
+    footer_box.set_margin_end(14);
+    btn_print.set_hexpand(true);
+    btn_print.unparent();
+    footer_box.append(&btn_print);
+    if let Some(parent) = scroll.parent().and_then(|p| p.downcast::<gtk::Box>().ok()) {
+        parent.append(&footer_box);
+    }
+
     root.upcast()
 }
 
@@ -576,6 +604,15 @@ fn draw_cover_mm(cr: &cairo::Context, st: &CoverState, interactive: bool) {
     cr.rectangle(0.0, 0.0, w, h);
     let _ = cr.fill();
 
+    // Moderner Studio-Lichtverlauf (diagonaler Glanz)
+    let grad = cairo::LinearGradient::new(0.0, 0.0, w, h);
+    grad.add_color_stop_rgba(0.0, 0.22, 0.74, 0.97, 0.14);
+    grad.add_color_stop_rgba(0.45, 1.0, 1.0, 1.0, 0.03);
+    grad.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.28);
+    let _ = cr.set_source(&grad);
+    cr.rectangle(0.0, 0.0, w, h);
+    let _ = cr.fill();
+
     if let Some(ref path) = st.image_path {
         if let Ok(pixbuf) = Pixbuf::from_file(path) {
             let pw = pixbuf.width() as f64;
@@ -585,46 +622,145 @@ fn draw_cover_mm(cr: &cairo::Context, st: &CoverState, interactive: bool) {
             cr.translate(st.img_pos.0, st.img_pos.1);
             cr.scale(base_scale, base_scale);
             cr.set_source_pixbuf(&pixbuf, 0.0, 0.0);
-            let _ = cr.paint_with_alpha(0.85);
+            let _ = cr.paint_with_alpha(0.88);
             let _ = cr.restore();
         }
     }
 
     let (tr, tg, tb) = st.text_color;
-    cr.set_source_rgb(tr, tg, tb);
     let title_font = format!("Sans Bold {:.1}", st.title_size_mm);
 
     match st.active_tab {
         CoverTab::Booklet => {
-            draw_text_block(cr, &st.title, st.title_pos.0, st.title_pos.1, w - 16.0, &title_font);
-            draw_text_block(cr, &st.artist, st.artist_pos.0, st.artist_pos.1, w - 16.0, "Sans 3.6");
+            // Moderner Studio-Innenrahmen
+            cr.set_source_rgba(tr, tg, tb, 0.14);
+            cr.set_line_width(0.25);
+            cr.rectangle(5.0, 5.0, w - 10.0, h - 10.0);
+            let _ = cr.stroke();
+
+            // Feine Akzent-Linie links neben dem Titel
+            cr.set_source_rgba(0.22, 0.74, 0.97, 0.9);
+            cr.rectangle(st.title_pos.0, st.title_pos.1 - 3.5, 14.0, 0.7);
+            let _ = cr.fill();
+
+            cr.set_source_rgb(tr, tg, tb);
+            draw_text_block(cr, &st.title, st.title_pos.0, st.title_pos.1, w - 18.0, &title_font);
+
+            cr.set_source_rgba(tr, tg, tb, 0.75);
+            draw_text_block(cr, &st.artist, st.artist_pos.0, st.artist_pos.1, w - 18.0, "Sans 3.6");
+
+            // Dezentes Studio-Badge unten
+            cr.set_source_rgba(tr, tg, tb, 0.42);
+            draw_text_block(cr, "COMPACT DISC  •  STUDIO EDITION", 8.0, h - 11.0, w - 16.0, "Sans Bold 2.1");
+
             if interactive { draw_selection_box(cr, st); }
         }
         CoverTab::Inlay => {
-            draw_text_block(cr, &st.title, st.title_pos.0, st.title_pos.1, w - 24.0, &title_font);
-            draw_tracklist_smart(cr, &st.tracks, st.tracks_pos.0, st.tracks_pos.1, w - 24.0);
+            // Linker & Rechter Seitenrücken (Spines je 6 mm) plastisch absetzen
+            cr.set_source_rgba(0.0, 0.0, 0.0, 0.25);
+            cr.rectangle(0.0, 0.0, 6.0, h);
+            cr.rectangle(w - 6.0, 0.0, 6.0, h);
+            let _ = cr.fill();
 
+            // Feine Falz-Schattenlinien
+            cr.set_source_rgba(0.22, 0.74, 0.97, 0.35);
+            cr.set_line_width(0.25);
+            cr.move_to(6.0, 0.0);
+            cr.line_to(6.0, h);
+            cr.move_to(w - 6.0, 0.0);
+            cr.line_to(w - 6.0, h);
+            let _ = cr.stroke();
+
+            // Artist-Zeile oberhalb des Titels + Studio-Akzentlinie
+            cr.set_source_rgba(0.22, 0.74, 0.97, 0.95);
+            draw_text_block(cr, &st.artist.to_uppercase(), st.title_pos.0, (st.title_pos.1 - 4.5).max(6.0), w - 26.0, "Sans Bold 2.5");
+
+            cr.set_source_rgb(tr, tg, tb);
+            draw_text_block(cr, &st.title, st.title_pos.0, st.title_pos.1, w - 26.0, &title_font);
+
+            // Horizontale Trennlinie unter dem Kopfbereich
+            let line_y = st.tracks_pos.1 - 3.5;
+            cr.set_source_rgba(tr, tg, tb, 0.16);
+            cr.set_line_width(0.25);
+            cr.move_to(st.tracks_pos.0, line_y);
+            cr.line_to(w - 13.0, line_y);
+            let _ = cr.stroke();
+
+            // Trackliste
+            cr.set_source_rgba(tr, tg, tb, 0.92);
+            draw_tracklist_smart(cr, &st.tracks, st.tracks_pos.0, st.tracks_pos.1, w - 26.0);
+
+            // Footer-Leiste: Studio Master Info + Moderner Barcode-Block unten rechts
+            cr.set_source_rgba(tr, tg, tb, 0.45);
+            draw_text_block(cr, "DIGITAL AUDIO  •  24-BIT STUDIO MASTER", 13.0, h - 10.5, 95.0, "Sans Bold 2.0");
+
+            // Minimalistischer Barcode unten rechts
+            let bx = w - 31.0;
+            let by = h - 14.0;
+            cr.set_source_rgba(tr, tg, tb, 0.85);
+            cr.rectangle(bx, by, 18.0, 7.5);
+            let _ = cr.fill();
+            cr.set_source_rgb(r, g, b);
+            for (offset, bw) in [(1.2, 0.5), (2.3, 0.9), (4.0, 0.4), (5.2, 1.1), (7.1, 0.5), (8.4, 0.8), (10.0, 0.4), (11.2, 1.0), (13.0, 0.6), (14.4, 0.9), (16.0, 0.5)] {
+                cr.rectangle(bx + offset, by + 0.8, bw, 5.9);
+            }
+            let _ = cr.fill();
+
+            // Linker Spine-Text
+            cr.set_source_rgb(tr, tg, tb);
             let _ = cr.save();
-            cr.translate(4.5, h - 6.0);
+            cr.translate(4.3, h - 6.0);
             cr.rotate(-FRAC_PI_2);
-            draw_text_block(cr, &st.title, 0.0, 0.0, h - 12.0, "Sans Bold 2.8");
+            draw_text_block(cr, &format!("{}  —  {}", st.artist, st.title), 0.0, 0.0, h - 14.0, "Sans Bold 2.5");
             let _ = cr.restore();
 
+            // Rechter Spine-Text
             let _ = cr.save();
-            cr.translate(w - 4.5, 6.0);
+            cr.translate(w - 4.3, 6.0);
             cr.rotate(FRAC_PI_2);
-            draw_text_block(cr, &st.title, 0.0, 0.0, h - 12.0, "Sans Bold 2.8");
+            draw_text_block(cr, &format!("{}  —  {}", st.artist, st.title), 0.0, 0.0, h - 14.0, "Sans Bold 2.5");
             let _ = cr.restore();
 
             if interactive { draw_selection_box(cr, st); }
         }
         CoverTab::Disc => {
+            // Realistischer Studio-Lichtkegel (CD-Glanz)
+            let shine = cairo::LinearGradient::new(0.0, 116.0, 116.0, 0.0);
+            shine.add_color_stop_rgba(0.0, 1.0, 1.0, 1.0, 0.0);
+            shine.add_color_stop_rgba(0.42, 0.22, 0.74, 0.97, 0.09);
+            shine.add_color_stop_rgba(0.50, 1.0, 1.0, 1.0, 0.14);
+            shine.add_color_stop_rgba(0.58, 0.56, 0.83, 0.98, 0.08);
+            shine.add_color_stop_rgba(1.0, 1.0, 1.0, 1.0, 0.0);
+            let _ = cr.set_source(&shine);
+            cr.arc(58.0, 58.0, 57.5, 0.0, 2.0 * PI);
+            let _ = cr.fill();
+
+            // Äußerer & innerer Studio-Akzentring
+            cr.set_source_rgba(0.22, 0.74, 0.97, 0.45);
+            cr.set_line_width(0.4);
+            cr.arc(58.0, 58.0, 54.5, 0.0, 2.0 * PI);
+            let _ = cr.stroke();
+
+            cr.set_source_rgba(tr, tg, tb, 0.18);
+            cr.set_line_width(0.25);
+            cr.arc(58.0, 58.0, 19.5, 0.0, 2.0 * PI);
+            let _ = cr.stroke();
+
+            // Dezente Mastering-Infos links & rechts vom Zentrum
+            cr.set_source_rgba(tr, tg, tb, 0.42);
+            draw_centered_text(cr, "44.1 kHz", 33.5, 56.5, 22.0, "Sans Bold 1.8");
+            draw_centered_text(cr, "STEREO", 82.5, 56.5, 22.0, "Sans Bold 1.8");
+
+            cr.set_source_rgb(tr, tg, tb);
             if st.curved_disc_text {
                 draw_curved_text(cr, 58.0, 58.0, 44.0, &st.title, st.title_size_mm * 0.8);
             } else {
                 draw_centered_text(cr, &st.title, 58.0, 22.0, 80.0, &title_font);
             }
-            draw_centered_text(cr, &st.artist, 58.0, 84.0, 80.0, "Sans 3.2");
+            cr.set_source_rgba(tr, tg, tb, 0.82);
+            draw_centered_text(cr, &st.artist, 58.0, 83.0, 80.0, "Sans 3.2");
+            cr.set_source_rgba(0.22, 0.74, 0.97, 0.88);
+            draw_centered_text(cr, "COMPACT DISC  •  DIGITAL AUDIO", 58.0, 90.0, 75.0, "Sans Bold 1.9");
         }
     }
 
@@ -699,7 +835,7 @@ fn draw_selection_box(cr: &cairo::Context, st: &CoverState) {
         _ => None,
     };
     if let Some((x, y, rw, rh)) = rect {
-        cr.set_source_rgba(1.0, 0.45, 0.1, 0.9);
+        cr.set_source_rgba(0.22, 0.74, 0.97, 0.9);
         cr.set_line_width(0.35);
         cr.set_dash(&[1.5, 1.5], 0.0);
         cr.rectangle(x, y, rw, rh);

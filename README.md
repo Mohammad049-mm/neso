@@ -8,7 +8,7 @@
 - **Audio Projects:** Burn audio CDs from common audio formats using GStreamer, complete with playlist export/import (`.m3u`), drag-and-drop track reordering, and built-in audio preview.
 - **Rip CD:** Extract tracks directly from audio CDs (`cdparanoia`) into **FLAC**, **MP3**, **Opus**, **AAC/M4A**, **OGG Vorbis**, or **WAV**.
 - **Video Projects:** Create video DVDs and SVCDs.
-- **Disc Copy & Image Burning:** Make 1:1 disc copies or burn/create ISO, CUE, and TOC disc images.
+- **Disc Copy & Image Burning:** Make disc copies or burn/create ISO, CUE, and TOC disc images.
 - **Cover Designer (Booklet, Inlay & Disc Label):** Design front booklets (120×120 mm), back inlays with rotated spine text (150×118 mm), and circular CD labels (Ø 116 mm). Includes interactive drag-and-drop positioning, curved disc text, automatic 2-column tracklists for long albums, built-in color presets, one-click track import from Audio CD projects, crop marks, and combined DIN A4 printing / PDF export.
 - **Native Wayland & Localization Support:** Integrates cleanly with modern Wayland desktops (GNOME 47+).
 
