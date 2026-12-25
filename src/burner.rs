@@ -188,7 +188,7 @@ pub fn run_xorriso_opts(
             Ok(s) => {
                 let mut reason = last_failure.unwrap_or_else(|| format!("Abbruch mit Code {:?}", s.code()));
                 if reason.contains("Cannot find path '/*'") || reason.contains("Cannot read ISO image tree") {
-                    reason = "Die eingelegte Disc ist leer oder enthält kein lesbares Dateisystem.".into();
+                    reason = "Die eingelegte Disc ist leer oder enthält kein lesbares filesystem.".into();
                 }
                 let _ = tx.send(BurnMsg::Done(Err(reason)));
             }
@@ -297,12 +297,12 @@ pub fn copy_disc_1to1(
                             .body("Lege jetzt eine leere CD, DVD oder Blu-ray ein und klicke auf „Jetzt burn“.")
                             .build();
                         dialog.add_response("cancel", "Cancel");
-                        dialog.add_response("burn", "Jetzt burn");
-                        dialog.set_response_appearance("burn", adw::ResponseAppearance::Suggested);
+                        dialog.add_response("Burn", "Jetzt burn");
+                        dialog.set_response_appearance("Burn", adw::ResponseAppearance::Suggested);
 
                         let (p_b, b_b, t_b) = (progress.clone(), btn.clone(), toasts.clone());
                         dialog.choose(&btn, gtk::gio::Cancellable::NONE, move |resp| {
-                            if resp == "burn" {
+                            if resp == "Burn" {
                                 let args = vec![
                                     "-as".into(),
                                     "cdrecord".into(),

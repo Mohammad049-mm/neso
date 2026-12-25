@@ -15,7 +15,7 @@ pub fn check_drive_or_warn(btn: &Button, drive: &DriveState) -> bool {
     if drive.borrow().is_none() {
         let dialog = AlertDialog::builder()
             .heading("No drive found")
-            .body("Bitte schließe ein CD-, DVD- oder Blu-ray-Drive an, um fortzufahren.")
+            .body("Please connect a CD, DVD, or Blu-ray drive to continue.")
             .build();
         dialog.add_response("ok", "OK");
         dialog.present(btn.root().and_downcast_ref::<gtk::Window>());
@@ -35,6 +35,7 @@ pub fn simple_page(
     msg: &str,
     with_file_dialog: bool,
 ) -> gtk::Widget {
+    let is_audio_cd = title.contains("Audio");
     let progress = ProgressBar::builder().visible(false).opacity(0.0).can_target(false).build();
     let add_btn = Button::builder()
         .label("Add Files")
@@ -42,7 +43,7 @@ pub fn simple_page(
         .css_classes(["suggested-action", "pill"])
         .build();
 
-    // "Abbild burn": Mit Datei-Vorschau, Geschwindigkeitswahl & Brenn-Status
+    // "Abbild burn": Mit file-Vorschau, Geschwindigkeitswahl & Brenn-Status
     if with_file_dialog {
         let page = PreferencesPage::new();
 
@@ -114,8 +115,8 @@ pub fn simple_page(
         select_group.add(&eject_sw);
 
         let sim_sw = adw::SwitchRow::builder()
-            .title("Brenn-Simulation (Testmodus)")
-            .subtitle("Testet den Brennvorgang ohne Drive / mit ausgeschaltetem Laser")
+            .title("Burn Simulation (Test Mode)")
+            .subtitle("Tests the burn process without a drive or with the laser turned off")
             .active(false)
             .build();
 
@@ -180,7 +181,7 @@ pub fn simple_page(
                         let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
                         if !["iso", "cue", "toc", "bin", "img"].contains(&ext.as_str()) {
                             let err = AlertDialog::builder()
-                                .heading("Ungültiges Dateiformat")
+                                .heading("Ungültiges fileformat")
                                 .body("Bitte wähle ein gültiges Disc-Abbild (.iso, .cue, .toc, .bin oder .img).")
                                 .build();
                             err.add_response("close", "Close");
@@ -252,7 +253,7 @@ pub fn simple_page(
         return page.upcast();
     }
 
-    // Für Daten-, Audio- und Video-Projekte: Sichtbare Dateiliste + Speicherplatz-Balken + Brenn-Button
+    // Für Daten-, Audio- und Video-Projekte: Sichtbare fileliste + Speicherplatz-Balken + Brenn-Button
     let page = PreferencesPage::new();
 
 
@@ -329,7 +330,7 @@ pub fn simple_page(
     level_bar.add_offset_value("full", 4700.0);
 
     let burn_btn = Button::builder()
-        .label("burn")
+        .label("Burn")
         .sensitive(false)
         .hexpand(true)
         .halign(gtk::Align::Fill)
@@ -381,7 +382,7 @@ pub fn simple_page(
     sort_bar.append(&sort_dropdown);
     sort_bar.append(&btn_load_pl);
     sort_bar.append(&btn_save_pl);
-    btn_export_m3u.set_visible(title.contains("Audio"));
+    btn_export_m3u.set_visible(is_audio_cd);
     sort_bar.append(&btn_export_m3u);
     sort_bar.append(&btn_clear_all);
     list_group.set_header_suffix(Some(&sort_bar));
@@ -420,6 +421,9 @@ pub fn simple_page(
     let rendered_rows: Rc<RefCell<Vec<ActionRow>>> = Rc::new(RefCell::new(Vec::new()));
     let refresh_holder: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::new(RefCell::new(None));
 
+    let selected_audio_fmt = Rc::new(std::cell::Cell::new(0u32));
+    let fmt_sel_for_list = selected_audio_fmt.clone();
+    let burn_btn_for_list = burn_btn.clone();
     let refresh_ui: Rc<dyn Fn()> = {
         let fs = files_state.clone();
         let rows_ref = rendered_rows.clone();
@@ -436,7 +440,19 @@ pub fn simple_page(
             }
             let file_count = fs.borrow().files.len();
             if file_count > 0 {
-                lg.set_title(&format!("Disc Capacity &amp; Files  •  {} {}", file_count, if file_count == 1 { "Datei" } else { "Dateien" }));
+                let unit = if file_count == 1 { "file" } else { "files" };
+                if is_audio_cd {
+                    let mb = fs.borrow().total_size_bytes() as f64 / 1_048_576.0;
+                    let mins = (mb / 1.45).round() as u64;
+                    let dur = if mins >= 60 {
+                        format!("~{}h {:02}m", mins / 60, mins % 60)
+                    } else {
+                        format!("~{} min", mins)
+                    };
+                    lg.set_title(&format!("{} {}  •  {}", file_count, unit, dur));
+                } else {
+                    lg.set_title(&format!("{} {}", file_count, unit));
+                }
             } else {
                 lg.set_title("Disc Capacity &amp; Files");
             }
@@ -499,7 +515,7 @@ pub fn simple_page(
                     if let Some(ref f) = *rh_del.borrow() { f(); }
                 });
 
-                // Play / Stop Button für Audio-Dateien
+                // Play / Stop Button für Audio-files
                 let ext = item.path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
                 if ["mp3", "flac", "ogg", "wav", "m4a", "aac"].contains(&ext.as_str()) {
                     let is_playing = playing_path_snap.as_ref() == Some(&item.path);
@@ -524,15 +540,54 @@ pub fn simple_page(
             }
 
             let total_mb = total_bytes_snap as f64 / 1_048_576.0;
+            let fmt_idx = fmt_sel_for_list.get();
+            let is_over = if is_audio_cd {
+                let est_mins = (total_mb / 1.45).round();
+                match fmt_idx {
+                    0 => est_mins > 80.0,
+                    1 => (est_mins * 1.92) > 700.0,
+                    _ => (est_mins * 0.96) > 700.0,
+                }
+            } else {
+                total_mb > 25000.0
+            };
             if total_mb <= 630.0 {
                 lb.set_max_value(700.0);
                 lb.set_value(total_mb);
                 sl.remove_css_class("warning");
                 sl.remove_css_class("error");
-                sl.set_text(&format!("Used: {:.1} MB / 700 MB (CD-R)", total_mb));
+                let (dyn_frac, status_txt) = if is_audio_cd {
+                    let est_mins = (total_mb / 1.45).round();
+                    match fmt_idx {
+                        0 => ((est_mins / 80.0).min(1.0), format!("Used: {:.0} min / 80 min", est_mins)),
+                        1 => {
+                            let est_mb = est_mins * 1.92;
+                            ((est_mb / 700.0).min(1.0), format!("Used: {:.1} MB / 700 MB", est_mb))
+                        }
+                        _ => {
+                            let est_mb = est_mins * 0.96;
+                            ((est_mb / 700.0).min(1.0), format!("Used: {:.1} MB / 700 MB", est_mb))
+                        }
+                    }
+                } else {
+                    ((total_mb / 700.0).min(1.0), format!("Used: {:.1} MB / 700 MB (CD-R)", total_mb))
+                };
+                lb.set_min_value(0.0);
+                lb.set_max_value(1.0);
+                lb.set_value(dyn_frac);
+                burn_btn_for_list.set_sensitive(!is_over && file_count > 0);
+                if is_over {
+                    lb.add_css_class("error");
+                    sl.add_css_class("error");
+                    burn_btn_for_list.set_tooltip_text(Some("Disc capacity exceeded — remove files or switch to MP3/WMA CD"));
+                } else {
+                    lb.remove_css_class("error");
+                    sl.remove_css_class("error");
+                    burn_btn_for_list.set_tooltip_text(None);
+                }
+                sl.set_text(&status_txt);
             } else if total_mb <= 700.0 {
                 lb.set_max_value(700.0);
-                lb.set_value(total_mb);
                 sl.remove_css_class("error");
                 sl.add_css_class("warning");
                 sl.set_text(&format!("Fast voll: {:.1} MB / 700 MB (CD-R)", total_mb));
@@ -543,7 +598,7 @@ pub fn simple_page(
                 sl.remove_css_class("warning");
                 sl.add_css_class("error");
                 sl.set_text(&format!(
-                    "{:.1} MB — Übersteigt Audio CD-Limit (700 MB / 80 Min.)!",
+                    "{:.1} MB — Exceeds Audio CD limit (700 MB / 80 min)!",
                     total_mb
                 ));
             } else if total_mb <= 4700.0 {
@@ -570,11 +625,12 @@ pub fn simple_page(
                 sl.remove_css_class("warning");
                 sl.add_css_class("error");
                 sl.set_text(&format!(
-                    "{:.2} GB — Übersteigt Blu-ray-Limit (25 GB)!",
+                    "{:.2} GB — Exceeds Blu-ray limit (25 GB)!",
                     total_mb / 1024.0
                 ));
             }
-            bb.set_sensitive(!files_snapshot.is_empty());
+            burn_btn_for_list.set_sensitive(!is_over && file_count > 0);
+            bb.set_sensitive(!is_over && !files_snapshot.is_empty());
             if let Some(ref target) = st_tracks {
                 let formatted: Vec<String> = files_snapshot
                     .iter()
@@ -616,7 +672,7 @@ pub fn simple_page(
     });
 
 
-    // M3U exportieren (für CD / Autoradio mit relativen Dateinamen)
+    // M3U exportieren (für CD / Autoradio mit relativen filenamen)
     let (fs_exp, t_exp) = (files_state.clone(), toasts.clone());
     btn_export_m3u.connect_clicked(move |button| {
         let filter = gtk::FileFilter::new();
@@ -744,8 +800,8 @@ pub fn simple_page(
 
     let burn_opts_group = PreferencesGroup::builder().title("Burn Options").build();
     let proj_sim_sw = adw::SwitchRow::builder()
-        .title("Brenn-Simulation (Testmodus)")
-        .subtitle("Testet den Brennvorgang ohne Drive / mit ausgeschaltetem Laser")
+        .title("Burn Simulation (Test Mode)")
+        .subtitle("Tests the burn process without a drive or with the laser turned off")
         .active(false)
         .build();
 
@@ -755,6 +811,26 @@ pub fn simple_page(
         .active(false)
         .build();
     burn_opts_group.add(&proj_verify_sw);
+    let audio_format_row = adw::ComboRow::builder()
+        .title("Disc Format & Quality")
+        .subtitle("Audio CD (all players) • MP3/WMA (100–200 songs)")
+        .model(&gtk::StringList::new(&[
+            "Audio CD • 1411 kbps",
+            "MP3 CD • 256 kbps",
+            "MP3 CD • 128 kbps",
+            "WMA CD • 128 kbps",
+        ]))
+        .visible(is_audio_cd)
+        .build();
+    burn_opts_group.add(&audio_format_row);
+    {
+        let r = refresh_ui.clone();
+        let sel = selected_audio_fmt.clone();
+        audio_format_row.connect_selected_notify(move |row| {
+            sel.set(row.selected());
+            r();
+        });
+    }
 
     {
         let v_sw = proj_verify_sw.clone();
@@ -768,17 +844,61 @@ pub fn simple_page(
         });
     }
 
-    let (t_burn, d_burn, fs_burn, p_burn, vol_burn, sim_p, ver_p) = (
+    let (t_burn, d_burn, fs_burn, p_burn, vol_burn, sim_p, ver_p, fmt_burn) = (
         toasts.clone(), drive.clone(), files_state.clone(), progress.clone(),
-        vol_entry.clone(), proj_sim_sw.clone(), proj_verify_sw.clone(),
+        vol_entry.clone(), proj_sim_sw.clone(), proj_verify_sw.clone(), selected_audio_fmt.clone(),
     );
     burn_btn.connect_clicked(move |button| {
+        if !button.is_sensitive() {
+            return;
+        }
+        if is_audio_cd {
+            let total_mb = fs_burn.borrow().total_size_bytes() as f64 / 1_048_576.0;
+            let est_mins = (total_mb / 1.45).round();
+            let fmt_idx = fmt_burn.get();
+            let over_msg = match fmt_idx {
+                0 if est_mins > 80.0 => Some(format!(
+                    "Your tracks need ~{:.0} min, but an Audio CD holds max. 80 min. Remove tracks or switch to MP3 / WMA CD.",
+                    est_mins
+                )),
+                1 if (est_mins * 1.92) > 700.0 => Some(format!(
+                    "Estimated size (~{:.0} MB) exceeds 700 MB for MP3 256 kbps. Switch to 128 kbps or remove tracks.",
+                    est_mins * 1.92
+                )),
+                2 | 3 if (est_mins * 0.96) > 700.0 => Some(format!(
+                    "Estimated size (~{:.0} MB) exceeds 700 MB. Please remove some tracks.",
+                    est_mins * 0.96
+                )),
+                _ => None,
+            };
+            if let Some(msg) = over_msg {
+                let dlg = adw::AlertDialog::builder()
+                    .heading("Disc capacity exceeded")
+                    .body(&msg)
+                    .build();
+                dlg.add_response("ok", "OK");
+                dlg.set_default_response(Some("ok"));
+                dlg.present(Some(button));
+                return;
+            }
+        }
         let is_sim = sim_p.is_active();
         if !is_sim && !check_drive_or_warn(button, &d_burn) {
             return;
         }
         let device = d_burn.borrow().as_ref().map(|d| d.device.clone()).unwrap_or_else(|| "virtual".into());
         let do_verify = !is_sim && ver_p.is_active();
+        let fmt_choice = if is_audio_cd { fmt_burn.get() } else { 0 };
+        let items: Vec<(std::path::PathBuf, String)> = fs_burn
+            .borrow()
+            .files
+            .iter()
+            .map(|f| (f.path.clone(), f.name.clone()))
+            .collect();
+
+        if items.is_empty() {
+            return;
+        }
 
         let mut args = vec![
             "-dev".into(),
@@ -793,11 +913,57 @@ pub fn simple_page(
         if is_sim {
             args.extend(["-dummy".into(), "on".into()]);
         }
-        for item in &fs_burn.borrow().files {
-            args.push("-map".into());
-            args.push(item.path.to_string_lossy().to_string());
-            args.push(format!("/{}", item.name));
+
+        // Bei MP3 CD (256/128 kbps) oder WMA CD (128 kbps) vor dem Brennen per GStreamer transkodieren
+        if fmt_choice > 0 {
+            let tmp_dir = std::env::temp_dir().join("neso_transcode_burn");
+            let _ = std::fs::remove_dir_all(&tmp_dir);
+            let _ = std::fs::create_dir_all(&tmp_dir);
+
+            let (ext_out, gst_enc) = match fmt_choice {
+                1 => ("mp3", "lamemp3enc target=bitrate bitrate=256 cbr=true"),
+                2 => ("mp3", "lamemp3enc target=bitrate bitrate=128 cbr=true"),
+                _ => ("wma", "avenc_wmav2 bitrate=128000 ! asfmux"),
+            };
+
+            p_burn.set_visible(true);
+            p_burn.set_fraction(0.05);
+            p_burn.set_text(Some("Converting tracks…"));
+
+            for (idx, (src_path, orig_name)) in items.iter().enumerate() {
+                let stem = std::path::Path::new(orig_name)
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("track");
+                let out_name = format!("{:02}_{}.{}", idx + 1, stem, ext_out);
+                let dst_path = tmp_dir.join(&out_name);
+
+                let pipeline = format!(
+                    "filesrc location=\"{}\" ! decodebin ! audioconvert ! audioresample ! {} ! filesink location=\"{}\"",
+                    src_path.to_string_lossy().replace('"', "\\\""),
+                    gst_enc,
+                    dst_path.to_string_lossy().replace('"', "\\\"")
+                );
+                let ok = std::process::Command::new("sh")
+                    .args(["-c", &format!("gst-launch-1.0 -q {}", pipeline)])
+                    .status()
+                    .map(|s| s.success() && dst_path.exists())
+                    .unwrap_or(false);
+
+                let final_src = if ok { dst_path } else { src_path.clone() };
+                let final_name = if ok { out_name } else { orig_name.clone() };
+                args.push("-map".into());
+                args.push(final_src.to_string_lossy().to_string());
+                args.push(format!("/{}", final_name));
+            }
+        } else {
+            for (src_path, orig_name) in &items {
+                args.push("-map".into());
+                args.push(src_path.to_string_lossy().to_string());
+                args.push(format!("/{}", orig_name));
+            }
         }
+
         if do_verify {
             args.push("-commit".into());
         } else {
@@ -806,11 +972,11 @@ pub fn simple_page(
 
         let verify_dev = if do_verify { Some(device) } else { None };
         let done_txt = if is_sim {
-            "Simulation abgeschlossen (kein Rohling beschrieben)!"
+            "Simulation completed (no disc written)!"
         } else if do_verify {
-            "Disc gebrannt & erfolgreich verifiziert!"
+            "Disc burned & verified successfully!"
         } else {
-            "Disc erfolgreich gebrannt!"
+            "Disc burned successfully!"
         };
         run_xorriso_opts(args, p_burn.clone(), button.clone(), t_burn.clone(), done_txt, verify_dev, true);
     });
@@ -821,7 +987,7 @@ pub fn simple_page(
             return;
         }
         let dialog = FileDialog::builder()
-            .title("ISO-Abbild speichern")
+            .title("Save ISO Image")
             .initial_name("Neso-Projekt.iso")
             .modal(true)
             .build();
@@ -848,7 +1014,7 @@ pub fn simple_page(
                         args.push(format!("/{}", item.name));
                     }
                     args.push("-commit".into());
-                    run_xorriso(args, p_in.clone(), b_in.clone(), t_in.clone(), "ISO-Abbild erfolgreich gespeichert!");
+                    run_xorriso(args, p_in.clone(), b_in.clone(), t_in.clone(), "ISO image saved successfully!");
                 }
             }
         });
@@ -987,9 +1153,9 @@ pub fn device_page(
 pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget {
     let page = PreferencesPage::new();
 
-    // Bereich 1: Aus Dateien & Ordnern ein Create ISO
+    // Bereich 1: Aus files & Ordnern ein Create ISO
     let files_group = PreferencesGroup::builder()
-        .title("ISO aus Dateien &amp; Ordnern erstellen")
+        .title("ISO aus files &amp; Ordnern erstellen")
         .description("Combine files or entire folders into an ISO-9660/Joliet image.")
         .build();
 
@@ -1030,7 +1196,7 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
     {
         let (it, ir, bs, t) = (items.clone(), info_row.clone(), btn_save_iso.clone(), toasts.clone());
         btn_add_files.connect_clicked(move |btn| {
-            let dialog = FileDialog::builder().title("Dateien für ISO wählen").modal(true).build();
+            let dialog = FileDialog::builder().title("files für ISO wählen").modal(true).build();
             let root = btn.root().and_downcast::<gtk::Window>();
             let (it_in, ir_in, bs_in, t_in) = (it.clone(), ir.clone(), bs.clone(), t.clone());
             dialog.open_multiple(root.as_ref(), gtk::gio::Cancellable::NONE, move |res| {
@@ -1046,7 +1212,7 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
                     }
                     ir_in.set_subtitle(&format!("{} Element(e) bereit für ISO", list.len()));
                     bs_in.set_sensitive(!list.is_empty());
-                    t_in.add_toast(Toast::new("Dateien zur ISO-Liste hinzugefügt"));
+                    t_in.add_toast(Toast::new("files zur ISO-Liste hinzugefügt"));
                 }
             });
         });
@@ -1086,7 +1252,7 @@ pub fn iso_create_page(toasts: &ToastOverlay, drive: &DriveState) -> gtk::Widget
         let (it, vol, pr, t) = (items.clone(), vol_entry.clone(), progress.clone(), toasts.clone());
         btn_save_iso.connect_clicked(move |btn| {
             let dialog = FileDialog::builder()
-                .title("ISO-Abbild speichern")
+                .title("Save ISO Image")
                 .initial_name("Neso-Image.iso")
                 .modal(true)
                 .build();

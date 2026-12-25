@@ -256,8 +256,8 @@ fn build_ui(app: &Application) {
         .build();
 
     let items: Vec<(&str, &str, &str, &str, gtk::Widget)> = vec![
-        ("badge-orange", "data", "data/Icons/data-project.png", "Data Project", simple_page(&toasts, &drive, None, "folder-open-symbolic", "Data Project", "Create data CDs, DVDs, or Blu-rays.", "burn", "Data Project gebrannt!", false)),
-        ("badge-purple", "audio", "data/Icons/audio-cd.png", "Create Audio CD", simple_page(&toasts, &drive, Some(Rc::clone(&shared_tracks)), "audio-x-generic-symbolic", "Create Audio CD", "Erstelle klassische Audio CDs aus WAV, FLAC oder MP3.", "Audio CD burn", "Audio CD gebrannt!", false)),
+        ("badge-orange", "data", "data/Icons/data-project.png", "Data Project", simple_page(&toasts, &drive, None, "folder-open-symbolic", "Data Project", "Create data CDs, DVDs, or Blu-rays.", "Burn", "Data Project gebrannt!", false)),
+        ("badge-purple", "audio", "data/Icons/audio-cd.png", "Create Audio CD", simple_page(&toasts, &drive, Some(Rc::clone(&shared_tracks)), "audio-x-generic-symbolic", "Create Audio CD", "Create classic audio CDs from WAV, FLAC, or MP3.", "Audio CD burn", "Audio CD gebrannt!", false)),
         ("badge-pink", "video", "data/Icons/video-dvd.png", "Video DVD / SVCD", simple_page(&toasts, &drive, None, "camera-video-symbolic", "Video DVD / SVCD", "Create video discs from video files.", "Video-Disc burn", "Video disc burned!", false)),
         ("badge-teal", "iso_burn", "data/Icons/iso-burn.png", "ISO / CUE / TOC burn", simple_page(&toasts, &drive, None, "media-optical-symbolic", "ISO / CUE / TOC burn", "Schreibe ein Abbild direkt auf eine Disc.", "Abbild burn", "Abbild erfolgreich gebrannt!", true)),
         ("badge-blue", "rip", "data/Icons/Rip CD.png", "Audio Rip CD", device_page(&toasts, &drive, "Audio Rip CD", "Extract audio CD tracks losslessly as FLAC or WAV.", Some("Target Format"), &["FLAC (Lossless)", "WAV (Uncompressed)"], "Rip CD Now", false, "Audio CD erfolgreich gerippt!")),

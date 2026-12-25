@@ -67,7 +67,7 @@ impl ProjectState {
 
 
 
-    /// Exportiert die Playlist mit relativen Dateinamen (ideal für gebrannte MP3-CDs & Autoradios)
+    /// Exportiert die Playlist mit relativen filenamen (ideal für gebrannte MP3-CDs & Autoradios)
     pub fn export_m3u(&self, target_path: &std::path::Path) -> std::io::Result<()> {
         let mut content = String::from("#EXTM3U\n");
         for item in &self.files {
