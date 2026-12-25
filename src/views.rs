@@ -357,18 +357,26 @@ pub fn simple_page(
         btn.set_child(Some(&hbox));
     }
 
-    let make_gnome_btn = |icon: &str, tip: &str| -> Button {
+    let make_svg_btn = |svg: &'static str, tip: &str| -> Button {
+        let bytes = gtk::glib::Bytes::from_static(svg.as_bytes());
+        let tex = gtk::gdk::Texture::from_bytes(&bytes).expect("SVG konnte nicht geladen werden");
+        let img = gtk::Image::builder().paintable(&tex).pixel_size(20).build();
         Button::builder()
-            .icon_name(icon)
+            .child(&img)
             .tooltip_text(tip)
             .css_classes(["flat"])
             .build()
     };
 
-    let btn_clear_all = make_gnome_btn("edit-clear-all-symbolic", "Alle Dateien entfernen");
-    let btn_save_pl = make_gnome_btn("document-send-symbolic", "Projekt speichern / exportieren");
-    let btn_load_pl = make_gnome_btn("folder-download-symbolic", "Projekt laden / importieren");
-    let btn_export_m3u = make_gnome_btn("media-playlist-consecutive-symbolic", "M3U-Playlist exportieren");
+    let svg_import = r##"<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2H4.5A1.5 1.5 0 0 0 3 3.5v9A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5V5L10 2z"/><path d="M8 6.5v5"/><path d="M5.8 9.3L8 11.5l2.2-2.2"/></svg>"##;
+    let svg_export = r##"<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2H4.5A1.5 1.5 0 0 0 3 3.5v9A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5V5L10 2z"/><path d="M8 11.5v-5"/><path d="M5.8 8.7L8 6.5l2.2 2.2"/></svg>"##;
+    let svg_clear  = r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10"/><path d="M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5"/><path d="M4.5 4.5l.6 8.5a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8.5"/></svg>"##;
+    let svg_m3u    = r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h7"/><path d="M2.5 8h7"/><path d="M2.5 11.5h4.5"/><path d="M12 11.5V5.5l2 1"/><circle cx="10.8" cy="11.5" r="1.2"/></svg>"##;
+
+    let btn_clear_all  = make_svg_btn(svg_clear,  "Alle Dateien entfernen");
+    let btn_save_pl    = make_svg_btn(svg_export, "Projekt speichern / exportieren");
+    let btn_load_pl    = make_svg_btn(svg_import, "Projekt laden / importieren");
+    let btn_export_m3u = make_svg_btn(svg_m3u,    "M3U-Playlist exportieren");
 
     sort_bar.append(&sort_dropdown);
     sort_bar.append(&btn_load_pl);
