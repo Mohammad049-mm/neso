@@ -31,13 +31,13 @@ pub fn simple_page(
     icon: &str,
     title: &str,
     desc: &str,
-    btn_label: &str,
+    _btn_label: &str,
     msg: &str,
     with_file_dialog: bool,
 ) -> gtk::Widget {
     let progress = ProgressBar::builder().visible(false).margin_top(16).build();
     let add_btn = Button::builder()
-        .label(btn_label)
+        .label("Dateien hinzufügen")
         .halign(gtk::Align::Center)
         .css_classes(["suggested-action", "pill"])
         .build();
@@ -46,19 +46,42 @@ pub fn simple_page(
     if with_file_dialog {
         let page = PreferencesPage::new();
 
-        let hero_group = PreferencesGroup::new();
+        let header_box = gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(16)
+            .margin_top(6)
+            .margin_bottom(14)
+            .build();
         let hero_img = gtk::Image::builder()
             .icon_name(icon)
-            .pixel_size(52)
-            .halign(gtk::Align::Center)
+            .pixel_size(28)
             .css_classes(["hero-icon"])
             .build();
-        hero_group.add(&hero_img);
+        let title_box = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(4)
+            .valign(gtk::Align::Center)
+            .build();
+        let h_title = gtk::Label::builder()
+            .label(title)
+            .xalign(0.0)
+            .css_classes(["title-2"])
+            .build();
+        let h_desc = gtk::Label::builder()
+            .label(desc)
+            .xalign(0.0)
+            .css_classes(["dim-label"])
+            .build();
+        title_box.append(&h_title);
+        title_box.append(&h_desc);
+        header_box.append(&hero_img);
+        header_box.append(&title_box);
+        let hero_group = PreferencesGroup::new();
+        hero_group.add(&header_box);
         page.add(&hero_group);
 
         let select_group = PreferencesGroup::builder()
-            .title(title)
-            .description(desc)
+            .title("Einstellungen &amp; Medium")
             .build();
 
         let selected_path: Rc<RefCell<Option<std::path::PathBuf>>> = Rc::new(RefCell::new(None));
@@ -98,7 +121,6 @@ pub fn simple_page(
             .subtitle("Testet den Brennvorgang ohne Laufwerk / mit ausgeschaltetem Laser")
             .active(false)
             .build();
-        select_group.add(&sim_sw);
 
         let verify_sw = adw::SwitchRow::builder()
             .title("Gebrannte Daten nach dem Brennen prüfen")
@@ -212,22 +234,24 @@ pub fn simple_page(
 
     // Für Daten-, Audio- und Video-Projekte: Sichtbare Dateiliste + Speicherplatz-Balken + Brenn-Button
     let page = PreferencesPage::new();
-    let icon_group = PreferencesGroup::new();
-    let img = gtk::Image::builder()
-        .icon_name(icon)
-        .pixel_size(52)
-        .margin_bottom(8)
-        .halign(gtk::Align::Center)
-        .css_classes(["hero-icon"])
-        .build();
-    icon_group.add(&img);
-    page.add(&icon_group);
 
-    let fld_box = Box::new(Orientation::Horizontal, 8);
-    fld_box.append(&gtk::Image::from_icon_name("folder-new-symbolic"));
-    fld_box.append(&gtk::Label::new(Some("Ordner hinzufügen")));
+
+    let add_file_content = adw::ButtonContent::builder()
+        .label("Dateien hinzufügen")
+        .icon_name("document-new-symbolic")
+        .build();
+    add_btn.set_child(Some(&add_file_content));
+    add_btn.set_halign(gtk::Align::Fill);
+    add_btn.set_hexpand(true);
+
+    let fld_content = adw::ButtonContent::builder()
+        .label("Ordner hinzufügen")
+        .icon_name("folder-new-symbolic")
+        .build();
     let add_folder_btn = Button::builder()
-        .child(&fld_box)
+        .child(&fld_content)
+        .hexpand(true)
+        .halign(gtk::Align::Fill)
         .css_classes(["pill"])
         .visible(title == "Daten-Projekt")
         .build();
@@ -235,7 +259,7 @@ pub fn simple_page(
     let add_row = Box::builder()
         .orientation(Orientation::Horizontal)
         .spacing(12)
-        .halign(gtk::Align::Center)
+        .homogeneous(true)
         .margin_top(12)
         .build();
     add_row.append(&add_btn);
@@ -277,8 +301,8 @@ pub fn simple_page(
     let burn_btn = Button::builder()
         .label("Projekt jetzt brennen")
         .sensitive(false)
-        .halign(gtk::Align::Center)
-        .margin_top(14)
+        .hexpand(true)
+        .halign(gtk::Align::Fill)
         .css_classes(["suggested-action", "pill"])
         .build();
 
@@ -332,8 +356,11 @@ pub fn simple_page(
     list_group.add(&size_label);
     list_group.add(&level_bar);
     let iso_btn = Button::builder()
-        .label("Als ISO speichern")
-        .tooltip_text("Projekt als ISO-Abbilddatei auf der Festplatte sichern")
+        .label("ISO speichern")
+        .sensitive(false)
+        .hexpand(true)
+        .halign(gtk::Align::Fill)
+        .tooltip_text("Projekt ISO-Abbilddatei auf der Festplatte sichern")
         .css_classes(["pill"])
         .visible(title == "Daten-Projekt")
         .build();
@@ -666,7 +693,6 @@ pub fn simple_page(
         .subtitle("Testet den Brennvorgang ohne Laufwerk / mit ausgeschaltetem Laser")
         .active(false)
         .build();
-    burn_opts_group.add(&proj_sim_sw);
 
     let proj_verify_sw = adw::SwitchRow::builder()
         .title("Gebrannte Daten nach dem Brennen prüfen")
@@ -792,7 +818,7 @@ pub fn device_page(
 ) -> gtk::Widget {
     let page = PreferencesPage::new();
 
-    let hero_icon_name = if destructive {
+    let _hero_icon_name = if destructive {
         "media-optical-erase-symbolic"
     } else if title.contains("rippen") {
         "media-optical-cd-audio-symbolic"
@@ -806,10 +832,10 @@ pub fn device_page(
         &["hero-icon"]
     };
     let hero_img = gtk::Image::builder()
-        .icon_name(hero_icon_name)
+        .icon_name(if destructive { "user-trash-symbolic" } else { "media-optical-symbolic" })
         .pixel_size(52)
-        .halign(gtk::Align::Center)
-        .css_classes(["hero-icon"])
+        .halign(gtk::Align::Fill)
+        .css_classes([if destructive { "error" } else { "accent" }])
         .build();
     hero_group.add(&hero_img);
     page.add(&hero_group);

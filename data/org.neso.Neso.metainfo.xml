@@ -5,8 +5,41 @@
   <summary>Modern disc burning and audio CD ripping suite</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-only</project_license>
+
   <description>
     <p>Neso is a modern disc burning and audio CD ripping suite for Linux built with Rust, GTK 4, and Libadwaita.</p>
+    <p>Features include data projects, audio CD creation and lossless FLAC or WAV ripping, ISO creation and burning, disc copying, RW media erasing, and a built-in disc cover designer.</p>
   </description>
+
   <launchable type="desktop-id">org.neso.Neso.desktop</launchable>
+
+  <url type="homepage">https://github.com</url>
+  <developer id="org.neso">
+    <name>Mohammad</name>
+  </developer>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>DiscBurning</category>
+  </categories>
+
+  <keywords>
+    <keyword>CD</keyword>
+    <keyword>DVD</keyword>
+    <keyword>Blu-ray</keyword>
+    <keyword>ISO</keyword>
+    <keyword>Burn</keyword>
+    <keyword>Rip</keyword>
+    <keyword>FLAC</keyword>
+  </keywords>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="0.1.0" date="2026-12-25">
+      <description>
+        <p>Initial release of Neso.</p>
+      </description>
+    </release>
+  </releases>
 </component>
