@@ -162,7 +162,7 @@ pub fn check_drive_or_warn(btn: &Button, drive: &DriveState) -> bool {
     if drive.borrow().is_none() {
         let dialog = AlertDialog::builder()
             .heading("No drive found")
-            .body("Please connect a CD, DVD, or Blu-ray drive to continue.")
+            .body("Please insert a CD, DVD, or Blu-ray.")
             .build();
         dialog.add_response("ok", "OK");
         dialog.present(btn.root().and_downcast_ref::<gtk::Window>());
