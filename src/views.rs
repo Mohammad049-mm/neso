@@ -20,8 +20,39 @@ fn read_audio_tags(path: &std::path::Path) -> (String, String, String, String) {
     (title, artist, album, track)
 }
 
-fn smart_check_added_files(anchor: &impl gtk::prelude::IsA<gtk::Widget>, current_title: &str, items: &[FileItem]) {
-    if items.is_empty() || current_title == "Data Project" { return; }
+fn is_audio_ext(ext: &str) -> bool {
+    matches!(
+        ext.to_lowercase().as_str(),
+        "mp3" | "flac" | "wav" | "ogg" | "m4a" | "aac" | "wma" | "opus"
+    )
+}
+
+fn is_iso_ext(ext: &str) -> bool {
+    matches!(
+        ext.to_lowercase().as_str(),
+        "iso" | "cue" | "toc" | "img" | "bin" | "nrg"
+    )
+}
+
+fn is_video_ext(ext: &str) -> bool {
+    matches!(
+        ext.to_lowercase().as_str(),
+        "mp4" | "mkv" | "avi" | "mov" | "webm" | "mpg" | "mpeg" | "vob"
+    )
+}
+
+thread_local! {
+    static PENDING_TRANSFER: RefCell<Option<(String, Vec<FileItem>)>> = const { RefCell::new(None) };
+}
+
+fn smart_check_added_files(
+    anchor: &impl gtk::prelude::IsA<gtk::Widget>,
+    current_title: &str,
+    items: &[FileItem],
+    src_state: &Rc<RefCell<ProjectState>>,
+    src_refresh: &Rc<dyn Fn()>,
+) {
+    if items.is_empty() { return; }
     let mut iso_count = 0;
     let mut audio_count = 0;
     let mut video_count = 0;
@@ -32,12 +63,15 @@ fn smart_check_added_files(anchor: &impl gtk::prelude::IsA<gtk::Widget>, current
             other_count += 1;
             continue;
         }
-        let ext = it.path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
-        match ext.as_str() {
-            "iso" | "cue" | "toc" | "img" | "bin" | "nrg" => iso_count += 1,
-            "mp3" | "flac" | "wav" | "ogg" | "m4a" | "aac" | "wma" | "opus" => audio_count += 1,
-            "mp4" | "mkv" | "avi" | "mov" | "webm" | "mpg" | "mpeg" | "vob" => video_count += 1,
-            _ => other_count += 1,
+        let ext = it.path.extension().and_then(|e| e.to_str()).unwrap_or("");
+        if is_iso_ext(ext) {
+            iso_count += 1;
+        } else if is_audio_ext(ext) {
+            audio_count += 1;
+        } else if is_video_ext(ext) {
+            video_count += 1;
+        } else {
+            other_count += 1;
         }
     }
 
@@ -45,7 +79,7 @@ fn smart_check_added_files(anchor: &impl gtk::prelude::IsA<gtk::Widget>, current
     let is_audio_page = current_title.contains("Audio");
     let is_video_page = current_title.contains("Video");
 
-    let suggestion: Option<(&str, &str, &str, &str)> = if iso_count > 0 && other_count == 0 {
+    let suggestion: Option<(&str, &str, &str, &str)> = if iso_count > 0 && audio_count == 0 && video_count == 0 && other_count == 0 {
         Some((
             "iso_burn",
             "Disc Image Detected (.iso / .cue)",
@@ -90,8 +124,15 @@ fn smart_check_added_files(anchor: &impl gtk::prelude::IsA<gtk::Widget>, current
             dlg.set_response_appearance("switch", adw::ResponseAppearance::Suggested);
 
             let target = target_stack_name.to_string();
+            let fs_move = src_state.clone();
+            let ref_move = src_refresh.clone();
             dlg.choose(anchor, gtk::gio::Cancellable::NONE, move |resp| {
                 if resp == "switch" {
+                    let moved_files: Vec<FileItem> = fs_move.borrow_mut().files.drain(..).collect();
+                    ref_move();
+                    PENDING_TRANSFER.with(|pt| {
+                        *pt.borrow_mut() = Some((target.clone(), moved_files));
+                    });
                     stack.set_visible_child_name(&target);
                 }
             });
@@ -645,9 +686,11 @@ pub fn simple_page(
                     if let Some(ref f) = *rh_del.borrow() { f(); }
                 });
 
-                // Play / Stop Button für Audio-files
+                // Play / Stop Button nur für echte Audio-Dateien
                 let ext = item.path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
-                if is_audio_cd || ["mp3", "flac", "ogg", "wav", "m4a", "aac", "wma", "opus"].contains(&ext.as_str()) {
+                let is_audio_file = is_audio_ext(&ext);
+                let is_iso_file = is_iso_ext(&ext);
+                if is_audio_file {
                     let is_playing = playing_path_snap.as_ref() == Some(&item.path);
                     let play_btn = Button::builder()
                         .icon_name(if is_playing { "media-playback-stop-symbolic" } else { "media-playback-start-symbolic" })
@@ -664,7 +707,6 @@ pub fn simple_page(
                     row.add_suffix(&play_btn);
                 }
 
-                let is_audio_file = is_audio_cd || ["mp3", "flac", "ogg", "wav", "m4a", "aac", "wma", "opus"].contains(&ext.as_str());
                 let open_editor = {
                     let (fs_ren, rh_ren, cur_name, f_path, f_size) = (
                         fs.clone(),
@@ -684,8 +726,15 @@ pub fn simple_page(
                             .and_then(|e| e.to_str())
                             .map(|e| e.to_string());
 
+                        let dialog_title = if is_audio_file {
+                            format!("MP3 / Audio bearbeiten — {}", cur_name)
+                        } else if is_iso_file {
+                            format!("Disc-Abbild — {}", cur_name)
+                        } else {
+                            format!("Datei bearbeiten — {}", cur_name)
+                        };
                         let win = adw::Window::builder()
-                            .title(format!("MP3 / Audio bearbeiten — {}", cur_name))
+                            .title(&dialog_title)
                             .default_width(540)
                             .default_height(if is_audio_file { 620 } else { 340 })
                             .resizable(true)
@@ -818,14 +867,8 @@ pub fn simple_page(
                     }
                 };
 
-                let is_video_file = is_video_disc || ["mp4", "mkv", "avi", "mov", "webm", "mpg", "mpeg", "vob"].contains(&ext.as_str());
-                let edit_icon = if is_video_file {
-                    "applications-multimedia-symbolic"
-                } else if is_audio_file {
-                    "document-edit-symbolic"
-                } else {
-                    "document-properties-symbolic"
-                };
+                let is_video_file = is_video_ext(&ext);
+                let edit_icon = "document-edit-symbolic";
                 let edit_tip = if is_video_file {
                     "Edit Video & DVD Chapter"
                 } else if is_audio_file {
@@ -1076,7 +1119,7 @@ pub fn simple_page(
                     let check_copy = items.clone();
                     fs_d.borrow_mut().add_files(items);
                     ref_d();
-                    smart_check_added_files(&lg_drop, &title_drop, &check_copy);
+                    smart_check_added_files(&lg_drop, &title_drop, &check_copy, &fs_d, &ref_d);
                     return true;
                 }
             }
@@ -1223,7 +1266,7 @@ pub fn simple_page(
                     let check_copy = new_items.clone();
                     fs_in.borrow_mut().add_files(new_items);
                     ref_in();
-                    smart_check_added_files(&btn_for_smart, &title_for_smart, &check_copy);
+                    smart_check_added_files(&btn_for_smart, &title_for_smart, &check_copy, &fs_in, &ref_in);
                 }
             }
         });
@@ -1678,6 +1721,33 @@ pub fn simple_page(
     let toolbar_view = adw::ToolbarView::new();
     toolbar_view.set_content(Some(&page));
     toolbar_view.add_bottom_bar(&bottom_bar);
+
+    let my_stack_key = if is_audio_cd {
+        "audio"
+    } else if is_video_disc {
+        "video"
+    } else {
+        "data"
+    };
+    let (fs_recv, ref_recv) = (files_state.clone(), refresh_ui.clone());
+    toolbar_view.connect_map(move |_| {
+        let incoming = PENDING_TRANSFER.with(|pt| {
+            let mut borrow = pt.borrow_mut();
+            if let Some((ref target_key, _)) = *borrow {
+                if target_key == my_stack_key {
+                    return borrow.take().map(|(_, files)| files);
+                }
+            }
+            None
+        });
+        if let Some(files) = incoming {
+            if !files.is_empty() {
+                fs_recv.borrow_mut().add_files(files);
+                ref_recv();
+            }
+        }
+    });
+
     toolbar_view.upcast()
 }
 
@@ -2025,7 +2095,7 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
         (all_files, 0)
     };
 
-    let win = adw::Window::builder().title("Audio Track & Tag Editor").default_width(920).default_height(610).resizable(true).build();
+    let win = adw::Window::builder().title("Audio Track & Tag Editor").default_width(1060).default_height(780).resizable(true).build();
     if let Some(app) = gtk::gio::Application::default().and_downcast::<gtk::Application>() { win.set_application(Some(&app)); }
 
     let hb = adw::HeaderBar::new();
@@ -2048,7 +2118,23 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
     let left_scroll = gtk::ScrolledWindow::builder().vexpand(true).hexpand(true).child(&track_list).build();
     left_box.append(&left_scroll);
 
-    let right_box = Box::builder().orientation(Orientation::Vertical).spacing(12).width_request(330).build();
+    let right_box = Box::builder().orientation(Orientation::Vertical).spacing(12).width_request(390).margin_end(12).build();
+
+    let cover_path: Rc<RefCell<Option<std::path::PathBuf>>> = Rc::new(RefCell::new(None));
+    let cover_img = gtk::Image::builder()
+        .icon_name("audio-x-generic-symbolic")
+        .pixel_size(64)
+        .margin_top(4)
+        .margin_bottom(4)
+        .build();
+    let cover_row = adw::ActionRow::builder().title("Album Cover").subtitle("Kein Cover eingebettet").build();
+    cover_row.add_prefix(&cover_img);
+    let cover_btn = Button::builder().icon_name("document-edit-symbolic").tooltip_text("Cover-Bild ändern oder hinzufügen").valign(gtk::Align::Center).css_classes(["flat"]).build();
+    cover_row.add_suffix(&cover_btn);
+    let g_cov = adw::PreferencesGroup::builder().title("Cover-Bild").build();
+    g_cov.add(&cover_row);
+    right_box.append(&g_cov);
+
     let g_meta = adw::PreferencesGroup::builder().title("Track &amp; Album Tags").build();
     let e_title = adw::EntryRow::builder().title("Title").build();
     let e_artist = adw::EntryRow::builder().title("Artist").build();
@@ -2066,28 +2152,207 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
     g_meta.add(&apply_all_btn);
     right_box.append(&g_meta);
 
-    let g_cut = adw::PreferencesGroup::builder().title("Trim / Schneiden (Optional)").build();
-    let e_start = adw::EntryRow::builder().title("Start (z. B. 00:15)").build();
-    let e_end = adw::EntryRow::builder().title("Ende (z. B. 03:45)").build();
-    g_cut.add(&e_start); g_cut.add(&e_end);
+    let g_cut = adw::PreferencesGroup::builder()
+        .title("Trim / Schneiden (Optional)")
+        .build();
+
+    let trim_hdr_box = Box::builder().orientation(Orientation::Horizontal).spacing(4).build();
+    let play_trim_btn = Button::builder()
+        .icon_name("media-playback-start-symbolic")
+        .tooltip_text("Ausgewählten Abschnitt anhören")
+        .css_classes(["flat"])
+        .build();
+    let reset_trim_btn = Button::builder()
+        .icon_name("edit-undo-symbolic")
+        .tooltip_text("Schnitt zurücksetzen")
+        .css_classes(["flat"])
+        .build();
+    trim_hdr_box.append(&play_trim_btn);
+    trim_hdr_box.append(&reset_trim_btn);
+    g_cut.set_header_suffix(Some(&trim_hdr_box));
+
+    let e_start = gtk::Entry::builder()
+        .placeholder_text("00:00")
+        .width_chars(5)
+        .max_width_chars(7)
+        .xalign(0.5)
+        .valign(gtk::Align::Center)
+        .css_classes(["numeric"])
+        .build();
+    let e_end = gtk::Entry::builder()
+        .placeholder_text("Ende")
+        .width_chars(5)
+        .max_width_chars(7)
+        .xalign(0.5)
+        .valign(gtk::Align::Center)
+        .css_classes(["numeric"])
+        .build();
+
+    let trim_total = Rc::new(std::cell::Cell::new(300.0_f64));
+    let trim_start = Rc::new(std::cell::Cell::new(0.0_f64));
+    let trim_end = Rc::new(std::cell::Cell::new(300.0_f64));
+    let active_thumb = Rc::new(std::cell::Cell::new(0_u8));
+    let drag_start_x = Rc::new(std::cell::Cell::new(0.0_f64));
+
+    let range_area = gtk::DrawingArea::builder()
+        .hexpand(true)
+        .height_request(34)
+        .valign(gtk::Align::Center)
+        .build();
+
+    {
+        let (tt, ts, te) = (trim_total.clone(), trim_start.clone(), trim_end.clone());
+        range_area.set_draw_func(move |_, cr, w, h| {
+            let pad = 10.0;
+            let track_w = (w as f64 - 2.0 * pad).max(1.0);
+            let cy = h as f64 / 2.0;
+            let total = tt.get().max(1.0);
+            let x1 = pad + (ts.get() / total).clamp(0.0, 1.0) * track_w;
+            let x2 = pad + (te.get() / total).clamp(0.0, 1.0) * track_w;
+
+            cr.set_source_rgba(1.0, 1.0, 1.0, 0.18);
+            cr.set_line_width(4.0);
+            cr.set_line_cap(gtk::cairo::LineCap::Round);
+            cr.move_to(pad, cy);
+            cr.line_to(pad + track_w, cy);
+            let _ = cr.stroke();
+
+            cr.set_source_rgba(0.21, 0.52, 0.89, 1.0);
+            cr.set_line_width(5.0);
+            cr.move_to(x1, cy);
+            cr.line_to(x2, cy);
+            let _ = cr.stroke();
+
+            for x in [x1, x2] {
+                cr.set_source_rgba(1.0, 1.0, 1.0, 1.0);
+                cr.arc(x, cy, 7.5, 0.0, std::f64::consts::TAU);
+                let _ = cr.fill();
+                cr.set_source_rgba(0.21, 0.52, 0.89, 1.0);
+                cr.set_line_width(2.5);
+                cr.arc(x, cy, 7.5, 0.0, std::f64::consts::TAU);
+                let _ = cr.stroke();
+            }
+        });
+    }
+
+    let drag = gtk::GestureDrag::new();
+    {
+        let (ra, tt, ts, te, at, dsx) = (
+            range_area.clone(), trim_total.clone(), trim_start.clone(), trim_end.clone(), active_thumb.clone(), drag_start_x.clone(),
+        );
+        drag.connect_drag_begin(move |_, x, _| {
+            dsx.set(x);
+            let pad = 10.0;
+            let track_w = (ra.width() as f64 - 2.0 * pad).max(1.0);
+            let total = tt.get().max(1.0);
+            let x1 = pad + (ts.get() / total).clamp(0.0, 1.0) * track_w;
+            let x2 = pad + (te.get() / total).clamp(0.0, 1.0) * track_w;
+            at.set(if (x - x1).abs() <= (x - x2).abs() { 1 } else { 2 });
+        });
+    }
+    {
+        let (ra, tt, ts, te, at, dsx, es, ee) = (
+            range_area.clone(), trim_total.clone(), trim_start.clone(), trim_end.clone(), active_thumb.clone(), drag_start_x.clone(),
+            e_start.clone(), e_end.clone(),
+        );
+        drag.connect_drag_update(move |_, offset_x, _| {
+            let pad = 10.0;
+            let track_w = (ra.width() as f64 - 2.0 * pad).max(1.0);
+            let total = tt.get().max(1.0);
+            let frac = ((dsx.get() + offset_x - pad) / track_w).clamp(0.0, 1.0);
+            let sec = (frac * total).round();
+
+            if at.get() == 1 {
+                let c = sec.min(te.get());
+                ts.set(c);
+                let v = c as u64;
+                let s = if v == 0 { String::new() } else { format!("{:02}:{:02}", v / 60, v % 60) };
+                es.set_text(&s);
+            } else if at.get() == 2 {
+                let c = sec.max(ts.get());
+                te.set(c);
+                let v = c as u64;
+                let s = if (c - total).abs() < 0.5 { String::new() } else { format!("{:02}:{:02}", v / 60, v % 60) };
+                ee.set_text(&s);
+            }
+            ra.queue_draw();
+        });
+    }
+    range_area.add_controller(drag);
+
+    let trim_row_box = Box::builder()
+        .orientation(Orientation::Horizontal)
+        .spacing(10)
+        .margin_top(8).margin_bottom(8).margin_start(12).margin_end(12)
+        .build();
+    trim_row_box.append(&e_start);
+    trim_row_box.append(&range_area);
+    trim_row_box.append(&e_end);
+    let trim_list_row = gtk::ListBoxRow::builder().selectable(false).activatable(false).child(&trim_row_box).build();
+    g_cut.add(&trim_list_row);
     right_box.append(&g_cut);
 
-    let cover_path: Rc<RefCell<Option<std::path::PathBuf>>> = Rc::new(RefCell::new(None));
-    let cover_img = gtk::Image::builder()
-        .icon_name("audio-x-generic-symbolic")
-        .pixel_size(64)
-        .margin_top(4)
-        .margin_bottom(4)
-        .build();
-    let cover_row = adw::ActionRow::builder().title("Album Cover").subtitle("Kein Cover eingebettet").build();
-    cover_row.add_prefix(&cover_img);
-    let cover_btn = Button::builder().label("Add Cover…").icon_name("image-x-generic-symbolic").valign(gtk::Align::Center).build();
-    cover_row.add_suffix(&cover_btn);
-    let g_cov = adw::PreferencesGroup::builder().title("Cover-Bild").build();
-    g_cov.add(&cover_row);
-    right_box.append(&g_cov);
+    let trim_proc: Rc<RefCell<Option<std::process::Child>>> = Rc::new(RefCell::new(None));
+    let trim_paths: Rc<Vec<std::path::PathBuf>> = Rc::new(files.iter().map(|f| f.path.clone()).collect());
+    {
+        let (es, ee, paths_pt, tl_pt, tp_pt, btn_pt, ts_pt, te_pt) = (
+            e_start.clone(), e_end.clone(), trim_paths.clone(), track_list.clone(),
+            trim_proc.clone(), play_trim_btn.clone(), trim_start.clone(), trim_end.clone(),
+        );
+        play_trim_btn.connect_clicked(move |_| {
+            if let Some(mut child) = tp_pt.borrow_mut().take() {
+                let _ = child.kill();
+                let _ = child.wait();
+                btn_pt.set_icon_name("media-playback-start-symbolic");
+                return;
+            }
+            let idx = tl_pt.selected_row().map(|r| r.index() as usize).unwrap_or(0);
+            if let Some(path) = paths_pt.get(idx) {
+                let parse_sec = |s: &str| -> Option<f64> {
+                    let p: Vec<f64> = s.split(':').filter_map(|x| x.trim().parse().ok()).collect();
+                    match p.len() {
+                        1 => Some(p[0]),
+                        2 => Some(p[0] * 60.0 + p[1]),
+                        3 => Some(p[0] * 3600.0 + p[1] * 60.0 + p[2]),
+                        _ => None,
+                    }
+                };
+                let st_sec = parse_sec(es.text().trim()).unwrap_or_else(|| ts_pt.get());
+                let en_sec = parse_sec(ee.text().trim()).unwrap_or_else(|| te_pt.get());
+                let dur_sec = (en_sec - st_sec).max(0.5);
 
-    let right_scroll = gtk::ScrolledWindow::builder().vexpand(true).child(&right_box).build();
+                let mut cmd = std::process::Command::new("ffplay");
+                cmd.args([
+                    "-nodisp",
+                    "-autoexit",
+                    "-loglevel", "quiet",
+                    "-ss", &format!("{:.2}", st_sec),
+                    "-t", &format!("{:.2}", dur_sec),
+                ]);
+                cmd.arg(path);
+                if let Ok(child) = cmd.spawn() {
+                    *tp_pt.borrow_mut() = Some(child);
+                    btn_pt.set_icon_name("media-playback-stop-symbolic");
+                }
+            }
+        });
+    }
+    {
+        let (es, ee, tt, ts, te, ra, tp_rst) = (e_start.clone(), e_end.clone(), trim_total.clone(), trim_start.clone(), trim_end.clone(), range_area.clone(), trim_proc.clone());
+        reset_trim_btn.connect_clicked(move |_| {
+            if let Some(mut child) = tp_rst.borrow_mut().take() {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+            es.set_text("");
+            ee.set_text("");
+            ts.set(0.0);
+            te.set(tt.get());
+            ra.queue_draw();
+        });
+    }
+
+    let right_scroll = gtk::ScrolledWindow::builder().vexpand(true).overlay_scrolling(false).hscrollbar_policy(gtk::PolicyType::Never).child(&right_box).build();
     main_split.append(&left_box); main_split.append(&right_scroll);
 
     let player_bar = Box::builder().orientation(Orientation::Horizontal).spacing(10).margin_top(8).margin_bottom(12).margin_start(16).margin_end(16).build();
@@ -2121,15 +2386,28 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
     }
 
     let load_fields = {
-        let (ml, fs_lf, cp_lf, ci_lf, cr_lf, et, ea, eal, eaa, ey, eg, dl, npl) = (
+        let (ml, fs_lf, cp_lf, ci_lf, cr_lf, et, ea, eal, eaa, ey, eg, dl, npl, es_lf, ee_lf, tt_lf, ts_lf, te_lf, ra_lf) = (
             meta_list.clone(), fs_state.clone(), cover_path.clone(), cover_img.clone(), cover_row.clone(),
             e_title.clone(), e_artist.clone(), e_album.clone(), e_aartist.clone(), e_year.clone(), e_genre.clone(), dur_lbl.clone(), now_playing_lbl.clone(),
+            e_start.clone(), e_end.clone(), trim_total.clone(), trim_start.clone(), trim_end.clone(), range_area.clone(),
         );
         move |idx: usize| {
             let item_opt = ml.borrow().get(idx).cloned();
             if let Some((t, a, al, aa, y, g, d)) = item_opt {
                 et.set_text(&t); ea.set_text(&a); eal.set_text(&al); eaa.set_text(&aa); ey.set_text(&y); eg.set_text(&g); dl.set_text(&d);
                 npl.set_text(&format!("Track {}: {}", idx + 1, t));
+                let parts: Vec<u64> = d.split(':').filter_map(|p| p.parse().ok()).collect();
+                let total_secs = match parts.len() {
+                    2 => parts[0] * 60 + parts[1],
+                    3 => parts[0] * 3600 + parts[1] * 60 + parts[2],
+                    _ => 300,
+                }.max(1) as f64;
+                tt_lf.set(total_secs);
+                ts_lf.set(0.0);
+                te_lf.set(total_secs);
+                es_lf.set_text("");
+                ee_lf.set_text("");
+                ra_lf.queue_draw();
             }
             if cp_lf.borrow().is_none() {
                 let p_opt = fs_lf.borrow().files.get(idx).map(|f| f.path.clone());
@@ -2257,7 +2535,8 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
             let mut st = fss.borrow_mut();
             for (i, (t, a, al, aa, y, g, _)) in metas.iter().enumerate() {
                 if let Some(item) = st.files.get_mut(i + index_offset) {
-                    let ext = item.path.extension().and_then(|e| e.to_str()).unwrap_or("mp3").to_string();
+                    let ext = item.path.extension().and_then(|e| e.to_str()).unwrap_or("").to_string();
+                    if !is_audio_ext(&ext) { continue; }
                     let tmp = item.path.with_extension(format!("neso_edit.{}", ext));
                     let mut cmd = std::process::Command::new("ffmpeg"); cmd.arg("-y");
                     if !st_t.is_empty() { cmd.args(["-ss", &st_t]); }
@@ -2407,10 +2686,12 @@ fn open_video_editor_window(
     {
         let p_prev = item.path.clone();
         preview_btn.connect_clicked(move |_| {
-            let _ = std::process::Command::new("ffplay")
-                .args(["-loglevel", "quiet", "-autoexit", "-window_title", "Neso Video Preview"])
-                .arg(&p_prev)
-                .spawn();
+            if let Ok(exe) = std::env::current_exe() {
+                let _ = std::process::Command::new(exe)
+                    .arg("--preview-video")
+                    .arg(&p_prev)
+                    .spawn();
+            }
         });
     }
 
@@ -2457,4 +2738,83 @@ fn open_video_editor_window(
 
     { let wc = win.clone(); close_btn.connect_clicked(move |_| { wc.close(); }); }
     win.present();
+}
+
+
+pub fn open_standalone_video_preview(app: &adw::Application, p_prev: &std::path::Path) {
+    let prev_win = adw::Window::builder()
+        .application(app)
+        .title(format!("Neso Video Preview — {}", p_prev.file_name().and_then(|n| n.to_str()).unwrap_or("")))
+        .default_width(960)
+        .default_height(540)
+        .resizable(true)
+        .build();
+
+    let p_hb = adw::HeaderBar::new();
+    let full_btn = Button::builder()
+        .icon_name("view-fullscreen-symbolic")
+        .tooltip_text("Vollbild umschalten")
+        .build();
+    p_hb.pack_end(&full_btn);
+
+    let video_widget = gtk::Video::for_filename(Some(p_prev));
+    video_widget.set_autoplay(true);
+    video_widget.set_vexpand(true);
+    video_widget.set_hexpand(true);
+
+    let p_tv = adw::ToolbarView::new();
+    p_tv.add_top_bar(&p_hb);
+    p_tv.set_content(Some(&video_widget));
+    prev_win.set_content(Some(&p_tv));
+
+    let pw_fs = prev_win.clone();
+    let tv_fs = p_tv.clone();
+    let fb_icon = full_btn.clone();
+    prev_win.connect_fullscreened_notify(move |w| {
+        let is_fs = w.is_fullscreen();
+        tv_fs.set_reveal_top_bars(!is_fs);
+        fb_icon.set_icon_name(if is_fs { "view-restore-symbolic" } else { "view-fullscreen-symbolic" });
+    });
+
+    full_btn.connect_clicked(move |_| {
+        if pw_fs.is_fullscreen() {
+            pw_fs.unfullscreen();
+        } else {
+            pw_fs.fullscreen();
+        }
+    });
+
+    let dbl_click = gtk::GestureClick::new();
+    let pw_dbl = prev_win.clone();
+    dbl_click.connect_released(move |_, n_press, _, _| {
+        if n_press == 2 {
+            if pw_dbl.is_fullscreen() {
+                pw_dbl.unfullscreen();
+            } else {
+                pw_dbl.fullscreen();
+            }
+        }
+    });
+    video_widget.add_controller(dbl_click);
+
+    let key_ctrl = gtk::EventControllerKey::new();
+    let pw_key = prev_win.clone();
+    key_ctrl.connect_key_pressed(move |_, key, _, _| {
+        if key == gtk::gdk::Key::Escape && pw_key.is_fullscreen() {
+            pw_key.unfullscreen();
+            return gtk::glib::Propagation::Stop;
+        }
+        gtk::glib::Propagation::Proceed
+    });
+    prev_win.add_controller(key_ctrl);
+
+    prev_win.connect_close_request(move |_| {
+        if let Some(ms) = video_widget.media_stream() {
+            ms.pause();
+        }
+        video_widget.set_file(gtk::gio::File::NONE);
+        gtk::glib::Propagation::Proceed
+    });
+
+    prev_win.present();
 }

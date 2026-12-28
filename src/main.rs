@@ -25,6 +25,20 @@ use views::{device_page, iso_create_page, simple_page};
 const APP_ID: &str = "org.neso.Neso";
 
 fn main() -> adw::glib::ExitCode {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() >= 3 && args[1] == "--preview-video" {
+        let vid_path = std::path::PathBuf::from(&args[2]);
+        let prev_app = Application::builder()
+            .application_id("org.neso.Neso.Preview")
+            .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)
+            .build();
+        prev_app.connect_startup(|_| load_css());
+        prev_app.connect_activate(move |a| {
+            views::open_standalone_video_preview(a, &vid_path);
+        });
+        return prev_app.run_with_args::<&str>(&[]);
+    }
+
     let app = Application::builder().application_id(APP_ID).build();
     app.connect_startup(|_| load_css());
     app.connect_activate(build_ui);
@@ -149,11 +163,12 @@ button.suggested-action {
     border: 1px solid rgba(255, 255, 255, 0.28);
     color: #ffffff;
     font-weight: 700;
-    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 button.suggested-action:hover:not(:disabled) {
-    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    filter: brightness(1.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 button.suggested-action:disabled {
@@ -169,11 +184,12 @@ button.burn-orange {
     border: 1px solid rgba(255, 255, 255, 0.28);
     color: #ffffff;
     font-weight: 700;
-    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 button.burn-orange:hover:not(:disabled) {
-    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    filter: brightness(1.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 button.burn-orange:disabled {
@@ -336,6 +352,22 @@ fn build_ui(app: &Application) {
                 if let Some(_lbl) = hbox.last_child().and_then(|c| c.downcast::<Label>().ok()) {
                     // title_clone.set_title(&lbl.text());
                 }
+            }
+        }
+    });
+
+    let sb_sync = sidebar_list.clone();
+    stack.connect_visible_child_name_notify(move |st| {
+        if let Some(name) = st.visible_child_name() {
+            let mut idx = 0;
+            while let Some(row) = sb_sync.row_at_index(idx) {
+                if row.widget_name() == name {
+                    if sb_sync.selected_row().as_ref() != Some(&row) {
+                        sb_sync.select_row(Some(&row));
+                    }
+                    break;
+                }
+                idx += 1;
             }
         }
     });
