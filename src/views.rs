@@ -2095,7 +2095,13 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
         (all_files, 0)
     };
 
-    let win = adw::Window::builder().title("Audio Track & Tag Editor").default_width(1060).default_height(780).resizable(true).build();
+    let win_title = if single_track_only {
+        format!("Track bearbeiten — {}", files[0].name)
+    } else {
+        "Audio Track & Tag Editor".to_string()
+    };
+    let win_width = if single_track_only { 540 } else { 1060 };
+    let win = adw::Window::builder().title(&win_title).default_width(win_width).default_height(780).resizable(true).build();
     if let Some(app) = gtk::gio::Application::default().and_downcast::<gtk::Application>() { win.set_application(Some(&app)); }
 
     let hb = adw::HeaderBar::new();
@@ -2149,7 +2155,9 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
         .margin_top(8)
         .tooltip_text("Copy Artist, Album, Album Artist, Year, and Genre to all tracks")
         .build();
-    g_meta.add(&apply_all_btn);
+    if !single_track_only {
+        g_meta.add(&apply_all_btn);
+    }
     right_box.append(&g_meta);
 
     let g_cut = adw::PreferencesGroup::builder()
@@ -2353,7 +2361,10 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
     }
 
     let right_scroll = gtk::ScrolledWindow::builder().vexpand(true).overlay_scrolling(false).hscrollbar_policy(gtk::PolicyType::Never).child(&right_box).build();
-    main_split.append(&left_box); main_split.append(&right_scroll);
+    if !single_track_only {
+        main_split.append(&left_box);
+    }
+    main_split.append(&right_scroll);
 
     let player_bar = Box::builder().orientation(Orientation::Horizontal).spacing(10).margin_top(8).margin_bottom(12).margin_start(16).margin_end(16).build();
     let btn_prev = Button::builder().icon_name("media-skip-backward-symbolic").tooltip_text("Zurück").build();
@@ -2368,7 +2379,8 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
     outer.append(&main_split); outer.append(&gtk::Separator::new(Orientation::Horizontal)); outer.append(&player_bar);
     let tv = adw::ToolbarView::new(); tv.add_top_bar(&hb); tv.set_content(Some(&outer)); win.set_content(Some(&tv));
 
-    let meta_list: Rc<RefCell<Vec<(String, String, String, String, String, String, String)>>> = Rc::new(RefCell::new(files.iter().map(|f| probe_track_full(&f.path)).collect()));
+    use rayon::prelude::*;
+    let meta_list: Rc<RefCell<Vec<(String, String, String, String, String, String, String)>>> = Rc::new(RefCell::new(files.par_iter().map(|f| probe_track_full(&f.path)).collect()));
     let selected_idx = Rc::new(std::cell::Cell::new(initial_idx.min(files.len().saturating_sub(1))));
     let title_labels: Rc<RefCell<Vec<gtk::Label>>> = Rc::new(RefCell::new(Vec::new()));
     let artist_labels: Rc<RefCell<Vec<gtk::Label>>> = Rc::new(RefCell::new(Vec::new()));
@@ -2386,8 +2398,9 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
     }
 
     let load_fields = {
-        let (ml, fs_lf, cp_lf, ci_lf, cr_lf, et, ea, eal, eaa, ey, eg, dl, npl, es_lf, ee_lf, tt_lf, ts_lf, te_lf, ra_lf) = (
-            meta_list.clone(), fs_state.clone(), cover_path.clone(), cover_img.clone(), cover_row.clone(),
+        let files_lf: Rc<Vec<std::path::PathBuf>> = Rc::new(files.iter().map(|f| f.path.clone()).collect());
+        let (ml, cp_lf, ci_lf, cr_lf, et, ea, eal, eaa, ey, eg, dl, npl, es_lf, ee_lf, tt_lf, ts_lf, te_lf, ra_lf) = (
+            meta_list.clone(), cover_path.clone(), cover_img.clone(), cover_row.clone(),
             e_title.clone(), e_artist.clone(), e_album.clone(), e_aartist.clone(), e_year.clone(), e_genre.clone(), dur_lbl.clone(), now_playing_lbl.clone(),
             e_start.clone(), e_end.clone(), trim_total.clone(), trim_start.clone(), trim_end.clone(), range_area.clone(),
         );
@@ -2410,7 +2423,7 @@ fn open_studio_track_editor(fs_state: Rc<RefCell<ProjectState>>, refresh_cb: Rc<
                 ra_lf.queue_draw();
             }
             if cp_lf.borrow().is_none() {
-                let p_opt = fs_lf.borrow().files.get(idx).map(|f| f.path.clone());
+                let p_opt = files_lf.get(idx).cloned();
                 if let Some(track_p) = p_opt {
                     let prev_jpg = std::env::temp_dir().join("neso_embedded_cover.jpg");
                     let _ = std::fs::remove_file(&prev_jpg);
