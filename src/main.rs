@@ -127,7 +127,7 @@ preferencesgroup > box > list,
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-entry, button:not(.suggested-action):not(.destructive-action):not(.circular) {
+entry, button:not(.suggested-action):not(.burn-orange):not(.destructive-action):not(.circular) {
     background-color: rgba(255, 255, 255, 0.055);
     border: 1px solid rgba(255, 255, 255, 0.11);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -163,6 +163,27 @@ button.suggested-action:disabled {
     color: rgba(255, 255, 255, 0.30);
     box-shadow: none;
 }
+
+button.burn-orange {
+    background-image: linear-gradient(135deg, #dc2626 0%, #f87171 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+button.burn-orange:hover:not(:disabled) {
+    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+button.burn-orange:disabled {
+    background-image: none;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.30);
+    box-shadow: none;
+}
+
 
 button.destructive-action {
     background-image: linear-gradient(135deg, #e53935 0%, #ff5252 100%);
@@ -260,11 +281,11 @@ fn build_ui(app: &Application) {
         ("badge-purple", "audio", "data/Icons/audio-cd.png", "Create Audio CD / DVD", simple_page(&toasts, &drive, Some(Rc::clone(&shared_tracks)), "audio-x-generic-symbolic", "Create Audio CD / DVD", "Create classic audio CDs from WAV, FLAC, or MP3.", "Audio CD burn", "Audio CD gebrannt!", false)),
         ("badge-pink", "video", "data/Icons/video-dvd.png", "Video DVD / SVCD", simple_page(&toasts, &drive, None, "camera-video-symbolic", "Video DVD / SVCD", "Create video discs from video files.", "Video-Disc burn", "Video disc burned!", false)),
         ("badge-teal", "iso_burn", "data/Icons/iso-burn.png", "ISO / CUE / TOC burn", simple_page(&toasts, &drive, None, "media-optical-symbolic", "ISO / CUE / TOC burn", "Schreibe ein Abbild direkt auf eine Disc.", "Abbild burn", "Abbild erfolgreich gebrannt!", true)),
-        ("badge-blue", "rip", "data/Icons/Rip CD.png", "Audio Rip CD", device_page(&toasts, &drive, "Audio Rip CD", "Extract audio CD tracks losslessly as FLAC or WAV.", Some("Target Format"), &["FLAC (Lossless)", "WAV (Uncompressed)"], "Rip CD Now", false, "Audio CD erfolgreich gerippt!")),
-        ("badge-amber", "copy", "data/Icons/Clone disc.png", "Copy Disc", device_page(&toasts, &drive, "Copy Disc", "Create a copy of a CD or DVD.", Some("Copy Mode"), &["Direct Copy", "Über Image-Datei"], "Copy Disc", false, "Disc erfolgreich kopiert!")),
-        ("badge-cyan", "iso_create", "data/Icons/iso-create.png", "Create ISO", iso_create_page(&toasts, &drive)),
+        ("badge-blue", "rip", "data/Icons/Rip CD.svg", "Audio Rip CD", device_page(&toasts, &drive, "Audio Rip CD", "Extract audio CD tracks losslessly as FLAC or WAV.", Some("Target Format"), &["FLAC (Lossless)", "WAV (Uncompressed)"], "Rip CD Now", false, "Audio CD erfolgreich gerippt!")),
+        ("badge-amber", "copy", "data/Icons/Clone disc.svg", "Copy Disc", device_page(&toasts, &drive, "Copy Disc", "Create a copy of a CD or DVD.", Some("Copy Mode"), &["Direct Copy", "Über Image-Datei"], "Copy Disc", false, "Disc erfolgreich kopiert!")),
+        ("badge-cyan", "iso_create", "data/Icons/iso-create.svg", "Create ISO", iso_create_page(&toasts, &drive)),
         ("badge-red", "erase", "data/Icons/CD Earse.png", "Erase Disc (RW)", device_page(&toasts, &drive, "Erase Disc (RW)", "Erase rewritable CD-RW or DVD-RW media.", Some("Erase Method"), &["Fast Erase", "Full Erase"], "Erase Disc", true, "Disc erfolgreich gelöscht!")),
-        ("badge-violet", "cover", "data/Icons/Disc Cover.png", "Cover Designer", cover_editor::build_cover_editor(Rc::clone(&shared_tracks))),
+        ("badge-violet", "cover", "data/Icons/Disc Cover.svg", "Cover Designer", cover_editor::build_cover_editor(Rc::clone(&shared_tracks))),
     ];
 
     let sidebar_list = ListBox::builder()
@@ -276,7 +297,7 @@ fn build_ui(app: &Application) {
     for (_badge_cls, id, icon_name, label_text, widget) in &items {
         stack.add_named(widget, Some(id));
         let row_box = Box::builder().orientation(Orientation::Horizontal).spacing(12).margin_top(5).margin_bottom(5).margin_start(4).margin_end(6).build();
-        let img: gtk::Widget = if icon_name.ends_with(".png") {
+        let img: gtk::Widget = if icon_name.ends_with(".png") || icon_name.ends_with(".svg") {
             if let Ok(pb) = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(*icon_name, 45, 45, true) {
                 let tex = gdk::Texture::for_pixbuf(&pb);
                 let img_w = Image::from_paintable(Some(&tex));

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Sanfter Bodenschatten unter den perspektivischen CDs -->
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.35"/>
+      <stop offset="65%" stop-color="#334155" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#334155" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Metallischer Silber-Verlauf der CD-Oberfläche -->
+    <linearGradient id="discSilver" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#b8c0c8"/>
+      <stop offset="22%" stop-color="#f1f5f9"/>
+      <stop offset="42%" stop-color="#9ca3af"/>
+      <stop offset="62%" stop-color="#ffffff"/>
+      <stop offset="82%" stop-color="#a8b0b8"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+
+    <!-- Zweiter Lichtkegel für CD-Spiegelung -->
+    <linearGradient id="discSheen" x1="85%" y1="10%" x2="15%" y2="90%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="50%" stop-color="#475569" stop-opacity="0.18"/>
+      <stop offset="65%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.5"/>
+    </linearGradient>
+
+    <!-- Obere Glas-Glanzkurve -->
+    <linearGradient id="topGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05"/>
+    </linearGradient>
+
+    <!-- Innerer Kunststoff-Ring -->
+    <linearGradient id="hubRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+
+    <!-- Blauer Klon-Pfeil (passend zum Neso-Design) -->
+    <linearGradient id="arrowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#1d74e8"/>
+      <stop offset="100%" stop-color="#0c3b8e"/>
+    </linearGradient>
+
+    <!-- Wiederverwendbare perspektivische CD (im Stil der Vorlage) -->
+    <g id="perspectiveDisc">
+      <!-- Bodenschatten -->
+      <ellipse cx="0" cy="24" rx="345" ry="230" fill="url(#floorShadow)"/>
+
+      <!-- 3D-Dicke / Unterkante der CD -->
+      <ellipse cx="0" cy="11" rx="342" ry="226" fill="#7c8590" stroke="#64748b" stroke-width="4"/>
+
+      <!-- Haupt-CD-Fläche -->
+      <ellipse cx="0" cy="0" rx="342" ry="226" fill="url(#discSilver)" stroke="#8c95a0" stroke-width="5"/>
+      <ellipse cx="0" cy="0" rx="342" ry="226" fill="url(#discSheen)"/>
+
+      <!-- Geschwungener Lichtreflex in der oberen Hälfte -->
+      <path d="M -338,-14 A 340,224 0 0,1 338,-14 Q 0,36 -338,-14 Z" fill="url(#topGloss)"/>
+
+      <!-- Feiner weißer Glanzrand außen -->
+      <ellipse cx="0" cy="0" rx="336" ry="220" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.85"/>
+
+      <!-- Äußerer Spannring -->
+      <ellipse cx="0" cy="0" rx="116" ry="76" fill="url(#hubRing)" stroke="#94a3b8" stroke-width="4"/>
+      <ellipse cx="0" cy="0" rx="110" ry="72" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-opacity="0.9"/>
+
+      <!-- Innerer Kunststoffring -->
+      <ellipse cx="0" cy="0" rx="74" ry="48" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3.5"/>
+
+      <!-- Mittelloch (Transparentes Loch mit leichtem Innenrand) -->
+      <ellipse cx="0" cy="0" rx="58" ry="37" fill="#0f172a" fill-opacity="0.14"/>
+      <ellipse cx="0" cy="3" rx="56" ry="35" fill="#ffffff" stroke="#8c95a0" stroke-width="4"/>
+    </g>
+  </defs>
+
+  <!-- Hintere CD (Quell-Disc, oben links) -->
+  <use href="#perspectiveDisc" transform="translate(415, 345) scale(0.95)"/>
+
+  <!-- Vordere CD (Ziel-Disc / Klon, unten rechts) -->
+  <use href="#perspectiveDisc" transform="translate(595, 655) scale(1.02)"/>
+
+  <!-- Geschwungener blauer Klon-Pfeil (Kopieren von oben nach unten) -->
+  <g>
+    <!-- Dunkler Kontur-Schatten für perfekte Lesbarkeit -->
+    <path d="M 735,285 
+             C 885,315 925,445 845,540 
+             L 888,572 
+             L 745,595 
+             L 772,455 
+             L 805,485 
+             C 855,425 825,355 725,335 
+             Z" 
+          fill="url(#arrowGrad)" 
+          stroke="#ffffff" 
+          stroke-width="10" 
+          stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Bodenschatten -->
+    <radialGradient id="floorShadow" cx="45%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#64748b" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#94a3b8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- CD-Scheiben-Verlauf (Oben hell, unten leicht schattiert) -->
+    <linearGradient id="discSurface" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#f1f5f9"/>
+      <stop offset="56%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+
+    <!-- Diagonaler Silber-Glanz auf der CD -->
+    <linearGradient id="discSheen" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.25"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.3"/>
+    </linearGradient>
+
+    <!-- Innerer Kunststoffring der CD -->
+    <linearGradient id="hubRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+
+    <!-- Musiknote Balken-Verlauf (Hellblau oben zu Stahlblau unten) -->
+    <linearGradient id="noteBeamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="48%" stop-color="#7dd3fc"/>
+      <stop offset="52%" stop-color="#3b6e9c"/>
+      <stop offset="100%" stop-color="#1e4976"/>
+    </linearGradient>
+
+    <!-- Musiknote Notenkopf-Verlauf -->
+    <radialGradient id="noteHeadGrad" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="40%" stop-color="#7dd3fc"/>
+      <stop offset="75%" stop-color="#2c5d8f"/>
+      <stop offset="100%" stop-color="#17375e"/>
+    </radialGradient>
+
+    <!-- Musiknote Stiel-Verlauf -->
+    <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="45%" stop-color="#3b6e9c"/>
+      <stop offset="100%" stop-color="#17375e"/>
+    </linearGradient>
+
+    <!-- Clip-Path für die CD-Reflexionen -->
+    <clipPath id="discClip">
+      <ellipse cx="495" cy="495" rx="345" ry="435" transform="rotate(-14 495 495)"/>
+    </clipPath>
+  </defs>
+
+  <!-- Bodenschatten unter CD und Note -->
+  <ellipse cx="380" cy="775" rx="340" ry="185" transform="rotate(-10 380 775)" fill="url(#floorShadow)"/>
+
+  <!-- 3D-Dicke / Kante der leicht schräg stehenden CD -->
+  <ellipse cx="486" cy="498" rx="345" ry="435" transform="rotate(-14 486 498)" fill="#94a3b8" stroke="#64748b" stroke-width="6"/>
+
+  <!-- Hauptkörper der CD -->
+  <g>
+    <ellipse cx="496" cy="495" rx="345" ry="435" transform="rotate(-14 496 495)" fill="url(#discSurface)" stroke="#94a3b8" stroke-width="6"/>
+    <ellipse cx="496" cy="495" rx="345" ry="435" transform="rotate(-14 496 495)" fill="url(#discSheen)"/>
+
+    <!-- Reflexionen auf der unteren CD-Hälfte -->
+    <g clip-path="url(#discClip)">
+      <!-- Horizont-Schatten auf der CD -->
+      <path d="M 100,560 Q 490,630 900,540 L 920,980 L 100,980 Z" fill="#cbd5e1" fill-opacity="0.55"/>
+
+      <!-- Blaue Spiegelung der Musiknote auf der CD-Oberfläche -->
+      <g opacity="0.28" fill="#3b82f6">
+        <ellipse cx="475" cy="885" rx="75" ry="42" transform="rotate(-18 475 885)"/>
+        <ellipse cx="765" cy="785" rx="75" ry="42" transform="rotate(-18 765 785)"/>
+        <path d="M 525,840 L 555,840 L 565,940 L 535,940 Z"/>
+        <path d="M 815,740 L 845,740 L 855,840 L 825,840 Z"/>
+      </g>
+    </g>
+
+    <!-- Feiner Glanzrand der CD -->
+    <ellipse cx="496" cy="495" rx="338" ry="428" transform="rotate(-14 496 495)" fill="none" stroke="#ffffff" stroke-width="4" stroke-opacity="0.9"/>
+
+    <!-- Innerer Spannring der CD -->
+    <ellipse cx="508" cy="492" rx="115" ry="145" transform="rotate(-14 508 492)" fill="url(#hubRing)" stroke="#94a3b8" stroke-width="5"/>
+    <ellipse cx="508" cy="492" rx="108" ry="137" transform="rotate(-14 508 492)" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.8"/>
+
+    <!-- Innerer transparenter Ring -->
+    <ellipse cx="511" cy="491" rx="68" ry="86" transform="rotate(-14 511 491)" fill="#e2e8f0" stroke="#94a3b8" stroke-width="4"/>
+
+    <!-- Mittelloch -->
+    <ellipse cx="514" cy="490" rx="40" ry="52" transform="rotate(-14 514 490)" fill="#ffffff" stroke="#64748b" stroke-width="5"/>
+  </g>
+
+  <!-- Große blaue 3D-Doppelnote (Vordergrund) -->
+  <g stroke="#102a43" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Linker Notenstiel -->
+    <path d="M 528,188 L 560,180 L 566,735 L 534,735 Z" fill="url(#stemGrad)"/>
+
+    <!-- Rechter Notenstiel -->
+    <path d="M 858,96 L 888,88 L 894,615 L 864,615 Z" fill="url(#stemGrad)"/>
+
+    <!-- Oberer Verbindungsbalken -->
+    <path d="M 528,188 L 888,88 L 888,224 L 560,316 L 560,340 L 528,340 Z" fill="url(#noteBeamGrad)"/>
+
+    <!-- Glanz-Kante oben auf dem Balken -->
+    <path d="M 536,196 L 878,101 L 878,136 L 536,232 Z" fill="#ffffff" fill-opacity="0.55" stroke="none"/>
+
+    <!-- Linker Notenkopf -->
+    <g transform="rotate(-22 465 735)">
+      <ellipse cx="465" cy="735" rx="106" ry="72" fill="url(#noteHeadGrad)"/>
+      <!-- Lichtreflex im linken Notenkopf -->
+      <ellipse cx="445" cy="716" rx="56" ry="26" fill="#ffffff" fill-opacity="0.65" stroke="none"/>
+    </g>
+
+    <!-- Rechter Notenkopf -->
+    <g transform="rotate(-22 795 615)">
+      <ellipse cx="795" cy="615" rx="106" ry="72" fill="url(#noteHeadGrad)"/>
+      <!-- Lichtreflex im rechten Notenkopf -->
+      <ellipse cx="775" cy="596" rx="56" ry="26" fill="#ffffff" fill-opacity="0.65" stroke="none"/>
+    </g>
+  </g>
+</svg>

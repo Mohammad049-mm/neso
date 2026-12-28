@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <!-- Haupt-Verlauf (Tiefblau zu Hellblau/Cyan) -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0d3b8c"/>
+      <stop offset="52%" stop-color="#1d6fe8"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <!-- 3D-Rand-Verlauf -->
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#08255c"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <!-- Feine Innenkontur -->
+    <linearGradient id="strokeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 3D-Sockel / Unterer Rand -->
+  <circle cx="500" cy="516" r="466" fill="url(#rimGrad)"/>
+
+  <!-- Hauptkreis -->
+  <circle cx="500" cy="493" r="466" fill="url(#bgGrad)" stroke="url(#strokeGrad)" stroke-width="3"/>
+
+  <!-- Weißes Emblem: Kolosseum, Flamme und "N" -->
+  <g fill="#ffffff">
+    <!-- Kolosseum (Linke Seite) -->
+    <!-- Oberes Stockwerk (Attika) -->
+    <path d="M 244,412 
+             C 242,375 246,352 252,336 
+             C 296,312 345,297 397,291 
+             C 402,315 406,338 408,358 
+             C 350,368 294,386 244,412 Z"/>
+    <!-- 3. Arkadenreihe -->
+    <path d="M 243,422 
+             C 295,395 352,377 411,367 
+             C 414,382 417,397 419,412 
+             L 434,412 
+             C 438,430 441,448 443,466 
+             C 374,475 306,492 243,517 
+             C 241,484 241,452 243,422 Z"/>
+    <!-- 2. Arkadenreihe -->
+    <path d="M 243,527 
+             C 308,502 377,485 446,476 
+             C 451,497 455,519 459,541 
+             L 474,541 
+             C 479,564 483,587 487,610 
+             C 405,615 324,625 245,642 
+             C 243,604 242,565 243,527 Z"/>
+    <!-- 1. Arkadenreihe (Erdgeschoss) -->
+    <path d="M 245,652 
+             C 327,635 411,625 494,620 
+             C 499,643 503,667 507,690 
+             L 521,690 
+             C 526,710 531,730 536,749 
+             L 246,749 
+             C 245,717 245,684 245,652 Z"/>
+
+    <!-- Flamme & integriertes "N" (Rechte Seite) -->
+    <path d="M 476,472
+             C 464,412 480,342 528,288
+             C 525,318 532,338 544,352
+             C 548,292 582,235 636,200
+             C 626,245 638,278 662,304
+             C 672,282 686,265 705,254
+             C 694,292 706,326 732,352
+             C 778,398 796,465 782,535
+             C 776,512 764,494 746,482
+             C 754,515 748,548 730,574
+             C 728,530 704,492 666,472
+             C 674,498 670,526 654,548
+             C 644,504 612,470 568,458
+             C 574,484 568,510 552,530
+             C 536,506 508,488 476,472 Z"/>
+
+    <!-- Stilisiertes "N" unterhalb der Flamme -->
+    <path d="M 505,535
+             C 548,535 586,554 616,586
+             L 688,664
+             L 688,566
+             C 706,576 720,590 732,608
+             L 732,530
+             C 764,556 784,598 784,648
+             C 784,696 762,734 726,756
+             L 642,664
+             L 642,749
+             L 562,749
+             L 562,626
+             C 545,610 526,600 505,596
+             Z"/>
+  </g>
+
+  <!-- Ausstanzungen (Fenster & Bögen des Kolosseums in Hintergrundfarbe) -->
+  <g fill="url(#bgGrad)">
+    <!-- Fenster oben (Attika) -->
+    <rect x="282" y="348" width="14" height="18" rx="2" transform="rotate(-14 282 348)"/>
+    <rect x="342" y="328" width="15" height="18" rx="2" transform="rotate(-10 342 328)"/>
+
+    <!-- Bögen 3. Reihe -->
+    <path d="M 255,498 L 255,456 A 9,12 0 0 1 273,452 L 273,493 Z"/>
+    <path d="M 288,489 L 288,446 A 10,13 0 0 1 308,442 L 308,484 Z"/>
+    <path d="M 324,480 L 324,436 A 11,14 0 0 1 346,432 L 346,476 Z"/>
+    <path d="M 364,472 L 364,427 A 11,14 0 0 1 386,424 L 386,469 Z"/>
+    <path d="M 404,466 L 404,424 A 10,13 0 0 1 424,424 L 424,464 Z"/>
+
+    <!-- Bögen 2. Reihe -->
+    <path d="M 255,624 L 255,574 A 9,14 0 0 1 273,571 L 273,620 Z"/>
+    <path d="M 288,617 L 288,566 A 10,15 0 0 1 308,563 L 308,613 Z"/>
+    <path d="M 324,611 L 324,559 A 11,16 0 0 1 346,556 L 346,608 Z"/>
+    <path d="M 364,606 L 364,553 A 11,16 0 0 1 386,551 L 386,604 Z"/>
+    <path d="M 404,602 L 404,550 A 11,15 0 0 1 426,550 L 426,601 Z"/>
+    <path d="M 444,600 L 444,554 A 10,14 0 0 1 464,554 L 464,599 Z"/>
+
+    <!-- Bögen 1. Reihe (Unten) -->
+    <path d="M 256,749 L 256,698 A 9,15 0 0 1 274,696 L 274,749 Z"/>
+    <path d="M 289,749 L 289,695 A 10,16 0 0 1 309,693 L 309,749 Z"/>
+    <path d="M 325,749 L 325,692 A 11,17 0 0 1 347,690 L 347,749 Z"/>
+    <path d="M 365,749 L 365,690 A 11,17 0 0 1 387,689 L 387,749 Z"/>
+    <path d="M 405,749 L 405,689 A 11,17 0 0 1 427,689 L 427,749 Z"/>
+    <path d="M 445,749 L 445,690 A 11,16 0 0 1 467,691 L 467,749 Z"/>
+    <path d="M 485,749 L 485,696 A 10,15 0 0 1 505,698 L 505,749 Z"/>
+  </g>
+</svg>

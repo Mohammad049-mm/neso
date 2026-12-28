@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Sanfter Bodenschatten -->
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#334155" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#334155" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Papier-Verlauf des CD-Covers (Eisblau zu Reinweiß) -->
+    <linearGradient id="coverPageGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+
+    <!-- Umgeknickte Ecke (Eselsohr) -->
+    <linearGradient id="foldGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+
+    <!-- Gold-Orange CD-Verlauf (wie in der Vorlage & in Neso) -->
+    <linearGradient id="goldDiscGrad" x1="10%" y1="10%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="28%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="76%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+
+    <!-- Diagonaler Lichtkegel auf der Gold-CD -->
+    <linearGradient id="goldSheen" x1="85%" y1="10%" x2="15%" y2="90%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="38%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="50%" stop-color="#78350f" stop-opacity="0.22"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.55"/>
+    </linearGradient>
+
+    <!-- Innerer Kunststoffring der Gold-CD -->
+    <linearGradient id="goldHubGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Bodenschatten unter Cover und CD -->
+  <ellipse cx="480" cy="885" rx="390" ry="75" fill="url(#floorShadow)"/>
+
+  <!-- CD-Cover / Einleger (Leicht geschwungenes Blatt links hinten) -->
+  <g>
+    <!-- Blatt-Körper -->
+    <path d="M 96,115 
+             Q 355,105 568,125 
+             L 682,242 
+             Q 668,530 688,828 
+             Q 395,805 112,845 
+             Q 90,480 96,115 Z" 
+          fill="url(#coverPageGrad)" 
+          stroke="#2c4c7e" 
+          stroke-width="14" 
+          stroke-linejoin="round"/>
+
+    <!-- Feiner Lichtrand innen -->
+    <path d="M 110,129 
+             Q 355,119 560,138 
+             L 668,248 
+             Q 654,525 674,812 
+             Q 395,790 126,829 
+             Q 104,480 110,129 Z" 
+          fill="none" 
+          stroke="#ffffff" 
+          stroke-width="6" 
+          stroke-opacity="0.85"/>
+
+    <!-- Schatten unter der umgeknickten Ecke -->
+    <path d="M 556,246 Q 620,260 682,256 L 682,276 Q 615,278 552,256 Z" fill="#1e3a8a" fill-opacity="0.22"/>
+
+    <!-- Umgeknickte Ecke oben rechts -->
+    <path d="M 568,125 
+             Q 560,192 552,248 
+             Q 618,244 682,242 Z" 
+          fill="url(#foldGrad)" 
+          stroke="#2c4c7e" 
+          stroke-width="14" 
+          stroke-linejoin="round"/>
+  </g>
+
+  <!-- Perspektivische Gold-CD rechts vorne -->
+  <g transform="translate(655, 595) rotate(-42)">
+    <!-- 3D-Dicke / Unterkante der CD -->
+    <ellipse cx="-16" cy="14" rx="310" ry="205" fill="#78350f" stroke="#5c280a" stroke-width="10"/>
+
+    <!-- Haupt-CD-Körper -->
+    <ellipse cx="0" cy="0" rx="310" ry="205" fill="url(#goldDiscGrad)" stroke="#5c280a" stroke-width="12"/>
+    <ellipse cx="0" cy="0" rx="310" ry="205" fill="url(#goldSheen)"/>
+
+    <!-- Markanter heller Lichtkeil auf der CD (wie in der Vorlage) -->
+    <path d="M 0,0 L -215,-145 A 310,205 0 0,1 -115,-190 Z" fill="#ffffff" fill-opacity="0.68"/>
+    <path d="M 0,0 L 225,135 A 310,205 0 0,1 135,185 Z" fill="#ffffff" fill-opacity="0.55"/>
+
+    <!-- Feiner Glanzrand außen -->
+    <ellipse cx="0" cy="0" rx="301" ry="197" fill="none" stroke="#fef3c7" stroke-width="4" stroke-opacity="0.85"/>
+
+    <!-- Äußerer Spannring -->
+    <ellipse cx="0" cy="0" rx="102" ry="68" fill="url(#goldHubGrad)" stroke="#92400e" stroke-width="6"/>
+    <ellipse cx="0" cy="0" rx="95" ry="63" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.8"/>
+
+    <!-- Innerer Kunststoffring -->
+    <ellipse cx="0" cy="0" rx="64" ry="42" fill="#fde68a" stroke="#78350f" stroke-width="5"/>
+
+    <!-- Mittelloch (Weiß mit dunkler Kontur) -->
+    <ellipse cx="0" cy="0" rx="46" ry="30" fill="#ffffff" stroke="#5c280a" stroke-width="10"/>
+  </g>
+</svg>

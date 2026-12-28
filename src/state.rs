@@ -112,6 +112,8 @@ impl ProjectState {
             let _ = child.kill();
             let _ = child.wait();
         }
+        let _ = std::process::Command::new("pkill").args(["-f", "ffplay -nodisp"]).status();
+        let _ = std::process::Command::new("pkill").args(["-f", "ffplay -nodisp"]).status();
         self.playing_path = None;
     }
 
