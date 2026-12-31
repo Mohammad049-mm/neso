@@ -30,3 +30,12 @@ cargo run --release
 ## License
 
 Neso is licensed under the **GNU General Public License v2.0 (GPL-2.0)**.
+
+## Contributing
+
+Contributions, bug reports, and feature ideas are very welcome!
+
+1. Fork the repository and create a new branch (`git checkout -b feature/my-feature`).
+2. Make sure all system dependencies (`gtk4`, `libadwaita`, `gstreamer`, `cdparanoia`) are installed.
+3. Run `cargo test` to verify everything passes.
+4. Open a Pull Request.
