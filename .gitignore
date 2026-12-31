@@ -3,3 +3,13 @@
 /build-dir
 /repo
 *.flatpak
+
+# Build & Dependencies
+/target
+/vendor
+/.cargo
+
+# Flatpak & IDE
+/build-dir
+/.flatpak-builder
+/.vscode
