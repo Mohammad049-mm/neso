@@ -92,7 +92,7 @@ fn test_assets_and_metadata_exist() {
         "data/Icons/data-project.png",
         "data/Icons/audio-cd.png",
         "data/Icons/video-dvd.png",
-        "data/Icons/iso-create.png",
+        "data/Icons/iso-create.svg",
         "data/Icons/iso-burn.png",
         "data/org.neso.Neso.desktop",
         "data/org.neso.Neso.metainfo.xml",
